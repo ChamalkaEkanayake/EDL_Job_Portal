@@ -1,0 +1,8 @@
+target/
+*.jar
+*.war
+uploads/
+src/main/resources/application-local.yml
+.idea/
+*.iml
+.vscode/
