@@ -6,19 +6,20 @@ A modern, enterprise web-based recruitment and job management platform designed 
 
 ## Key Features & Role Portals
 
-### 1. Public Authentication (`/login`, `/register`)
-- **Unified Portal Login (`LoginPage.tsx`):** Automatic role detection, quick demo sign-in buttons for all 4 roles, and live enforcement of suspended accounts and Maintenance Mode.
+### 1. Public Authentication & Route Guard (`/login`, `/register`)
+- **Unified Portal Login (`LoginPage.tsx`):** Automatic role detection, quick demo sign-in buttons for all 4 roles, default landing page redirection, and live enforcement of suspended accounts and Maintenance Mode.
 - **Applicant Registration (`RegisterPage.tsx`):** Candidate self-registration (`APPLICANT`) with NIC/mobile capture, live registration toggle enforcement, and automatic audit logging.
+- **Role-Based Route Protection (`ProtectedRoute.tsx`):** Guards all role routes so unauthenticated or mismatched-role users are redirected appropriately.
 
 ### 2. Applicant Portal (`/applicant/*`)
-- **Applicant Overview (`/applicant/dashboard`):** Live admin announcement banner, rotating CEB Recruitment Guidelines & SOR carousel, application metrics, 5-step progress tracker, and quick vacancy overview.
-- **Explore Vacancies (`/applicant/vacancies`):** Searchable vacancy directory with division & employment-type filters and a 3-step application modal (`Details` → `Apply` → `Confirmation`).
+- **Applicant Overview (`/applicant/dashboard`):** Live admin announcement banner, rotating CEB Recruitment Guidelines & SOR carousel, application metrics, 5-step progress tracker, and quick vacancy apply synced with HR.
+- **Explore Vacancies (`/applicant/vacancies`):** Searchable directory of live HR-published vacancies with division & employment-type filters and a 3-step application modal (`Details` → `Apply` → `Confirmation`).
 - **My Applications (`/applicant/applications`):** Status filter tabs across all 9 recruitment statuses, vertical audit timeline modal, early-stage withdrawal, missing-document resubmission (`Requires Further Information`), and printable exam/interview call letters.
 - **My Candidate Profile (`/applicant/profile`):** Dynamic profile completeness meter, Personal Details, Education & Qualifications CRUD, Work Experience CRUD, Reusable Document Vault (enforcing Admin-configured file limits), and password settings.
 
 ### 3. HR & Recruitment Portal (`/hr/*`)
 - **HR Dashboard (`/hr/dashboard`):** Live recruitment KPIs, pipeline & division charts (`Recharts`), and recent candidate activity.
-- **Vacancy Management (`/hr/vacancies`):** Create, edit, publish (`DRAFT` → `PUBLISHED`), and close (`CLOSED`) CEB vacancies with audit trail tracking.
+- **Vacancy Management (`/hr/vacancies`):** Create, edit, publish (`DRAFT` → `PUBLISHED`), and close (`CLOSED`) CEB vacancies with audit trail and applicant notifications.
 - **Review Applications (`/hr/applications`):** Preliminary Scheme of Recruitment (SOR) scrutiny, document verification, and status updates (`Eligible`, `Ineligible` with reason, `Requires Further Information`).
 - **Shortlisting & Board Forwarding (`/hr/shortlist`):** Written exam & interview mark entry, merit ranking, call letter dispatch, and forwarding recommendation dockets to the Director Board.
 
@@ -34,6 +35,11 @@ A modern, enterprise web-based recruitment and job management platform designed 
   - **CEB Divisions Directory:** Add, edit, activate/deactivate divisions, and assign HR coordinators.
   - **Portal Configuration:** Configure active recruitment cycle, max upload size (`2/5/10 MB`), allowed file formats, session idle timeout, registration/alert/maintenance toggles, and global portal announcement notice.
   - **Notification & Email Templates:** Customize Email/SMS/Portal notification templates with dynamic tokens (`{{candidateName}}`, `{{referenceNo}}`, etc.) and live rendered preview.
+
+### 6. Shared Workspace Utilities
+- **TopBar Profile Dropdown (`ProfileMenu.tsx`):** Quick navigation to `My Profile`, dedicated `Calendar`, `Default app after login` preference, persistent class-based `Dark Mode` toggle, and `Logout`.
+- **Recruitment Calendar (`RecruitmentCalendarPage.tsx`):** Role-aware monthly calendar (`/<role>/calendar`) displaying vacancy closing dates, scheduled written exams/interviews, and submission dates.
+- **Role-Aware Notifications (`NotificationModal.tsx`):** Yellow TopBar bell with live unread badge, `Inbox` & `Tasks (Action Required)` filtering, click-to-navigate links, background scroll lock, and master `ON / OFF` + category mute preferences.
 
 ---
 
@@ -59,15 +65,27 @@ Under HR Review
 
 ---
 
-## Tech Stack (Frontend)
+## Tech Stack
 
+### Frontend (`frontend/`)
 - **Framework:** React 19 + TypeScript
 - **Build Tool:** Vite 8
-- **Styling:** Tailwind CSS v3.4
-- **Routing:** React Router DOM v7 (with persistent `<Outlet />` layout shell in `DashboardLayout.tsx`)
+- **Styling:** Tailwind CSS v3.4 (with `darkMode: 'class'`)
+- **Routing:** React Router DOM v7 (`ProtectedRoute` + persistent `<Outlet />` shell in `DashboardLayout.tsx`)
 - **Icons & Charts:** Lucide React, Recharts
-- **HTTP Client:** Axios (ready for future backend API integration)
-- **Persistence (Frontend Demo):** Shared `localStorage` state layer (`src/utils/portalStorage.ts`) syncing live changes across Applicant, HR, Director Board, and Admin portals.
+- **HTTP Client:** Axios
+- **Current Demo Persistence:** Shared `localStorage` layer (`src/utils/portalStorage.ts`) syncing live workflow state across all 4 portals while remaining backend APIs are integrated.
+
+### Backend & Database (`backend/`)
+- **Framework:** Spring Boot `3.4.11` (Java 17, Maven)
+- **Security:** Spring Security + stateless JWT (`jjwt 0.12.6`) + BCrypt password hashing
+- **Database:** PostgreSQL 17 (`ceb_job_portal`) + Spring Data JPA (`ddl-auto: validate`)
+- **Migrations:** Flyway (`V1__init_schema.sql` — 14 core tables; `V2__seed_data.sql` — divisions, portal settings, notification templates, initial vacancies)
+- **Implemented Endpoints:**
+  - `GET /api/health` — Service health check
+  - `POST /api/auth/login` — JWT authentication with suspended-account & maintenance-mode enforcement + audit logging
+  - `POST /api/auth/register` — Candidate self-registration respecting portal toggles
+  - `GET /api/auth/me` — Authenticated user profile summary
 
 ---
 
@@ -76,28 +94,34 @@ Under HR Review
 ```text
 EDL_Job_Portal/
 ├── README.md
+├── backend/
+│   ├── pom.xml
+│   └── src/main/
+│       ├── java/lk/ceb/jobportal/
+│       │   ├── CebJobPortalApplication.java
+│       │   ├── config/          # DataInitializer (demo user seeding)
+│       │   ├── controller/      # AuthController, HealthController
+│       │   ├── dto/             # AuthDtos
+│       │   ├── entity/          # UserEntity, UserRole, PortalSettingsEntity, AuditLogEntity
+│       │   ├── exception/       # GlobalExceptionHandler
+│       │   ├── repository/      # Spring Data JPA repositories
+│       │   ├── security/        # JwtService, JwtAuthenticationFilter, SecurityConfig
+│       │   └── service/         # AuthService
+│       └── resources/
+│           ├── application.yml
+│           └── db/migration/    # V1__init_schema.sql, V2__seed_data.sql
 └── frontend/
     ├── package.json
+    ├── tailwind.config.js
     └── src/
-        ├── App.tsx                             # Route configuration & persistent layouts
-        ├── components/
-        │   ├── common/                         # Branding logo components
-        │   ├── director/                       # DirectorEvaluationModal
-        │   └── layout/                         # DashboardLayout (hover-expand sidebar) & NotificationModal
-        ├── contexts/
-        │   └── AuthContext.tsx                 # Mock auth, live suspension & maintenance enforcement
-        ├── data/
-        │   └── mockRecruitmentData.ts          # Vacancies, applications, users, divisions, templates, audit logs
-        ├── pages/
-        │   ├── public/                         # LoginPage, RegisterPage
-        │   ├── applicant/                      # ApplicantDashboard, ExploreVacanciesPage, MyApplicationsPage, CandidateProfilePage
-        │   ├── hr/                             # HrDashboardPage, HrVacanciesPage, HrApplicationsReviewPage, HrShortlistPage
-        │   ├── director/                       # DirectorDashboardPage, DirectorShortlistedPage, DirectorApprovalsPage
-        │   └── admin/                          # AdminDashboard, UserManagementPage, DepartmentSettingsPage
-        ├── types/
-        │   └── index.ts                        # Shared TypeScript interfaces & status unions
-        └── utils/
-            └── portalStorage.ts                # Shared localStorage helpers & appendAuditLog
+        ├── App.tsx              # Protected routes & persistent layouts
+        ├── components/          # Shared UI, ProfileMenu, NotificationModal, DirectorEvaluationModal
+        ├── contexts/            # AuthContext
+        ├── data/                # mockRecruitmentData
+        ├── pages/               # public, applicant, hr, director, admin, common (Calendar)
+        ├── routes/              # ProtectedRoute
+        ├── types/               # Shared TypeScript interfaces
+        └── utils/               # portalStorage helpers & audit/notification dispatchers
 ```
 
 ---
@@ -105,31 +129,50 @@ EDL_Job_Portal/
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+ and npm
+- **Node.js 18+** & **npm** (Frontend)
+- **Java JDK 17+** & **Apache Maven** (Backend)
+- **PostgreSQL 17** (Database)
 
-### Run Locally
+### 1. Database Setup (PostgreSQL)
+1. Create an empty PostgreSQL database named **`ceb_job_portal`** (e.g., via pgAdmin 4 or `psql`).
+2. Configure your PostgreSQL password using either:
+   - Environment variable: `$env:DB_PASSWORD="your_postgres_password"`, **or**
+   - A git-ignored local file `backend/src/main/resources/application-local.yml`:
+     ```yaml
+     spring:
+       datasource:
+         password: your_postgres_password
+     ```
+*(Tables and seed data are created automatically on startup by Flyway.)*
 
+### 2. Run Backend (`http://localhost:8080`)
+```bash
+cd backend
+mvn spring-boot:run
+```
+Verify at `http://localhost:8080/api/health`.
+
+### 3. Run Frontend (`http://localhost:5173`)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-
 Open the local URL printed by Vite (typically `http://localhost:5173`).
 
-### Build & Lint
-
+### Frontend Build & Lint
 ```bash
 cd frontend
-npm run build   # Runs TypeScript check (tsc -b) + Vite production build
-npm run lint    # Runs oxlint
+npm run build   # TypeScript check (tsc -b) + Vite production build
+npm run lint    # Oxlint check
 ```
 
 ---
 
-## Quick Demo Accounts
+## Demo Accounts
 
-Use the **Quick Test Logins** on `/login` or sign in with the following mock emails (any non-empty password):
+- **Frontend UI Demo:** Use the **Quick Test Logins** on `/login` (accepts any non-empty password in local demo mode).
+- **Backend Seeded Accounts (`DataInitializer`):** Password is `password123`.
 
 | Role | Email | Default User |
 |---|---|---|
