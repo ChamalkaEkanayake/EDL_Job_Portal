@@ -18,6 +18,7 @@ import { HrShortlistPage } from './pages/hr/HrShortlistPage';
 import { DirectorDashboardPage } from './pages/director/DirectorDashboardPage';
 import { DirectorShortlistedPage } from './pages/director/DirectorShortlistedPage';
 import { DirectorApprovalsPage } from './pages/director/DirectorApprovalsPage';
+import { RecruitmentCalendarPage } from './pages/common/RecruitmentCalendarPage';
 
 function App() {
   return (
@@ -35,6 +36,7 @@ function App() {
               <Route path="/applicant/vacancies" element={<ExploreVacanciesPage />} />
               <Route path="/applicant/applications" element={<MyApplicationsPage />} />
               <Route path="/applicant/profile" element={<CandidateProfilePage />} />
+              <Route path="/applicant/calendar" element={<RecruitmentCalendarPage />} />
             </Route>
           </Route>
 
@@ -45,6 +47,7 @@ function App() {
               <Route path="/hr/vacancies" element={<HrVacanciesPage />} />
               <Route path="/hr/applications" element={<HrApplicationsReviewPage />} />
               <Route path="/hr/shortlist" element={<HrShortlistPage />} />
+              <Route path="/hr/calendar" element={<RecruitmentCalendarPage />} />
             </Route>
           </Route>
 
@@ -54,6 +57,7 @@ function App() {
               <Route path="/director/dashboard" element={<DirectorDashboardPage />} />
               <Route path="/director/shortlisted" element={<DirectorShortlistedPage />} />
               <Route path="/director/approvals" element={<DirectorApprovalsPage />} />
+              <Route path="/director/calendar" element={<RecruitmentCalendarPage />} />
             </Route>
           </Route>
 
@@ -63,6 +67,7 @@ function App() {
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/users" element={<UserManagementPage />} />
               <Route path="/admin/departments" element={<DepartmentSettingsPage />} />
+              <Route path="/admin/calendar" element={<RecruitmentCalendarPage />} />
             </Route>
           </Route>
 
