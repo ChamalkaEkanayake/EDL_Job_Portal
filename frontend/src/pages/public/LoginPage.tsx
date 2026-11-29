@@ -79,6 +79,12 @@ export const LoginPage: React.FC = () => {
       }
 
       const effectiveRole = result.role || targetRole;
+      const savedLanding = localStorage.getItem(`ceb_default_landing_${effectiveRole}`);
+      if (savedLanding && savedLanding.startsWith(`/${effectiveRole.toLowerCase()}/`)) {
+        navigate(savedLanding);
+        return;
+      }
+
       switch (effectiveRole) {
         case 'APPLICANT':
           navigate('/applicant/dashboard');

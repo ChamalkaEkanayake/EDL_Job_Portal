@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { CebJobPortalLogo } from '../common/CebJobPortalLogo';
 import { NotificationModal } from './NotificationModal';
+import { ProfileMenu } from './ProfileMenu';
 import {
   getPortalSettings,
   getSystemUsers,
@@ -46,6 +47,14 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   });
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    return localStorage.getItem('ceb_dark_mode') === 'true';
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDarkMode);
+    localStorage.setItem('ceb_dark_mode', String(isDarkMode));
+  }, [isDarkMode]);
   const [notifsEnabled, setNotifsEnabled] = useState<boolean>(
     () => getNotificationPreferences(currentUser?.email).enabled
   );
@@ -304,44 +313,14 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             )}
           </button>
 
-          {/* User profile dropdown trigger */}
-          <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
-            <div className="relative">
-              {currentUser?.avatar ? (
-                <img
-                  src={currentUser.avatar}
-                  alt={currentUser.name}
-                  className="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200"
-                />
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center">
-                  {currentUser?.name?.charAt(0) || 'U'}
-                </div>
-              )}
-              <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-1 ring-white" />
-            </div>
-
-            <div className="hidden sm:block text-left text-xs leading-tight">
-              <p className="font-bold text-slate-800 line-clamp-1">{currentUser?.name}</p>
-              <span className="text-[10px] text-slate-500 font-medium">
-                {currentUser?.role === 'APPLICANT'
-                  ? 'Job Applicant'
-                  : currentUser?.role === 'HR'
-                  ? 'HR Staff'
-                  : currentUser?.role === 'DIRECTOR'
-                  ? 'Director Board'
-                  : 'System Admin'}
-              </span>
-            </div>
-
-            <button
-              onClick={handleLogout}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer ml-1"
-              title="Sign Out"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
+          {/* User profile dropdown menu */}
+          <ProfileMenu
+            currentUser={currentUser}
+            navOptions={navItems.map((item) => ({ label: item.label, to: item.to }))}
+            isDarkMode={isDarkMode}
+            onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
+            onLogout={handleLogout}
+          />
         </div>
       </header>
 
