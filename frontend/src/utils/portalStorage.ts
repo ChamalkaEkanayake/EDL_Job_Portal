@@ -352,6 +352,122 @@ export function saveApplicantApplications(applications: ApplicantApplication[]):
   writeJson(STORAGE_KEYS.APPLICANT_APPLICATIONS, applications);
 }
 
+export type BoardDecisionType = 'Approved' | 'Rejected' | 'Returned to HR';
+
+export function recordDirectorBoardDecisions(input: {
+  applicationIds: string[];
+  decision: BoardDecisionType;
+  boardRemarks: string;
+  actorName: string;
+  actorRole?: UserRole;
+}): HrApplication[] {
+  const hrApps = getHrApplications();
+  const nextStatus: ApplicationStatus =
+    input.decision === 'Returned to HR' ? 'Shortlisted' : input.decision;
+  const nowLabel = formatNowTimestamp();
+  const affectedRefs: { ref: string; name: string; email: string }[] = [];
+
+  const updatedHr = hrApps.map((app) => {
+    if (!input.applicationIds.includes(app.id)) return app;
+    affectedRefs.push({
+      ref: app.referenceNo,
+      name: app.candidateName,
+      email: app.candidateEmail,
+    });
+    const statusRemark =
+      input.decision === 'Approved'
+        ? 'Appointment confirmed by EDL Director Board. Official offer letter queued for dispatch.'
+        : input.decision === 'Rejected'
+        ? 'Application declined following Director Board evaluation.'
+        : `Returned to HR Selection Panel by Director Board: ${input.boardRemarks}`;
+    return {
+      ...app,
+      status: nextStatus,
+      boardRemarks: input.boardRemarks,
+      statusRemark,
+    };
+  });
+
+  saveHrApplications(updatedHr);
+
+  // Sync timeline event to APPLICANT_APPLICATIONS if present
+  const applicantApps = readJson<ApplicantApplication[]>(
+    STORAGE_KEYS.APPLICANT_APPLICATIONS,
+    MOCK_APPLICATIONS
+  );
+  const affectedRefSet = new Set(affectedRefs.map((r) => r.ref));
+  const updatedApplicantApps = applicantApps.map((app) => {
+    if (!affectedRefSet.has(app.referenceNo)) return app;
+    const timelineTitle =
+      input.decision === 'Approved'
+        ? 'Director Board Appointment Ratified'
+        : input.decision === 'Rejected'
+        ? 'Director Board Final Decision'
+        : 'Returned to HR Panel for Review';
+    return {
+      ...app,
+      status: nextStatus,
+      statusRemark: input.boardRemarks,
+      currentStepIndex: getStepIndexForStatus(nextStatus),
+      timeline: [
+        ...(app.timeline || []),
+        {
+          id: `tl-board-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          date: nowLabel,
+          status: nextStatus,
+          title: timelineTitle,
+          note: input.boardRemarks,
+          actor: `${input.actorName} (Director Board)`,
+        },
+      ],
+    };
+  });
+  saveApplicantApplications(updatedApplicantApps);
+
+  // Notifications & Audit logs
+  affectedRefs.forEach(({ ref, name, email }) => {
+    if (input.decision !== 'Returned to HR') {
+      pushNotification({
+        targetRole: 'APPLICANT',
+        targetEmail: email,
+        title: `Board Decision (${ref}): Your application is ${input.decision}`,
+        category: 'Approval',
+        statusTag: input.decision,
+        actionRequired: input.decision === 'Approved',
+        actionPath: '/applicant/applications',
+      });
+    }
+    pushNotification({
+      targetRole: 'HR',
+      title:
+        input.decision === 'Returned to HR'
+          ? `Director Board Returned Docket: ${name} (${ref}) for HR Review`
+          : `Director Board ${input.decision} ${name} (${ref})`,
+      category: 'Approval',
+      statusTag:
+        input.decision === 'Returned to HR' ? 'Returned by Board' : `Board ${input.decision}`,
+      actionRequired: input.decision === 'Returned to HR',
+      actionPath: input.decision === 'Returned to HR' ? '/hr/shortlist' : '/hr/applications',
+    });
+    appendAuditLog({
+      actorName: input.actorName,
+      actorRole: input.actorRole || 'DIRECTOR',
+      action:
+        input.decision === 'Approved'
+          ? 'Board Approval Granted'
+          : input.decision === 'Rejected'
+          ? 'Board Rejected Candidate'
+          : 'Board Returned Docket to HR',
+      target: `Application ${ref} (${name})`,
+      category: 'RECRUITMENT',
+      severity: 'INFO',
+      details: input.boardRemarks,
+    });
+  });
+
+  return updatedHr;
+}
+
 export interface SubmitApplicationInput {
   vacancy: JobVacancy;
   candidateName: string;

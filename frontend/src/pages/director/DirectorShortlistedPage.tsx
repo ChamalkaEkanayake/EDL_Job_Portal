@@ -7,14 +7,17 @@ import {
   X,
   Eye,
   Clock,
+  CheckSquare,
+  Square,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   getHrApplications,
-  saveHrApplications,
-  appendAuditLog,
-  pushNotification,
+  recordDirectorBoardDecisions,
+  type BoardDecisionType,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import type { HrApplication } from '../../types';
 import { DirectorEvaluationModal } from '../../components/director/DirectorEvaluationModal';
 
@@ -22,11 +25,18 @@ type QueueTab = 'AWAITING_BOARD' | 'HR_SHORTLISTED' | 'ALL_BOARD_STAGE';
 
 export const DirectorShortlistedPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const [applications, setApplications] = useState<HrApplication[]>(() => getHrApplications());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState('ALL');
+  const [selectedJobCode, setSelectedJobCode] = useState('ALL');
   const [activeTab, setActiveTab] = useState<QueueTab>('AWAITING_BOARD');
   const [selectedApp, setSelectedApp] = useState<HrApplication | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isBatchConfirmOpen, setIsBatchConfirmOpen] = useState(false);
+  const [batchRemarks, setBatchRemarks] = useState(
+    'Ratified in merit order by EDL Board of Directors following HR Selection Committee review.'
+  );
   const [toast, setToast] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
@@ -37,6 +47,14 @@ export const DirectorShortlistedPage: React.FC = () => {
   const departments = useMemo(() => {
     const depts = Array.from(new Set(applications.map((a) => a.department)));
     return ['ALL', ...depts];
+  }, [applications]);
+
+  const vacanciesList = useMemo(() => {
+    const map = new Map<string, string>();
+    applications.forEach((a) => {
+      if (!map.has(a.jobCode)) map.set(a.jobCode, `${a.jobCode} — ${a.jobTitle}`);
+    });
+    return [{ code: 'ALL', label: 'All Positions' }, ...Array.from(map.entries()).map(([code, label]) => ({ code, label }))];
   }, [applications]);
 
   const counts = useMemo(() => {
@@ -80,70 +98,82 @@ export const DirectorShortlistedPage: React.FC = () => {
         const matchesDept =
           selectedDepartment === 'ALL' || app.department === selectedDepartment;
 
-        return matchesSearch && matchesDept;
+        const matchesVac =
+          selectedJobCode === 'ALL' || app.jobCode === selectedJobCode;
+
+        return matchesSearch && matchesDept && matchesVac;
       })
       .sort(
         (a, b) =>
           (b.examMarks || 0) + (b.interviewMarks || 0) - ((a.examMarks || 0) + (a.interviewMarks || 0))
       );
-  }, [applications, activeTab, searchQuery, selectedDepartment]);
+  }, [applications, activeTab, searchQuery, selectedDepartment, selectedJobCode]);
+
+  const selectableIds = useMemo(
+    () =>
+      filteredList
+        .filter((a) => a.status === 'Forwarded to Director Board')
+        .map((a) => a.id),
+    [filteredList]
+  );
+
+  const allSelectableChecked =
+    selectableIds.length > 0 && selectableIds.every((id) => selectedIds.includes(id));
+
+  const toggleSelectId = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    if (allSelectableChecked) {
+      setSelectedIds((prev) => prev.filter((id) => !selectableIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...selectableIds])));
+    }
+  };
 
   const handleBoardDecision = (
     applicationId: string,
-    decision: 'Approved' | 'Rejected',
+    decision: BoardDecisionType,
     boardRemarks: string
   ) => {
     const target = applications.find((a) => a.id === applicationId);
-    const updated = applications.map((app) =>
-      app.id === applicationId
-        ? {
-            ...app,
-            status: decision,
-            boardRemarks,
-            statusRemark:
-              decision === 'Approved'
-                ? 'Appointment confirmed by Director Board. Official offer letter queued for dispatch.'
-                : 'Application declined following Director Board review.',
-          }
-        : app
-    );
+    const updated = recordDirectorBoardDecisions({
+      applicationIds: [applicationId],
+      decision,
+      boardRemarks,
+      actorName: currentUser?.name || 'Director Board Member',
+      actorRole: currentUser?.role || 'DIRECTOR',
+    });
     setApplications(updated);
-    saveHrApplications(updated);
+    setSelectedIds((prev) => prev.filter((id) => id !== applicationId));
 
     if (target) {
-      pushNotification({
-        targetRole: 'APPLICANT',
-        targetEmail: target.candidateEmail,
-        title: `Board Decision (${target.referenceNo}): Your application is ${decision}`,
-        category: 'Approval',
-        statusTag: decision,
-        actionRequired: decision === 'Approved',
-        actionPath: '/applicant/applications',
-      });
-      pushNotification({
-        targetRole: 'HR',
-        title: `Director Board ${decision} ${target.candidateName} (${target.referenceNo})`,
-        category: 'Approval',
-        statusTag: `Board ${decision}`,
-        actionPath: '/hr/applications',
-      });
-      appendAuditLog({
-        actorName: currentUser?.name || 'Director Board Member',
-        actorRole: currentUser?.role || 'DIRECTOR',
-        action:
-          decision === 'Approved'
-            ? 'Board Approval Granted'
-            : 'Board Rejected Candidate',
-        target: `Application ${target.referenceNo} (${target.candidateName})`,
-        category: 'RECRUITMENT',
-        severity: 'INFO',
-        details: boardRemarks,
-      });
       showToast(
         `${decision} recorded for ${target.candidateName} (${target.referenceNo}).`
       );
     }
     setSelectedApp(null);
+  };
+
+  const handleBatchApprove = () => {
+    if (selectedIds.length === 0) return;
+    const count = selectedIds.length;
+    const updated = recordDirectorBoardDecisions({
+      applicationIds: selectedIds,
+      decision: 'Approved',
+      boardRemarks:
+        batchRemarks.trim() ||
+        'Ratified in merit order by EDL Board of Directors.',
+      actorName: currentUser?.name || 'Director Board Member',
+      actorRole: currentUser?.role || 'DIRECTOR',
+    });
+    setApplications(updated);
+    setSelectedIds([]);
+    setIsBatchConfirmOpen(false);
+    showToast(`Batch Board Approval recorded for ${count} candidate docket(s).`);
   };
 
   return (
@@ -152,16 +182,32 @@ export const DirectorShortlistedPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Shortlisted Applications & Board Queue
+            {t('director.shortlistedTitle')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Inspect verified candidate dossiers, marks, and HR recommendations before final ratification.
+            {t('director.shortlistedSubtitle')}
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-800 self-start sm:self-auto">
-          <Clock className="w-3.5 h-3.5" />
-          <span>{counts.awaiting} Pending Board Decision</span>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {selectedIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setIsBatchConfirmOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>
+                {t('director.batchApproveBtn')} ({selectedIds.length})
+              </span>
+            </button>
+          )}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-800">
+            <Clock className="w-3.5 h-3.5" />
+            <span>
+              {counts.awaiting} {t('director.pendingBadge')}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -184,8 +230,8 @@ export const DirectorShortlistedPage: React.FC = () => {
 
       {/* Search & Filter Controls */}
       <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs space-y-3">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="relative md:col-span-6">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -199,11 +245,23 @@ export const DirectorShortlistedPage: React.FC = () => {
           <select
             value={selectedDepartment}
             onChange={(e) => setSelectedDepartment(e.target.value)}
-            className="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-700 font-medium cursor-pointer"
+            className="md:col-span-3 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-700 font-medium cursor-pointer"
           >
             {departments.map((dept) => (
               <option key={dept} value={dept}>
                 {dept === 'ALL' ? 'All EDL Divisions' : dept}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedJobCode}
+            onChange={(e) => setSelectedJobCode(e.target.value)}
+            className="md:col-span-3 px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-700 font-medium cursor-pointer"
+          >
+            {vacanciesList.map((v) => (
+              <option key={v.code} value={v.code}>
+                {v.label}
               </option>
             ))}
           </select>
@@ -249,11 +307,27 @@ export const DirectorShortlistedPage: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
-                <th className="py-3.5 px-5 font-bold">Candidate & Ref</th>
+                <th className="py-3.5 pl-5 pr-2 w-10">
+                  {selectableIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={toggleSelectAll}
+                      className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                      title="Select all Board-awaiting dockets"
+                    >
+                      {allSelectableChecked ? (
+                        <CheckSquare className="w-4 h-4 text-sky-600" />
+                      ) : (
+                        <Square className="w-4 h-4" />
+                      )}
+                    </button>
+                  )}
+                </th>
+                <th className="py-3.5 px-4 font-bold">Candidate & Ref</th>
                 <th className="py-3.5 px-4 font-bold">Position & Division</th>
                 <th className="py-3.5 px-4 font-bold text-center">Exam</th>
                 <th className="py-3.5 px-4 font-bold text-center">Interview</th>
-                <th className="py-3.5 px-4 font-bold text-center">Total / 200</th>
+                <th className="py-3.5 px-4 font-bold text-center">Merit Score</th>
                 <th className="py-3.5 px-4 font-bold">Status</th>
                 <th className="py-3.5 px-5 font-bold text-right">Action</th>
               </tr>
@@ -261,17 +335,42 @@ export const DirectorShortlistedPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {filteredList.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                  <td colSpan={8} className="py-12 text-center text-slate-500">
                     No shortlisted or board-forwarded candidates match your filter.
                   </td>
                 </tr>
               ) : (
                 filteredList.map((app) => {
                   const total = (app.examMarks || 0) + (app.interviewMarks || 0);
+                  const pct = Math.min(100, Math.round((total / 200) * 100));
                   const canDecide = app.status === 'Forwarded to Director Board';
+                  const isChecked = selectedIds.includes(app.id);
                   return (
-                    <tr key={app.id} className="hover:bg-slate-50/70 transition">
-                      <td className="py-3.5 px-5">
+                    <tr
+                      key={app.id}
+                      className={`transition ${
+                        isChecked ? 'bg-sky-50/50' : 'hover:bg-slate-50/70'
+                      }`}
+                    >
+                      <td className="py-3.5 pl-5 pr-2">
+                        {canDecide ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleSelectId(app.id)}
+                            className="text-slate-400 hover:text-sky-600 cursor-pointer"
+                          >
+                            {isChecked ? (
+                              <CheckSquare className="w-4 h-4 text-sky-600" />
+                            ) : (
+                              <Square className="w-4 h-4" />
+                            )}
+                          </button>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+
+                      <td className="py-3.5 px-4">
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">
@@ -311,9 +410,21 @@ export const DirectorShortlistedPage: React.FC = () => {
                       </td>
 
                       <td className="py-3.5 px-4 text-center">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-900 text-white font-black text-xs">
-                          {total > 0 ? total : '—'}
-                        </span>
+                        {total > 0 ? (
+                          <div className="inline-flex flex-col items-center gap-1">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#07203b] text-white font-black text-xs">
+                              {total}/200
+                            </span>
+                            <div className="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                              <div
+                                className="h-full bg-emerald-500"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 font-semibold">—</span>
+                        )}
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
@@ -355,7 +466,67 @@ export const DirectorShortlistedPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal */}
+      {/* Batch Ratification Modal */}
+      {isBatchConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Confirm Batch Board Ratification
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Approving {selectedIds.length} selected candidate docket(s)
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBatchConfirmOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-slate-700">
+                Official Board Minute Remarks (Applied to All Selected)
+              </label>
+              <textarea
+                rows={3}
+                value={batchRemarks}
+                onChange={(e) => setBatchRemarks(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white text-slate-800"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setIsBatchConfirmOpen(false)}
+                className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleBatchApprove}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Ratify & Approve ({selectedIds.length})</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Single Candidate Evaluation Modal */}
       <DirectorEvaluationModal
         application={selectedApp}
         onClose={() => setSelectedApp(null)}
