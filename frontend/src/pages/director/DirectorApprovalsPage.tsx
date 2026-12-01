@@ -11,12 +11,15 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { getHrApplications } from '../../utils/portalStorage';
+import { printOfficialBoardResolution } from '../../utils/printBoardResolution';
+import { useLanguage } from '../../contexts/LanguageContext';
 import type { HrApplication } from '../../types';
 import { CebJobPortalLogo } from '../../components/common/CebJobPortalLogo';
 
 type DecisionFilter = 'ALL' | 'Approved' | 'Rejected';
 
 export const DirectorApprovalsPage: React.FC = () => {
+  const { t } = useLanguage();
   const [applications] = useState<HrApplication[]>(() => getHrApplications());
   const [searchQuery, setSearchQuery] = useState('');
   const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>('ALL');
@@ -101,10 +104,10 @@ export const DirectorApprovalsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Board Approvals & Decision Ledger
+            {t('director.approvalsTitle')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Official record of Director Board appointment approvals, rejections, and signed remarks.
+            {t('director.approvalsSubtitle')}
           </p>
         </div>
 
@@ -114,7 +117,7 @@ export const DirectorApprovalsPage: React.FC = () => {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer self-start sm:self-auto"
         >
           <Download className="w-3.5 h-3.5 text-sky-600" />
-          <span>Export Decisions CSV</span>
+          <span>{t('director.exportCsv')}</span>
         </button>
       </div>
 
@@ -415,18 +418,18 @@ export const DirectorApprovalsPage: React.FC = () => {
             <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => printOfficialBoardResolution(resolutionApp)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Print Resolution</span>
+                <span>{t('director.printResolution')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setResolutionApp(null)}
                 className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
               >
-                Close
+                {t('common.close')}
               </button>
             </div>
           </div>
