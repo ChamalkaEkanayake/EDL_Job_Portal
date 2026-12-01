@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import type { User as AuthUser, UserRole } from '../../types';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export interface ProfileNavOption {
   label: string;
@@ -25,7 +26,7 @@ interface ProfileMenuProps {
 }
 
 const getDefaultLandingKey = (role?: UserRole) =>
-  `ceb_default_landing_${role || 'APPLICANT'}`;
+  `edl_default_landing_${role || 'APPLICANT'}`;
 
 export const ProfileMenu: React.FC<ProfileMenuProps> = ({
   currentUser,
@@ -35,13 +36,15 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
   onLogout,
 }) => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [isOpen, setIsOpen] = useState(false);
   const [isDefaultAppOpen, setIsDefaultAppOpen] = useState(false);
 
   const [defaultRoute, setDefaultRoute] = useState<string>(() => {
-    const saved = localStorage.getItem(getDefaultLandingKey(currentUser?.role));
+    const key = getDefaultLandingKey(currentUser?.role);
+    const saved = localStorage.getItem(key) || localStorage.getItem(`ceb_default_landing_${currentUser?.role || 'APPLICANT'}`);
     return saved || navOptions[0]?.to || '/applicant/dashboard';
   });
 
@@ -69,17 +72,17 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
     currentUser?.role === 'APPLICANT'
       ? 'Job Applicant'
       : currentUser?.role === 'HR'
-      ? 'HR Staff'
-      : currentUser?.role === 'DIRECTOR'
-      ? 'Director Board'
-      : 'System Admin';
+        ? 'HR Staff'
+        : currentUser?.role === 'DIRECTOR'
+          ? 'Director Board'
+          : 'System Admin';
 
   const secondaryBadge =
     currentUser?.role === 'APPLICANT'
       ? currentUser?.id
         ? `#${currentUser.id.slice(-6)}`
         : 'Candidate'
-      : currentUser?.department || 'CEB Portal';
+      : currentUser?.department || 'EDL Portal';
 
   const calendarPath = `/${(currentUser?.role || 'APPLICANT').toLowerCase()}/calendar`;
 
@@ -171,7 +174,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
               className="w-full px-4 py-2.5 flex items-center gap-3 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             >
               <User className="w-4 h-4 text-slate-500" />
-              <span>My Profile</span>
+              <span>{t('nav.profileMenuProfile')}</span>
             </button>
 
             <button
@@ -183,7 +186,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
               className="w-full px-4 py-2.5 flex items-center gap-3 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             >
               <Calendar className="w-4 h-4 text-slate-500" />
-              <span>Calendar</span>
+              <span>{t('nav.calendar')}</span>
             </button>
 
             <button
@@ -195,7 +198,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
               className="w-full px-4 py-2.5 flex items-center gap-3 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
             >
               <AppWindow className="w-4 h-4 text-slate-500" />
-              <span>Default app after login</span>
+              <span>{t('nav.defaultApp')}</span>
             </button>
           </div>
 
@@ -204,21 +207,19 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
             <div className="px-4 py-2.5 flex items-center justify-between text-xs font-medium text-slate-700">
               <div className="flex items-center gap-3">
                 <Moon className="w-4 h-4 text-slate-500" />
-                <span>Dark Mode</span>
+                <span>{t('nav.darkMode')}</span>
               </div>
               <button
                 type="button"
                 role="switch"
                 aria-checked={isDarkMode}
                 onClick={onToggleDarkMode}
-                className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors cursor-pointer ${
-                  isDarkMode ? 'bg-sky-600' : 'bg-slate-200'
-                }`}
+                className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors cursor-pointer ${isDarkMode ? 'bg-sky-600' : 'bg-slate-200'
+                  }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-xs transform transition ${
-                    isDarkMode ? 'translate-x-4' : 'translate-x-0'
-                  }`}
+                  className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-xs transform transition ${isDarkMode ? 'translate-x-4' : 'translate-x-0'
+                    }`}
                 />
               </button>
             </div>
@@ -235,7 +236,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
               className="w-full px-4 py-2.5 flex items-center gap-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
             >
               <LogOut className="w-4 h-4 text-rose-500" />
-              <span>Logout</span>
+              <span>{t('nav.logout')}</span>
             </button>
           </div>
         </div>
@@ -274,11 +275,10 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
                     key={opt.to}
                     type="button"
                     onClick={() => handleSaveDefaultRoute(opt.to)}
-                    className={`w-full px-4 py-3 rounded-2xl border text-left text-xs font-semibold flex items-center justify-between transition cursor-pointer ${
-                      selected
-                        ? 'bg-sky-50 border-sky-300 text-sky-900'
-                        : 'bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-slate-100'
-                    }`}
+                    className={`w-full px-4 py-3 rounded-2xl border text-left text-xs font-semibold flex items-center justify-between transition cursor-pointer ${selected
+                      ? 'bg-sky-50 border-sky-300 text-sky-900'
+                      : 'bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-slate-100'
+                      }`}
                   >
                     <span>{opt.label}</span>
                     {selected && <CheckCircle2 className="w-4 h-4 text-sky-600" />}

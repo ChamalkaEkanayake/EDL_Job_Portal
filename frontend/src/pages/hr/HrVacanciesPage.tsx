@@ -75,7 +75,7 @@ export const HrVacanciesPage: React.FC = () => {
     const nextNum = vacancies.length + 1;
     const pad = String(nextNum).padStart(3, '0');
     setEditingVacancy(null);
-    setFormJobCode(`CEB-REC-2026-${pad}`);
+    setFormJobCode(`EDL-REC-2026-${pad}`);
     setFormTitle('');
     setFormDept('Transmission Division');
     setFormLocation('Head Office, Colombo / Substation Complex');
@@ -243,7 +243,7 @@ export const HrVacanciesPage: React.FC = () => {
             Vacancy & Gazette Postings
           </h1>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-            Author and publish official CEB recruitment circulars, define eligibility criteria,
+            Author and publish official EDL recruitment circulars, define eligibility criteria,
             and monitor applicant intake capacity across divisions.
           </p>
         </div>
@@ -436,7 +436,7 @@ export const HrVacanciesPage: React.FC = () => {
                   {editingVacancy ? 'Edit Vacancy Specification' : 'Create New Official Vacancy'}
                 </h3>
                 <p className="text-xs text-sky-200">
-                  Ceylon Electricity Board • Statutory Scheme of Recruitment (SOR)
+                  Electricity Distribution Lanka • Statutory Scheme of Recruitment (SOR)
                 </p>
               </div>
               <button

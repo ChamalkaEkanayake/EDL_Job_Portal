@@ -3,8 +3,16 @@
 @tailwind utilities;
 
 @layer base {
+  body,
+  input,
+  textarea,
+  select,
+  button {
+    font-family: 'Inter', 'Noto Sans Sinhala', 'Noto Sans Tamil', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-800 antialiased font-sans;
+    @apply bg-slate-50 text-slate-800 antialiased;
   }
 }
 
@@ -53,4 +61,29 @@ html.dark input,
 html.dark select,
 html.dark textarea {
   color-scheme: dark;
+}
+
+/* Global Print Styles for Clean Official PDF Output */
+@media print {
+
+  nav,
+  aside,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+  }
+
+  .fixed.inset-0 {
+    position: static !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+  }
 }

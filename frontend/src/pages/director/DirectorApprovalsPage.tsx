@@ -87,7 +87,7 @@ export const DirectorApprovalsPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'ceb_director_board_decisions.csv';
+    link.download = 'edl_director_board_decisions.csv';
     link.click();
     URL.revokeObjectURL(url);
 
@@ -348,7 +348,7 @@ export const DirectorApprovalsPage: React.FC = () => {
                   Official Board Recruitment Resolution
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Ceylon Electricity Board • Board of Directors Minute Record
+                  Electricity Distribution Lanka (EDL) • Board of Directors Minute Record
                 </p>
               </div>
               <button
@@ -382,7 +382,7 @@ export const DirectorApprovalsPage: React.FC = () => {
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">CEB Division</span>
+                <span className="text-slate-500">EDL Division</span>
                 <span className="font-semibold text-slate-800">{resolutionApp.department}</span>
               </div>
               <div className="flex justify-between gap-4">

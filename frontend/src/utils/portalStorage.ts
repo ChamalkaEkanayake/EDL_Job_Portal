@@ -31,14 +31,14 @@ export interface PortalNotification {
   isRead: boolean;
 }
 
-export const NOTIFICATIONS_UPDATED_EVENT = 'ceb-notifications-updated';
+export const NOTIFICATIONS_UPDATED_EVENT = 'edl-notifications-updated';
 
 const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   // Applicant
   {
     id: 'notif-app-1',
     targetRole: 'APPLICANT',
-    title: 'Document Verification Required: Upload JP-certified Degree copy (CEB-2026-CE12)',
+    title: 'Document Verification Required: Upload JP-certified Degree copy (EDL-2026-CE12)',
     category: 'Application',
     statusTag: 'Action Required',
     actionRequired: true,
@@ -49,7 +49,7 @@ const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   {
     id: 'notif-app-2',
     targetRole: 'APPLICANT',
-    title: 'Written Exam Call Letter Ready: Systems & Network Engineer (CEB-2026-IT09)',
+    title: 'Written Exam Call Letter Ready: Systems & Network Engineer (EDL-2026-IT09)',
     category: 'Approval',
     statusTag: 'Shortlisted',
     actionRequired: true,
@@ -60,7 +60,7 @@ const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   {
     id: 'notif-app-3',
     targetRole: 'APPLICANT',
-    title: 'Application Ref #CEB-2026-EE04 received and under HR scrutiny',
+    title: 'Application Ref #EDL-2026-EE04 received and under HR scrutiny',
     category: 'Application',
     statusTag: 'Under HR Review',
     actionPath: '/applicant/applications',
@@ -71,7 +71,7 @@ const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   {
     id: 'notif-hr-1',
     targetRole: 'HR',
-    title: 'New Application Pending Scrutiny: Thilina Perera (CEB-2026-DS06)',
+    title: 'New Application Pending Scrutiny: Thilina Perera (EDL-2026-DS06)',
     category: 'Application',
     statusTag: 'Pending Scrutiny',
     actionRequired: true,
@@ -93,7 +93,7 @@ const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   {
     id: 'notif-hr-3',
     targetRole: 'HR',
-    title: 'Director Board Ratified Appointment: Lasith Karunaratne (CEB-2026-FN05)',
+    title: 'Director Board Ratified Appointment: Lasith Karunaratne (EDL-2026-FN05)',
     category: 'Approval',
     statusTag: 'Board Approved',
     actionPath: '/hr/applications',
@@ -115,7 +115,7 @@ const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   {
     id: 'notif-dir-2',
     targetRole: 'DIRECTOR',
-    title: 'Finance Division Merit Memo Submitted by HR Panel (CEB-2026-FN02)',
+    title: 'Finance Division Merit Memo Submitted by HR Panel (EDL-2026-FN02)',
     category: 'Application',
     statusTag: 'HR Memo Ready',
     actionRequired: true,
@@ -127,7 +127,7 @@ const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   {
     id: 'notif-adm-1',
     targetRole: 'ADMIN',
-    title: 'Security Alert: Rate-limiter cooldown triggered on hr@ceb.lk (5 failed attempts)',
+    title: 'Security Alert: Rate-limiter cooldown triggered on hr@edl.lk (5 failed attempts)',
     category: 'System',
     statusTag: 'Security Warning',
     actionRequired: true,
@@ -148,16 +148,16 @@ const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
 ];
 
 export const STORAGE_KEYS = {
-  SYSTEM_USERS: 'ceb_admin_system_users',
-  DEPARTMENTS: 'ceb_admin_departments',
-  PORTAL_SETTINGS: 'ceb_admin_portal_settings',
-  AUDIT_LOGS: 'ceb_admin_audit_logs',
-  NOTIFICATION_TEMPLATES: 'ceb_admin_notification_templates',
-  HR_VACANCIES: 'ceb_hr_vacancies',
-  HR_APPLICATIONS: 'ceb_hr_applications',
-  APPLICANT_APPLICATIONS: 'ceb_applicant_applications',
-  PORTAL_NOTIFICATIONS: 'ceb_portal_notifications',
-  NOTIFICATION_PREFERENCES: 'ceb_notification_preferences',
+  SYSTEM_USERS: 'edl_admin_system_users',
+  DEPARTMENTS: 'edl_admin_departments',
+  PORTAL_SETTINGS: 'edl_admin_portal_settings',
+  AUDIT_LOGS: 'edl_admin_audit_logs',
+  NOTIFICATION_TEMPLATES: 'edl_admin_notification_templates',
+  HR_VACANCIES: 'edl_hr_vacancies',
+  HR_APPLICATIONS: 'edl_hr_applications',
+  APPLICANT_APPLICATIONS: 'edl_applicant_applications',
+  PORTAL_NOTIFICATIONS: 'edl_portal_notifications',
+  NOTIFICATION_PREFERENCES: 'edl_notification_preferences',
 } as const;
 
 export interface NotificationPreferences {
@@ -214,7 +214,10 @@ export function isCategoryEnabled(
 
 function readJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    let raw = localStorage.getItem(key);
+    if (!raw && key.startsWith('edl_')) {
+      raw = localStorage.getItem(key.replace(/^edl_/, 'ceb_'));
+    }
     if (!raw) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -362,7 +365,7 @@ export function submitApplicantApplication(input: SubmitApplicationInput): {
   referenceNo: string;
   applicantApp: ApplicantApplication;
 } {
-  const referenceNo = `CEB-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+  const referenceNo = `EDL-2026-${Math.floor(1000 + Math.random() * 9000)}`;
   const today = new Date().toISOString().slice(0, 10);
   const docs =
     input.documentsSubmitted && input.documentsSubmitted.length > 0
@@ -393,7 +396,7 @@ export function submitApplicantApplication(input: SubmitApplicationInput): {
         date: `${today} • Just now`,
         status: 'Submitted',
         title: 'Application Submitted',
-        note: `Application registered with reference ${referenceNo} via CEB Job Portal.`,
+        note: `Application registered with reference ${referenceNo} via EDL Job Portal.`,
         actor: input.candidateName,
       },
     ],
@@ -403,10 +406,11 @@ export function submitApplicantApplication(input: SubmitApplicationInput): {
   saveApplicantApplications([applicantApp, ...currentApplicantApps]);
 
   // Load candidate profile details if customized in CandidateProfilePage
-  const savedProfile = readJson<CandidateProfile>(
-    `ceb_candidate_profile_${input.candidateEmail || 'default'}`,
-    MOCK_CANDIDATE_PROFILE
-  );
+  const profileKey = `edl_candidate_profile_${input.candidateEmail || 'default'}`;
+  const legacyProfileKey = `ceb_candidate_profile_${input.candidateEmail || 'default'}`;
+  const savedProfile =
+    readJson<CandidateProfile | null>(profileKey, null) ||
+    readJson<CandidateProfile>(legacyProfileKey, MOCK_CANDIDATE_PROFILE);
 
   const hrApp: HrApplication = {
     id: `hr-app-${Date.now()}`,

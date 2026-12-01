@@ -21,10 +21,12 @@ import {
   submitApplicantApplication,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import type { JobVacancy } from '../../types';
 
 export const ExploreVacanciesPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const vacancies = useMemo(() => getHrVacancies(), []);
 
   // Filters
@@ -88,7 +90,7 @@ export const ExploreVacanciesPage: React.FC = () => {
     const { referenceNo } = submitApplicantApplication({
       vacancy: activeVacancy,
       candidateName: currentUser?.name || 'Chamalka Ekanayaka',
-      candidateEmail: currentUser?.email || 'applicant@ceb.lk',
+      candidateEmail: currentUser?.email || 'applicant@edl.lk',
       qualificationSummary,
       experienceYears: Number(experienceYears) || 0,
       documentsSubmitted: docs,
@@ -105,14 +107,14 @@ export const ExploreVacanciesPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Explore Vacancies</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('vacancies.title')}</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Discover current career opportunities at the Ceylon Electricity Board
+            {t('vacancies.subtitle')}
           </p>
         </div>
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs self-start sm:self-auto">
           <Briefcase className="w-3.5 h-3.5 text-sky-600" />
-          <span>{filteredVacancies.length} Open Positions</span>
+          <span>{filteredVacancies.length} {filteredVacancies.length === 1 ? t('vacancies.vacancySingular') : t('vacancies.vacancyPlural')}</span>
         </div>
       </div>
 
@@ -126,7 +128,7 @@ export const ExploreVacanciesPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by job title, reference code, division, or location..."
+              placeholder={t('vacancies.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 transition"
             />
           </div>
@@ -154,8 +156,8 @@ export const ExploreVacanciesPage: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedDepartment(dept)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${isActive
-                    ? 'bg-slate-900 text-white shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
                   }`}
               >
                 {dept}
@@ -169,9 +171,9 @@ export const ExploreVacanciesPage: React.FC = () => {
       {filteredVacancies.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-sm font-bold text-slate-800">No matching vacancies found</h3>
+          <h3 className="text-sm font-bold text-slate-800">{t('vacancies.noMatches')}</h3>
           <p className="text-xs text-slate-500 mt-1">
-            Try clearing your search filter or selecting a different division.
+            {t('vacancies.noMatchesSub')}
           </p>
           <button
             onClick={() => {
@@ -181,7 +183,7 @@ export const ExploreVacanciesPage: React.FC = () => {
             }}
             className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition"
           >
-            Reset Filters
+            {t('common.reset')}
           </button>
         </div>
       ) : (
@@ -204,7 +206,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                       {isApplied && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <CheckCircle2 className="w-3 h-3" />
-                          Applied
+                          {t('vacancies.appliedBadge')}
                         </span>
                       )}
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
@@ -241,11 +243,11 @@ export const ExploreVacanciesPage: React.FC = () => {
                   <div className="text-[11px] text-slate-500 space-y-0.5">
                     <p className="flex items-center gap-1 font-medium text-slate-700">
                       <Users className="w-3 h-3 text-slate-400" />
-                      {vac.vacanciesCount} {vac.vacanciesCount === 1 ? 'Vacancy' : 'Vacancies'}
+                      {vac.vacanciesCount} {vac.vacanciesCount === 1 ? t('vacancies.vacancySingular') : t('vacancies.vacancyPlural')}
                     </p>
                     <p className="flex items-center gap-1 text-slate-400">
                       <Calendar className="w-3 h-3" />
-                      Closes: {vac.closingDate}
+                      {t('vacancies.closes')}: {vac.closingDate}
                     </p>
                   </div>
 
@@ -254,14 +256,14 @@ export const ExploreVacanciesPage: React.FC = () => {
                       onClick={() => openVacancyModal(vac, false)}
                       className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer"
                     >
-                      Details
+                      {t('common.viewDetails')}
                     </button>
                     {!isApplied && (
                       <button
                         onClick={() => openVacancyModal(vac, true)}
                         className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1 shadow-2xs transition cursor-pointer"
                       >
-                        Apply
+                        {t('common.applyNow')}
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     )}
@@ -378,7 +380,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                     </div>
                     <div>
                       <span className="text-slate-400 block">Registered Email</span>
-                      <strong className="text-slate-800">{currentUser?.email || 'applicant@ceb.lk'}</strong>
+                      <strong className="text-slate-800">{currentUser?.email || 'applicant@edl.lk'}</strong>
                     </div>
                   </div>
 
@@ -474,7 +476,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                       className="mt-0.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                     />
                     <span className="text-[11px] text-slate-500 leading-relaxed">
-                      I hereby certify that all details and attached documents are true and accurate in accordance with the CEB Scheme of Recruitment.
+                      I hereby certify that all details and attached documents are true and accurate in accordance with the EDL Scheme of Recruitment.
                     </span>
                   </label>
                 </form>
@@ -487,7 +489,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                   </div>
                   <h3 className="text-lg font-bold text-slate-900">Application Submitted!</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                    Your application for <strong>{activeVacancy.title}</strong> has been successfully logged in the CEB Recruitment Portal.
+                    Your application for <strong>{activeVacancy.title}</strong> has been successfully logged in the EDL Recruitment Portal.
                   </p>
                   <div className="inline-block px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                     <span className="text-slate-400">Reference No: </span>

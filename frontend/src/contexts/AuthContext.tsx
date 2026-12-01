@@ -20,7 +20,7 @@ export interface MockAccount {
 export const MOCK_ACCOUNTS: MockAccount[] = [
   {
     name: 'Chamalka Ekanayaka',
-    email: 'applicant@ceb.lk',
+    email: 'applicant@edl.lk',
     role: 'APPLICANT',
     roleLabel: 'Job Applicant',
     description: 'Browse vacancies, submit applications & track status',
@@ -28,7 +28,7 @@ export const MOCK_ACCOUNTS: MockAccount[] = [
   },
   {
     name: 'Nimali Senanayake',
-    email: 'hr@ceb.lk',
+    email: 'hr@edl.lk',
     role: 'HR',
     roleLabel: 'HR / Recruitment Staff',
     department: 'Human Resources Division',
@@ -37,7 +37,7 @@ export const MOCK_ACCOUNTS: MockAccount[] = [
   },
   {
     name: 'Eng. Priyantha Silva',
-    email: 'director@ceb.lk',
+    email: 'director@edl.lk',
     role: 'DIRECTOR',
     roleLabel: 'Director Board Member',
     department: 'Board of Directors',
@@ -46,7 +46,7 @@ export const MOCK_ACCOUNTS: MockAccount[] = [
   },
   {
     name: 'Chaminda Rathnayake',
-    email: 'admin@ceb.lk',
+    email: 'admin@edl.lk',
     role: 'ADMIN',
     roleLabel: 'System Administrator',
     department: 'IT & Digital Transformation',
@@ -72,14 +72,16 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('ceb_user');
+    const saved = localStorage.getItem('edl_user') || localStorage.getItem('ceb_user');
     return saved ? JSON.parse(saved) : null;
   });
 
   useEffect(() => {
     if (currentUser) {
+      localStorage.setItem('edl_user', JSON.stringify(currentUser));
       localStorage.setItem('ceb_user', JSON.stringify(currentUser));
     } else {
+      localStorage.removeItem('edl_user');
       localStorage.removeItem('ceb_user');
     }
   }, [currentUser]);
@@ -90,7 +92,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const settings = getPortalSettings();
 
     const matchedSystemUser = systemUsers.find(
-      (u) => u.email.toLowerCase() === cleanEmail
+      (u) =>
+        u.email.toLowerCase() === cleanEmail ||
+        u.email.toLowerCase().replace('@ceb.lk', '@edl.lk') === cleanEmail ||
+        cleanEmail.replace('@ceb.lk', '@edl.lk') === u.email.toLowerCase().replace('@ceb.lk', '@edl.lk')
     );
 
     // 1. Block Suspended accounts managed in Admin User Management
@@ -107,12 +112,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return {
         ok: false,
         error:
-          'Your account has been suspended by a System Administrator. Please contact CEB Helpdesk (1987).',
+          'Your account has been suspended by a System Administrator. Please contact EDL Helpdesk (1987).',
       };
     }
 
     const matchedMock = MOCK_ACCOUNTS.find(
-      (acc) => acc.email.toLowerCase() === cleanEmail || (forcedRole && acc.role === forcedRole)
+      (acc) =>
+        acc.email.toLowerCase() === cleanEmail ||
+        acc.email.toLowerCase().replace('@ceb.lk', '@edl.lk') === cleanEmail.replace('@ceb.lk', '@edl.lk') ||
+        (forcedRole && acc.role === forcedRole)
     );
 
     const resolvedRole: UserRole =
@@ -123,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return {
         ok: false,
         error:
-          'The CEB Job Portal is currently in Maintenance Mode. Only System Administrators can sign in right now.',
+          'The EDL Job Portal is currently in Maintenance Mode. Only System Administrators can sign in right now.',
       };
     }
 
@@ -166,6 +174,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     setCurrentUser(null);
+    localStorage.removeItem('edl_user');
     localStorage.removeItem('ceb_user');
   };
 

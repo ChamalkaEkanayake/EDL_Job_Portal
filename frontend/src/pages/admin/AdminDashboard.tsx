@@ -142,7 +142,7 @@ export const AdminDashboard: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'ceb_portal_audit_logs.csv';
+    a.download = 'edl_portal_audit_logs.csv';
     a.click();
     URL.revokeObjectURL(url);
 
@@ -172,7 +172,7 @@ export const AdminDashboard: React.FC = () => {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Monitor portal governance, user roles, CEB divisions, and real-time security audit events.
+            Monitor portal governance, user roles, EDL divisions, and real-time security audit events.
           </p>
         </div>
 
@@ -232,7 +232,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              CEB Divisions
+              EDL Divisions
             </span>
             <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <Building2 className="w-4 h-4" />

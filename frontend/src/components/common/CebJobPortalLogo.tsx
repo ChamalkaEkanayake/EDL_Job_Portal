@@ -21,7 +21,7 @@ export const CebJobPortalLogo: React.FC<CebJobPortalLogoProps> = ({
     <div className={`inline-flex items-center select-none ${className}`}>
       <img
         src={logoImg}
-        alt="CEB Job Portal - Build Your Career with CEB"
+        alt="EDL Job Portal - Build Your Career with EDL"
         className={`${heightClasses[size]} w-auto object-contain transition-all`}
       />
     </div>

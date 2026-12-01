@@ -79,7 +79,7 @@ const DirectorEvaluationModalContent: React.FC<{
     const finalRemarks =
       boardRemarks.trim() ||
       (pendingAction === 'Approved'
-        ? 'Appointment approved by CEB Director Board following review of HR merit docket.'
+        ? 'Appointment approved by EDL Director Board following review of HR merit docket.'
         : 'Candidate not selected by Director Board.');
     onDecision(application.id, pendingAction, finalRemarks);
   };

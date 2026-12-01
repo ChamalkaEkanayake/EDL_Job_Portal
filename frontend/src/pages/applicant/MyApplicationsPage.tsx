@@ -22,12 +22,14 @@ import {
 } from 'lucide-react';
 import { type ApplicantApplication } from '../../data/mockRecruitmentData';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import {
   getPortalSettings,
   getApplicantApplications,
   resubmitApplicantDocuments,
   withdrawApplicantApplication,
 } from '../../utils/portalStorage';
+import { printOfficialCallLetter } from '../../utils/printCallLetter';
 import type { ApplicationStatus } from '../../types';
 
 type FilterTab = 'ALL' | 'IN_REVIEW' | 'ACTION_REQUIRED' | 'SHORTLISTED_BOARD' | 'COMPLETED';
@@ -100,6 +102,7 @@ const matchesFilterTab = (status: ApplicationStatus, tab: FilterTab): boolean =>
 
 export const MyApplicationsPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const portalSettings = getPortalSettings();
   const [applications, setApplications] = useState<ApplicantApplication[]>(() =>
     getApplicantApplications(currentUser?.email)
@@ -212,9 +215,9 @@ export const MyApplicationsPage: React.FC = () => {
       {/* 1. Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Applications</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('applications.title')}</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Track submitted applications, review status timelines, and respond to HR document requests.
+            {t('applications.subtitle')}
           </p>
         </div>
 
@@ -223,7 +226,7 @@ export const MyApplicationsPage: React.FC = () => {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition self-start sm:self-auto"
         >
           <Briefcase className="w-3.5 h-3.5" />
-          <span>Explore Vacancies</span>
+          <span>{t('applications.exploreBtn')}</span>
         </Link>
       </div>
 
@@ -249,39 +252,38 @@ export const MyApplicationsPage: React.FC = () => {
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Total Applied
+              {t('applications.totalApplied')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
               <FileText className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{counts.total}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">2026 Recruitment Cycle</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('applications.cycleDesc')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Under Review
+              {t('applications.underReview')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{counts.inReview}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">HR scrutiny & scoring</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('applications.scrutinyDesc')}</p>
         </div>
 
         <div
-          className={`p-4 sm:p-5 rounded-2xl border shadow-2xs transition ${
-            counts.actionRequired > 0
-              ? 'bg-amber-50/60 border-amber-200'
-              : 'bg-white border-slate-200/90'
-          }`}
+          className={`p-4 sm:p-5 rounded-2xl border shadow-2xs transition ${counts.actionRequired > 0
+            ? 'bg-amber-50/60 border-amber-200'
+            : 'bg-white border-slate-200/90'
+            }`}
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Action Required
+              {t('applications.actionRequired')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
               <AlertTriangle className="w-4 h-4" />
@@ -289,21 +291,21 @@ export const MyApplicationsPage: React.FC = () => {
           </div>
           <div className="text-2xl font-black text-amber-700">{counts.actionRequired}</div>
           <p className="text-[11px] text-amber-800/80 mt-0.5">
-            {counts.actionRequired > 0 ? 'Document upload pending' : 'No pending requests'}
+            {counts.actionRequired > 0 ? t('applications.docPending') : t('applications.noPending')}
           </p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Shortlisted / Approved
+              {t('applications.shortlistedApproved')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <Award className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-emerald-700">{counts.shortlistedOrApproved}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Board & interview pipeline</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('applications.boardPipeline')}</p>
         </div>
       </div>
 
@@ -315,7 +317,7 @@ export const MyApplicationsPage: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by reference number (e.g. CEB-2026-EE04), job title, or division..."
+            placeholder={t('applications.searchPlaceholder')}
             className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 transition"
           />
         </div>
@@ -328,21 +330,19 @@ export const MyApplicationsPage: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                  isActive
-                    ? 'bg-slate-900 text-white shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-                }`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${isActive
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+                  }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
-                    isActive
-                      ? 'bg-white/20 text-white'
-                      : tab.id === 'ACTION_REQUIRED' && tab.count > 0
+                  className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${isActive
+                    ? 'bg-white/20 text-white'
+                    : tab.id === 'ACTION_REQUIRED' && tab.count > 0
                       ? 'bg-amber-200 text-amber-900'
                       : 'bg-slate-200 text-slate-600'
-                  }`}
+                    }`}
                 >
                   {tab.count}
                 </span>
@@ -356,9 +356,9 @@ export const MyApplicationsPage: React.FC = () => {
       {filteredApplications.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-2xs">
           <FileText className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-slate-800">No matching applications</h3>
+          <h3 className="text-base font-bold text-slate-800">{t('applications.noMatches')}</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-            No applications matched your current search or filter selection. Try clearing filters or explore open CEB vacancies.
+            {t('applications.noMatchesSub')}
           </p>
           <div className="mt-4 flex items-center justify-center gap-2">
             {(searchQuery || activeTab !== 'ALL') && (
@@ -391,9 +391,8 @@ export const MyApplicationsPage: React.FC = () => {
             return (
               <div
                 key={app.id}
-                className={`bg-white rounded-2xl border p-5 shadow-2xs hover:shadow-sm transition ${
-                  isActionNeeded ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200/90'
-                }`}
+                className={`bg-white rounded-2xl border p-5 shadow-2xs hover:shadow-sm transition ${isActionNeeded ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200/90'
+                  }`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                   {/* Left: Meta, Title, Pipeline, Remark */}
@@ -448,24 +447,22 @@ export const MyApplicationsPage: React.FC = () => {
                           return (
                             <div key={stepLabel} className="space-y-1">
                               <div
-                                className={`h-1.5 rounded-full transition-all ${
-                                  isRejected && idx === app.currentStepIndex
-                                    ? 'bg-rose-500'
-                                    : isActionNeeded && isCurrent
+                                className={`h-1.5 rounded-full transition-all ${isRejected && idx === app.currentStepIndex
+                                  ? 'bg-rose-500'
+                                  : isActionNeeded && isCurrent
                                     ? 'bg-amber-500'
                                     : isCompleted
-                                    ? 'bg-sky-600'
-                                    : 'bg-slate-200'
-                                }`}
+                                      ? 'bg-sky-600'
+                                      : 'bg-slate-200'
+                                  }`}
                               />
                               <p
-                                className={`text-[10px] truncate ${
-                                  isCurrent
-                                    ? 'font-bold text-slate-800'
-                                    : isCompleted
+                                className={`text-[10px] truncate ${isCurrent
+                                  ? 'font-bold text-slate-800'
+                                  : isCompleted
                                     ? 'font-medium text-slate-600'
                                     : 'text-slate-400'
-                                }`}
+                                  }`}
                               >
                                 {stepLabel}
                               </p>
@@ -478,16 +475,14 @@ export const MyApplicationsPage: React.FC = () => {
                     {/* Latest HR / Board Remark */}
                     {app.statusRemark && (
                       <div
-                        className={`rounded-xl px-3.5 py-2.5 border text-xs flex items-start gap-2 ${
-                          isActionNeeded
-                            ? 'bg-amber-50 border-amber-200 text-amber-900'
-                            : 'bg-slate-50 border-slate-200/80 text-slate-600'
-                        }`}
+                        className={`rounded-xl px-3.5 py-2.5 border text-xs flex items-start gap-2 ${isActionNeeded
+                          ? 'bg-amber-50 border-amber-200 text-amber-900'
+                          : 'bg-slate-50 border-slate-200/80 text-slate-600'
+                          }`}
                       >
                         <Info
-                          className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
-                            isActionNeeded ? 'text-amber-600' : 'text-sky-600'
-                          }`}
+                          className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${isActionNeeded ? 'text-amber-600' : 'text-sky-600'
+                            }`}
                         />
                         <p className="leading-relaxed">
                           <strong className="font-semibold">Latest Remark:</strong> {app.statusRemark}
@@ -551,9 +546,8 @@ export const MyApplicationsPage: React.FC = () => {
                     {detailApp.referenceNo}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                      STATUS_BADGE_MAP[detailApp.status].bg
-                    } ${STATUS_BADGE_MAP[detailApp.status].text}`}
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${STATUS_BADGE_MAP[detailApp.status].bg
+                      } ${STATUS_BADGE_MAP[detailApp.status].text}`}
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${STATUS_BADGE_MAP[detailApp.status].dot}`}
@@ -587,15 +581,15 @@ export const MyApplicationsPage: React.FC = () => {
                   {(detailApp.timeline && detailApp.timeline.length > 0
                     ? detailApp.timeline
                     : [
-                        {
-                          id: 'default-tl',
-                          date: detailApp.appliedDate,
-                          status: detailApp.status,
-                          title: detailApp.status,
-                          note: detailApp.statusRemark || 'Application registered in portal.',
-                          actor: 'CEB Recruitment Portal',
-                        },
-                      ]
+                      {
+                        id: 'default-tl',
+                        date: detailApp.appliedDate,
+                        status: detailApp.status,
+                        title: detailApp.status,
+                        note: detailApp.statusRemark || 'Application registered in portal.',
+                        actor: 'EDL Recruitment Portal',
+                      },
+                    ]
                   ).map((event, idx, arr) => {
                     const isLatest = idx === arr.length - 1;
                     return (
@@ -604,9 +598,8 @@ export const MyApplicationsPage: React.FC = () => {
                           <span className="absolute left-[7px] top-3.5 bottom-[-16px] w-0.5 bg-slate-200" />
                         )}
                         <span
-                          className={`absolute left-0 top-1.5 w-3.5 h-3.5 rounded-full border-2 border-white shadow-2xs ${
-                            isLatest ? 'bg-sky-600 ring-2 ring-sky-100' : 'bg-slate-400'
-                          }`}
+                          className={`absolute left-0 top-1.5 w-3.5 h-3.5 rounded-full border-2 border-white shadow-2xs ${isLatest ? 'bg-sky-600 ring-2 ring-sky-100' : 'bg-slate-400'
+                            }`}
                         />
                         <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -761,10 +754,9 @@ export const MyApplicationsPage: React.FC = () => {
                   <UploadCloud className="w-5 h-5 text-sky-600 shrink-0" />
                   <span className="text-xs font-semibold text-slate-700 truncate">
                     {selectedDocFile ||
-                      `Click to choose ${
-                        portalSettings.allowedFileTypes === 'PDF_ONLY'
-                          ? 'PDF'
-                          : 'PDF / image'
+                      `Click to choose ${portalSettings.allowedFileTypes === 'PDF_ONLY'
+                        ? 'PDF'
+                        : 'PDF / image'
                       } file (max ${portalSettings.maxUploadSizeMb}MB)`}
                   </span>
                 </div>
@@ -834,13 +826,13 @@ export const MyApplicationsPage: React.FC = () => {
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-md border border-sky-200/70">
-                  Official CEB Call Letter
+                  Official EDL Call Letter
                 </span>
                 <h2 className="text-lg font-bold text-slate-900 mt-1.5">
                   {callLetterApp.callLetter.type}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Ceylon Electricity Board • Recruitment & Selection Division
+                  Electricity Distribution Lanka (EDL) • Recruitment & Selection Directorate
                 </p>
               </div>
               <button
@@ -896,22 +888,36 @@ export const MyApplicationsPage: React.FC = () => {
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs cursor-pointer"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Print / Save PDF</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCallLetterApp(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
-              >
-                Close
-              </button>
+            <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-[11px] text-slate-500">
+                Generates high-resolution official A4 admission with security QR code
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    printOfficialCallLetter({
+                      candidateName: currentUser?.name || 'Chamalka Ekanayaka',
+                      candidateNic: '199724501892',
+                      referenceNo: callLetterApp.referenceNo,
+                      jobTitle: callLetterApp.jobTitle,
+                      department: callLetterApp.department,
+                      callLetter: callLetterApp.callLetter!,
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print / Save Official PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCallLetterApp(null)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>

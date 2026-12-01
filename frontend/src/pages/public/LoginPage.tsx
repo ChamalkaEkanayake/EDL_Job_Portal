@@ -12,13 +12,16 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useAuth, MOCK_ACCOUNTS } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { CebJobPortalLogo } from '../../components/common/CebJobPortalLogo';
+import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { getPortalSettings, getSystemUsers } from '../../utils/portalStorage';
 import type { UserRole } from '../../types';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { t } = useLanguage();
 
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -79,7 +82,9 @@ export const LoginPage: React.FC = () => {
       }
 
       const effectiveRole = result.role || targetRole;
-      const savedLanding = localStorage.getItem(`ceb_default_landing_${effectiveRole}`);
+      const savedLanding =
+        localStorage.getItem(`edl_default_landing_${effectiveRole}`) ||
+        localStorage.getItem(`ceb_default_landing_${effectiveRole}`);
       if (savedLanding && savedLanding.startsWith(`/${effectiveRole.toLowerCase()}/`)) {
         navigate(savedLanding);
         return;
@@ -113,18 +118,21 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between selection:bg-sky-500 selection:text-white">
       {/* Top Header */}
-      <header className="bg-white border-b border-slate-200 px-6 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
+      <header className="bg-white border-b border-slate-200 px-4 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
           <CebJobPortalLogo size="md" />
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500 hidden sm:inline">New applicant?</span>
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Top-Right Corner Trilingual Language Selector */}
+          <LanguageSelector variant="dropdown" />
+
           <Link
             to="/register"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg border border-[#f59e0b] text-[#d97706] hover:bg-amber-50 transition shadow-xs"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border border-[#f59e0b] text-[#d97706] hover:bg-amber-50 transition shadow-xs"
           >
             <UserPlus className="w-4 h-4" />
-            Register (18+)
+            <span className="hidden sm:inline">{t('auth.register18Plus')}</span>
+            <span className="sm:hidden">{t('auth.registerShort')}</span>
           </Link>
         </div>
       </header>
@@ -132,36 +140,36 @@ export const LoginPage: React.FC = () => {
       {/* Main Login Body: 2-Column Presentation + Form Layout */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">
         <div className="w-full max-w-4xl bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12">
-          
-          {/* Left Side: CEB Careers Presentation & Description */}
+
+          {/* Left Side: EDL Careers Presentation & Description */}
           <div className="md:col-span-5 bg-gradient-to-br from-[#0c2b4d] to-[#04172a] text-white p-8 flex flex-col justify-between relative overflow-hidden">
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-medium border border-sky-400/30 mb-6">
                 <Briefcase className="w-3.5 h-3.5" />
-                CEB Careers
+                {t('auth.edlCareers')}
               </div>
 
               <h2 className="text-2xl font-bold tracking-tight text-white leading-snug">
-                Join the Nation's <br />
-                <span className="text-sky-400">Power Pioneer</span>
+                {t('auth.joinTitleLine1')} <br />
+                <span className="text-sky-400">{t('auth.joinTitleLine2')}</span>
               </h2>
 
               <p className="mt-3 text-xs text-slate-300 leading-relaxed">
-                Welcome to the Ceylon Electricity Board Recruitment Portal. Discover career opportunities across engineering, technical services, finance, and administration.
+                {t('auth.joinDesc')}
               </p>
 
               <div className="mt-8 space-y-3 border-t border-slate-700/60 pt-6">
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Direct vacancy applications & real-time status tracking</span>
+                  <span>{t('auth.bullet1')}</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Transparent multi-level evaluation by HR & Director Board</span>
+                  <span>{t('auth.bullet2')}</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Official digital document submission (Ages 18+)</span>
+                  <span>{t('auth.bullet3')}</span>
                 </div>
               </div>
             </div>
@@ -169,7 +177,7 @@ export const LoginPage: React.FC = () => {
             <div className="relative z-10 pt-6 border-t border-slate-700/60 mt-6">
               <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-                Official CEB Recruitment Platform
+                {t('auth.officialPlatform')}
               </p>
             </div>
           </div>
@@ -177,15 +185,15 @@ export const LoginPage: React.FC = () => {
           {/* Right Side: Clean Login Form + Quick Demo Logins */}
           <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
             <div className="mb-6">
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Portal Login</h1>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('auth.portalLogin')}</h1>
               <p className="text-xs text-slate-500 mt-1">
-                Enter your credentials to access your job applications or management dashboard.
+                {t('auth.loginSubtitle')}
               </p>
             </div>
 
             {portalSettings.maintenanceMode && (
               <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
-                <strong>Scheduled Maintenance Active:</strong> Only System Administrators can sign in right now.
+                <strong>{t('auth.maintenanceAlert')}</strong>
               </div>
             )}
 
@@ -199,7 +207,7 @@ export const LoginPage: React.FC = () => {
               {/* Email / Username Field */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Email Address or Username
+                  {t('auth.emailOrUsername')}
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -208,7 +216,7 @@ export const LoginPage: React.FC = () => {
                     value={usernameOrEmail}
                     onChange={(e) => setUsernameOrEmail(e.target.value)}
                     required
-                    placeholder="e.g. applicant@ceb.lk or hr@ceb.lk"
+                    placeholder={t('auth.emailPlaceholder')}
                     className="w-full pl-9 pr-3 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 placeholder-slate-400 transition"
                   />
                 </div>
@@ -218,17 +226,17 @@ export const LoginPage: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-semibold text-slate-700">
-                    Password
+                    {t('auth.password')}
                   </label>
                   <a
                     href="#forgot"
-                    onClick={(e) => {
+                      onClick={(e) => {
                       e.preventDefault();
-                      alert('Password reset instructions will be sent to your registered email.');
+                      alert(t('auth.forgotPasswordAlert'));
                     }}
                     className="text-xs text-sky-600 hover:text-sky-700 font-medium"
                   >
-                    Forgot password?
+                    {t('auth.forgotPassword')}
                   </a>
                 </div>
                 <div className="relative">
@@ -238,7 +246,7 @@ export const LoginPage: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    placeholder="Enter your password"
+                    placeholder={t('auth.passwordPlaceholder')}
                     className="w-full pl-9 pr-10 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 placeholder-slate-400 transition"
                   />
                   <button
@@ -262,19 +270,19 @@ export const LoginPage: React.FC = () => {
                 ) : (
                   <>
                     <LogIn className="w-4 h-4" />
-                    <span>Sign In</span>
+                    <span>{t('auth.signInBtn')}</span>
                   </>
                 )}
               </button>
 
               {/* Register Callout */}
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Don't have an account yet?</span>
+                <span className="text-slate-500">{t('auth.noAccount')}</span>
                 <Link
                   to="/register"
                   className="font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-1 hover:underline"
                 >
-                  Create an Account
+                  {t('auth.createAccount')}
                 </Link>
               </div>
             </form>
@@ -282,7 +290,7 @@ export const LoginPage: React.FC = () => {
             {/* Quick-Fill Helper for Testing/Reviewing All 4 Roles */}
             <div className="mt-6 pt-4 border-t border-slate-100">
               <p className="text-[11px] font-semibold text-slate-500 mb-2">
-                Quick Test Logins (Click to autofill):
+                {t('auth.quickDemoLogin')}:
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {MOCK_ACCOUNTS.map((acc) => (
@@ -307,7 +315,7 @@ export const LoginPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
-        © 2026 Ceylon Electricity Board. All rights reserved. Job & Recruitment Portal.
+        {t('brand.copyright')}
       </footer>
     </div>
   );

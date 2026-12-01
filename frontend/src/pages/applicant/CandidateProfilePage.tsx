@@ -26,6 +26,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import {
   MOCK_CANDIDATE_PROFILE,
   type CandidateProfile,
@@ -50,11 +51,12 @@ const SRI_LANKA_PROVINCES = [
 
 export const CandidateProfilePage: React.FC = () => {
   const { currentUser } = useAuth();
-  const storageKey = `ceb_candidate_profile_${currentUser?.email || 'default'}`;
+  const { t } = useLanguage();
+  const storageKey = `edl_candidate_profile_${currentUser?.email || 'default'}`;
 
   const [profile, setProfile] = useState<CandidateProfile>(() => {
     try {
-      const saved = localStorage.getItem(storageKey);
+      const saved = localStorage.getItem(storageKey) || localStorage.getItem(`ceb_candidate_profile_${currentUser?.email || 'default'}`);
       if (saved) return JSON.parse(saved) as CandidateProfile;
     } catch {
       // ignore malformed localStorage
@@ -352,19 +354,19 @@ export const CandidateProfilePage: React.FC = () => {
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Candidate Profile</h1>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('profile.title')}</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Maintain your personal details, qualifications, and verified documents for fast CEB applications.
+            {t('profile.subtitle')}
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => persistProfile(profile, 'All profile changes saved!')}
+          onClick={() => persistProfile(profile, t('profile.savedSuccess'))}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer self-start sm:self-auto"
         >
           <Save className="w-3.5 h-3.5" />
-          <span>Save Profile</span>
+          <span>{t('profile.saveBtn')}</span>
         </button>
       </div>
 
@@ -704,7 +706,7 @@ export const CandidateProfilePage: React.FC = () => {
               <GraduationCap className="w-9 h-9 text-slate-300 mx-auto mb-2" />
               <p className="text-sm font-bold text-slate-700">No qualifications added yet</p>
               <p className="text-xs text-slate-500 mt-0.5">
-                Add your degrees or diplomas to verify eligibility for CEB vacancies.
+                Add your degrees or diplomas to verify eligibility for EDL vacancies.
               </p>
             </div>
           ) : (
@@ -853,7 +855,7 @@ export const CandidateProfilePage: React.FC = () => {
             <div className="pb-4 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">Saved Document Vault</h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Keep certified copies ready here so they can be attached automatically when applying for CEB vacancies.
+                Keep certified copies ready here so they can be attached automatically when applying for EDL vacancies.
               </p>
             </div>
 
@@ -951,7 +953,7 @@ export const CandidateProfilePage: React.FC = () => {
                   <span>Account Security & Password</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Update your CEB Job Portal login password (minimum 8 characters).
+                  Update your EDL Job Portal login password (minimum 8 characters).
                 </p>
               </div>
               <button

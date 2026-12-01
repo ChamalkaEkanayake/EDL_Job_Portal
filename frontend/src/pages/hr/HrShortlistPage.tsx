@@ -35,7 +35,7 @@ export const HrShortlistPage: React.FC = () => {
   const [clDate, setClDate] = useState('2026-12-15');
   const [clTime, setClTime] = useState('09:00 AM – 12:00 PM');
   const [clVenue, setClVenue] = useState(
-    'CEB Training Centre Auditorium, Castlereagh Complex, Colombo 02'
+    'EDL Training Centre Auditorium, Castlereagh Complex, Colombo 02'
   );
   const [clInstructions, setClInstructions] = useState(
     'Bring original National Identity Card (NIC) or valid Sri Lankan Passport.\nBring printed Call Letter admission slip.\nReport to exam hall 30 minutes prior to scheduled start.'
@@ -46,7 +46,7 @@ export const HrShortlistPage: React.FC = () => {
     'Nimali Senanayake (Chief HR Recruitment Officer)'
   );
   const [boardMemo, setBoardMemo] = useState(
-    'The CEB Selection Committee has scrutinized all academic credentials, conducted competitive written assessments, and interviewed qualified candidates. The attached merit list is formally recommended to the Board of Directors for final ratification and issuance of letters of appointment.'
+    'The EDL Selection Committee has scrutinized all academic credentials, conducted competitive written assessments, and interviewed qualified candidates. The attached merit list is formally recommended to the Board of Directors for final ratification and issuance of letters of appointment.'
   );
 
   // Marks modal form
@@ -102,7 +102,7 @@ export const HrShortlistPage: React.FC = () => {
 
     const updated = applications.map((app) => {
       if (selectedCandidateIds.includes(app.id)) {
-        const indexNo = `CEB-EXAM-2026-${app.referenceNo.split('-').pop() || '001'}`;
+        const indexNo = `EDL-EXAM-2026-${app.referenceNo.split('-').pop() || '001'}`;
         return {
           ...app,
           status: 'Shortlisted' as const,
@@ -164,7 +164,7 @@ export const HrShortlistPage: React.FC = () => {
         return {
           ...app,
           status: 'Forwarded to Director Board' as const,
-          statusRemark: 'Selection docket submitted to CEB Director Board for final appointment ratification.',
+          statusRemark: 'Selection docket submitted to EDL Director Board for final appointment ratification.',
           hrRemarks: boardMemo,
         };
       }
@@ -189,7 +189,7 @@ export const HrShortlistPage: React.FC = () => {
         pushNotification({
           targetRole: 'APPLICANT',
           targetEmail: cand.candidateEmail,
-          title: `Application ${cand.referenceNo} Forwarded to CEB Director Board`,
+          title: `Application ${cand.referenceNo} Forwarded to EDL Director Board`,
           category: 'Approval',
           statusTag: 'Forwarded to Director Board',
           actionPath: '/applicant/applications',
@@ -245,7 +245,7 @@ export const HrShortlistPage: React.FC = () => {
           </h1>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl">
             Schedule written exams, record competitive assessment scores, generate admissions,
-            and transmit certified recruitment recommendations to the CEB Director Board.
+            and transmit certified recruitment recommendations to the EDL Director Board.
           </p>
         </div>
 
@@ -607,7 +607,7 @@ export const HrShortlistPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-xl w-full my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="bg-[#07203b] px-6 py-4 text-white flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-base">Forward Merit List to CEB Director Board</h3>
+                <h3 className="font-bold text-base">Forward Merit List to EDL Director Board</h3>
                 <p className="text-xs text-sky-200">
                   Submitting {selectedCandidateIds.length} candidate(s) for final board ratification
                 </p>
