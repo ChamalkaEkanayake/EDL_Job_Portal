@@ -656,7 +656,7 @@ export const UserManagementPage: React.FC = () => {
               <span>Role Permissions Matrix</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Standard RBAC policy enforced across Ceylon Electricity Board recruitment workflows.
+              Standard RBAC policy enforced across Electricity Distribution Lanka (EDL) recruitment workflows.
             </p>
           </div>
         </div>
@@ -705,7 +705,7 @@ export const UserManagementPage: React.FC = () => {
               <div>
                 <h3 className="text-base font-bold text-slate-900">Add Staff / Board User</h3>
                 <p className="text-[11px] text-slate-500">
-                  Provision an internal CEB portal account
+                  Provision an internal EDL portal account
                 </p>
               </div>
               <button
@@ -732,14 +732,14 @@ export const UserManagementPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Official CEB Email *
+                  Official EDL Email *
                 </label>
                 <input
                   type="email"
                   required
                   value={addForm.email}
                   onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
-                  placeholder="e.g. ruwan.hr@ceb.lk"
+                  placeholder="e.g. ruwan.hr@edl.lk"
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>

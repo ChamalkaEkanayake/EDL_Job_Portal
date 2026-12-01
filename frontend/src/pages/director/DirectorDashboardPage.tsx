@@ -269,7 +269,7 @@ export const DirectorDashboardPage: React.FC = () => {
               <span>Division Selection Overview</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Board dockets by CEB division (Pending vs Decided)
+              Board dockets by EDL division (Pending vs Decided)
             </p>
           </div>
 

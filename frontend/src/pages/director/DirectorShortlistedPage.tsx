@@ -203,7 +203,7 @@ export const DirectorShortlistedPage: React.FC = () => {
           >
             {departments.map((dept) => (
               <option key={dept} value={dept}>
-                {dept === 'ALL' ? 'All CEB Divisions' : dept}
+                {dept === 'ALL' ? 'All EDL Divisions' : dept}
               </option>
             ))}
           </select>

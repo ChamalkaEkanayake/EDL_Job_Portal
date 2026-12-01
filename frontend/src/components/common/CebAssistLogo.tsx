@@ -23,7 +23,7 @@ export const CebAssistLogo: React.FC<{ className?: string; iconOnly?: boolean }>
 
       {!iconOnly && (
         <div className="flex items-baseline tracking-tight">
-          <span className="font-bold text-xl text-slate-800">CEB</span>
+          <span className="font-bold text-xl text-slate-800">EDL</span>
           <span className="font-semibold text-xl text-slate-600">Assist</span>
           <span className="w-1.5 h-1.5 rounded-full bg-orange-500 ml-0.5 inline-block" />
         </div>

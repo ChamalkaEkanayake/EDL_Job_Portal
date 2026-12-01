@@ -14,7 +14,9 @@ import {
   LogIn,
 } from 'lucide-react';
 import { CebJobPortalLogo } from '../../components/common/CebJobPortalLogo';
+import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import {
   getPortalSettings,
   getSystemUsers,
@@ -25,6 +27,7 @@ import {
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { t } = useLanguage();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -45,17 +48,17 @@ export const RegisterPage: React.FC = () => {
     setErrorMsg('');
 
     if (registrationClosed) {
-      setErrorMsg('External applicant registration is currently closed by the System Administrator.');
+      setErrorMsg(t('register.errClosed'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setErrorMsg('Passwords do not match. Please verify.');
+      setErrorMsg(t('register.errMismatch'));
       return;
     }
 
     if (!agreeTerms) {
-      setErrorMsg('You must agree to the CEB recruitment declarations.');
+      setErrorMsg(t('register.errTerms'));
       return;
     }
 
@@ -67,7 +70,7 @@ export const RegisterPage: React.FC = () => {
       const duplicate = existingUsers.find((u) => u.email.toLowerCase() === cleanEmail);
       if (duplicate) {
         setIsLoading(false);
-        setErrorMsg('An account with this email already exists. Please sign in instead.');
+        setErrorMsg(t('register.errDuplicate'));
         return;
       }
 
@@ -109,18 +112,18 @@ export const RegisterPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between selection:bg-sky-500 selection:text-white">
       {/* Top Simple Header */}
-      <header className="bg-white border-b border-slate-200 px-6 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
+      <header className="bg-white border-b border-slate-200 px-4 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
           <CebJobPortalLogo size="md" />
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500 hidden sm:inline">Already registered?</span>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSelector variant="dropdown" />
           <Link
             to="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition shadow-xs"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 transition shadow-xs"
           >
             <LogIn className="w-4 h-4" />
-            Sign In
+            <span>{t('register.signIn')}</span>
           </Link>
         </div>
       </header>
@@ -134,45 +137,45 @@ export const RegisterPage: React.FC = () => {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-medium border border-sky-400/30 mb-6">
                 <Briefcase className="w-3.5 h-3.5" />
-                Applicant Registration
+                {t('register.badge')}
               </div>
 
               <h2 className="text-2xl font-bold tracking-tight text-white leading-snug">
-                Create Your <br />
-                <span className="text-sky-400">Candidate Profile</span>
+                {t('register.panelTitleLine1')} <br />
+                <span className="text-sky-400">{t('register.panelTitleLine2')}</span>
               </h2>
 
               <p className="mt-3 text-xs text-slate-300 leading-relaxed">
-                Registering an account allows you to apply for vacancies, upload your CV and certificates, and monitor your application journey at Ceylon Electricity Board.
+                {t('register.panelDesc')}
               </p>
 
               <div className="mt-6 space-y-3 border-t border-slate-700/60 pt-6">
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>One account for all CEB job vacancies</span>
+                  <span>{t('register.benefit1')}</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Email alerts on shortlisting & interview schedules</span>
+                  <span>{t('register.benefit2')}</span>
                 </div>
                 <div className="flex items-start gap-2.5 text-xs text-slate-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>Secure storage for academic & professional credentials</span>
+                  <span>{t('register.benefit3')}</span>
                 </div>
               </div>
             </div>
 
             <div className="pt-6 border-t border-slate-700/60 mt-6 text-[11px] text-slate-400">
-              Internal staff members (HR, Director Board, Admin) do not need to register. Please sign in directly with official credentials.
+              {t('register.internalNotice')}
             </div>
           </div>
 
           {/* Right Form Panel */}
           <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
             <div className="mb-5">
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Applicant Sign Up</h1>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{t('register.signupTitle')}</h1>
               <p className="text-xs text-slate-500 mt-1">
-                Enter your details to create an official candidate account.
+                {t('register.signupSubtitle')}
               </p>
             </div>
 
@@ -186,20 +189,20 @@ export const RegisterPage: React.FC = () => {
               <div className="p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-3 text-xs text-amber-900">
                 <p className="font-bold text-sm text-amber-950">
                   {portalSettings.maintenanceMode
-                    ? 'Portal Maintenance in Progress'
-                    : 'Applicant Registration Currently Closed'}
+                    ? t('register.closedMaintenanceTitle')
+                    : t('register.closedRegTitle')}
                 </p>
                 <p className="leading-relaxed">
                   {portalSettings.maintenanceMode
-                    ? 'The CEB Job Portal is currently undergoing scheduled maintenance. Please check back shortly.'
-                    : 'New external applicant registrations have been temporarily paused by the System Administrator. Existing candidates can still sign in.'}
+                    ? t('register.closedMaintenanceDesc')
+                    : t('register.closedRegDesc')}
                 </p>
                 <Link
                   to="/login"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>Return to Portal Login</span>
+                  <span>{t('register.returnLogin')}</span>
                 </Link>
               </div>
             ) : (
@@ -207,7 +210,7 @@ export const RegisterPage: React.FC = () => {
               {/* Full Name */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Full Name (as per NIC)
+                  {t('register.fullName')}
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -216,7 +219,7 @@ export const RegisterPage: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     required
-                    placeholder="e.g. Chamalka Ekanayke"
+                    placeholder={t('register.fullNamePlaceholder')}
                     className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 transition"
                   />
                 </div>
@@ -225,7 +228,7 @@ export const RegisterPage: React.FC = () => {
               {/* Email */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Email Address
+                  {t('register.email')}
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -234,7 +237,7 @@ export const RegisterPage: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="e.g. chamalka@example.com"
+                    placeholder={t('register.emailPlaceholder')}
                     className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 transition"
                   />
                 </div>
@@ -244,7 +247,7 @@ export const RegisterPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    NIC Number
+                    {t('register.nic')}
                   </label>
                   <div className="relative">
                     <CreditCard className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -253,7 +256,7 @@ export const RegisterPage: React.FC = () => {
                       value={nic}
                       onChange={(e) => setNic(e.target.value)}
                       required
-                      placeholder="199512345678"
+                      placeholder={t('register.nicPlaceholder')}
                       className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 transition"
                     />
                   </div>
@@ -261,7 +264,7 @@ export const RegisterPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Mobile Number
+                    {t('register.phone')}
                   </label>
                   <div className="relative">
                     <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -270,7 +273,7 @@ export const RegisterPage: React.FC = () => {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       required
-                      placeholder="077 123 4567"
+                      placeholder={t('register.phonePlaceholder')}
                       className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 transition"
                     />
                   </div>
@@ -281,7 +284,7 @@ export const RegisterPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Password
+                    {t('register.password')}
                   </label>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -305,7 +308,7 @@ export const RegisterPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Confirm Password
+                    {t('register.confirmPassword')}
                   </label>
                   <div className="relative">
                     <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -331,7 +334,7 @@ export const RegisterPage: React.FC = () => {
                     className="w-4 h-4 mt-0.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                   />
                   <span className="text-xs text-slate-600">
-                    I declare that all information provided is accurate and agree to the CEB recruitment code of conduct.
+                    {t('register.agreeTerms')}
                   </span>
                 </label>
               </div>
@@ -347,15 +350,15 @@ export const RegisterPage: React.FC = () => {
                 ) : (
                   <>
                     <UserPlus className="w-4 h-4" />
-                    <span>Create Applicant Account</span>
+                    <span>{t('register.createBtn')}</span>
                   </>
                 )}
               </button>
 
               <div className="text-center pt-2 text-xs text-slate-500">
-                Already have an account?{' '}
+                {t('register.alreadyHaveAccount')}{' '}
                 <Link to="/login" className="font-semibold text-sky-600 hover:underline">
-                  Sign In
+                  {t('register.signIn')}
                 </Link>
               </div>
             </form>
@@ -367,7 +370,7 @@ export const RegisterPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
-        © 2026 Ceylon Electricity Board. All rights reserved. Job & Recruitment Portal.
+        {t('brand.copyright')}
       </footer>
     </div>
   );

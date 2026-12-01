@@ -188,7 +188,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
           </h1>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl">
             Evaluate candidate credentials, inspect uploaded degree and membership certificates,
-            and certify eligibility according to Ceylon Electricity Board Schemes of Recruitment.
+            and certify eligibility according to Electricity Distribution Lanka Schemes of Recruitment.
           </p>
         </div>
 

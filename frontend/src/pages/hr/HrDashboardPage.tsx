@@ -140,7 +140,7 @@ export const HrDashboardPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `CEB_Recruitment_Summary_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `EDL_Recruitment_Summary_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -156,14 +156,14 @@ export const HrDashboardPage: React.FC = () => {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-950/80 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wide">
               <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-              <span>CEB Recruitment & Selection Directorate</span>
+              <span>EDL Recruitment & Selection Directorate</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
               HR Recruitment Operations Console
             </h1>
             <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
               Supervise gazette vacancies, preliminary document scrutiny, competitive examination
-              schedules, and shortlisting for the Ceylon Electricity Board Director Board.
+              schedules, and shortlisting for the Electricity Distribution Lanka Director Board.
             </p>
           </div>
 
@@ -358,7 +358,7 @@ export const HrDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                  Applications & Qualifications by CEB Division
+                  Applications & Qualifications by EDL Division
                 </h3>
                 <p className="text-xs text-slate-500">
                   Total applications received vs. candidates meeting Scheme of Recruitment (SOR)
@@ -411,7 +411,7 @@ export const HrDashboardPage: React.FC = () => {
           </div>
 
           <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Data synced from CEB Central HR Database</span>
+            <span>Data synced from EDL Central HR Database</span>
             <span className="font-semibold text-slate-700">5 Divisions Represented</span>
           </div>
         </div>
@@ -440,7 +440,7 @@ export const HrDashboardPage: React.FC = () => {
                       Supplementary Degree Certificate Uploaded
                     </h4>
                     <p className="text-[11px] text-amber-800 mt-0.5">
-                      Candidate Manjula Wickramasinghe (CEB-2026-CE12) submitted JP-certified degree copy.
+                      Candidate Manjula Wickramasinghe (EDL-2026-CE12) submitted JP-certified degree copy.
                     </p>
                     <Link
                       to="/hr/applications"

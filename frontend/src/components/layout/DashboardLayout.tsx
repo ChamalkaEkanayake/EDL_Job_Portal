@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import {
@@ -17,7 +18,9 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import { CebJobPortalLogo } from '../common/CebJobPortalLogo';
+import { LanguageSelector } from '../common/LanguageSelector';
 import { NotificationModal } from './NotificationModal';
 import { ProfileMenu } from './ProfileMenu';
 import {
@@ -37,23 +40,24 @@ interface NavItem {
 
 export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { currentUser, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
 
   // Persist sidebar collapsed state in localStorage
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
-    const saved = localStorage.getItem('ceb_sidebar_collapsed');
+    const saved = localStorage.getItem('edl_sidebar_collapsed') ?? localStorage.getItem('ceb_sidebar_collapsed');
     return saved !== null ? saved === 'true' : true; // default: collapsed
   });
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    return localStorage.getItem('ceb_dark_mode') === 'true';
+    return (localStorage.getItem('edl_dark_mode') ?? localStorage.getItem('ceb_dark_mode')) === 'true';
   });
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode);
-    localStorage.setItem('ceb_dark_mode', String(isDarkMode));
+    localStorage.setItem('edl_dark_mode', String(isDarkMode));
   }, [isDarkMode]);
   const [notifsEnabled, setNotifsEnabled] = useState<boolean>(
     () => getNotificationPreferences(currentUser?.email).enabled
@@ -69,7 +73,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       setUnreadCount(
         prefs.enabled
           ? getNotificationsForUser(currentUser?.role, currentUser?.email).filter((n) => !n.isRead)
-              .length
+            .length
           : 0
       );
     };
@@ -83,7 +87,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   }, [currentUser?.role, currentUser?.email]);
 
   useEffect(() => {
-    localStorage.setItem('ceb_sidebar_collapsed', String(isSidebarCollapsed));
+    localStorage.setItem('edl_sidebar_collapsed', String(isSidebarCollapsed));
   }, [isSidebarCollapsed]);
 
   // Sidebar is "open" when: not collapsed, OR when collapsed but hovered
@@ -100,22 +104,22 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       case 'APPLICANT':
         return [
           {
-            label: 'Applicant Overview',
+            label: t('nav.applicantOverview'),
             to: '/applicant/dashboard',
             icon: <LayoutDashboard className="w-4 h-4" />,
           },
           {
-            label: 'Explore Vacancies',
+            label: t('nav.exploreVacancies'),
             to: '/applicant/vacancies',
             icon: <Briefcase className="w-4 h-4" />,
           },
           {
-            label: 'My Applications',
+            label: t('nav.myApplications'),
             to: '/applicant/applications',
             icon: <FileText className="w-4 h-4" />,
           },
           {
-            label: 'My Candidate Profile',
+            label: t('nav.myProfile'),
             to: '/applicant/profile',
             icon: <UserCheck className="w-4 h-4" />,
           },
@@ -123,22 +127,22 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       case 'HR':
         return [
           {
-            label: 'HR Dashboard',
+            label: t('nav.hrDashboard'),
             to: '/hr/dashboard',
             icon: <LayoutDashboard className="w-4 h-4" />,
           },
           {
-            label: 'Vacancy Management',
+            label: t('nav.vacancyManagement'),
             to: '/hr/vacancies',
             icon: <Briefcase className="w-4 h-4" />,
           },
           {
-            label: 'Review Applications',
+            label: t('nav.reviewApplications'),
             to: '/hr/applications',
             icon: <FileText className="w-4 h-4" />,
           },
           {
-            label: 'Shortlisting & Board',
+            label: t('nav.shortlistingBoard'),
             to: '/hr/shortlist',
             icon: <UserCheck className="w-4 h-4" />,
           },
@@ -146,17 +150,17 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       case 'DIRECTOR':
         return [
           {
-            label: 'Board Dashboard',
+            label: t('nav.boardDashboard'),
             to: '/director/dashboard',
             icon: <LayoutDashboard className="w-4 h-4" />,
           },
           {
-            label: 'Shortlisted Applications',
+            label: t('nav.shortlistedApps'),
             to: '/director/shortlisted',
             icon: <FileText className="w-4 h-4" />,
           },
           {
-            label: 'Approvals & Remarks',
+            label: t('nav.approvalsRemarks'),
             to: '/director/approvals',
             icon: <Building className="w-4 h-4" />,
           },
@@ -164,17 +168,17 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       case 'ADMIN':
         return [
           {
-            label: 'Admin Console',
+            label: t('nav.adminConsole'),
             to: '/admin/dashboard',
             icon: <LayoutDashboard className="w-4 h-4" />,
           },
           {
-            label: 'User & Role Management',
+            label: t('nav.userManagement'),
             to: '/admin/users',
             icon: <Shield className="w-4 h-4" />,
           },
           {
-            label: 'Department Settings',
+            label: t('nav.departmentSettings'),
             to: '/admin/departments',
             icon: <Building className="w-4 h-4" />,
           },
@@ -182,7 +186,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       default:
         return [
           {
-            label: 'Dashboard',
+            label: t('nav.dashboard'),
             to: '/applicant/dashboard',
             icon: <LayoutDashboard className="w-4 h-4" />,
           },
@@ -209,19 +213,16 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             <CebJobPortalLogo size="md" />
           </div>
           <div
-            className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center ${
-              isSuspendedSession ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
-            }`}
+            className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center ${isSuspendedSession ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
+              }`}
           >
             <AlertTriangle className="w-6 h-6" />
           </div>
           <h1 className="text-lg font-bold text-slate-900">
-            {isSuspendedSession ? 'Account Suspended' : 'Scheduled Portal Maintenance'}
+            {isSuspendedSession ? t('nav.accountSuspended') : t('nav.scheduledMaintenance')}
           </h1>
           <p className="text-xs text-slate-600 leading-relaxed">
-            {isSuspendedSession
-              ? 'Your CEB Job Portal account has been suspended by a System Administrator. Please contact CEB Helpdesk (1987) for assistance.'
-              : 'The CEB Job Portal is currently undergoing scheduled maintenance. Please check back shortly.'}
+            {isSuspendedSession ? t('nav.suspendedMsg') : t('nav.maintenanceMsg')}
           </p>
           <button
             type="button"
@@ -229,7 +230,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
+            <span>{t('nav.signOut')}</span>
           </button>
         </div>
       </div>
@@ -249,7 +250,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     <div className="h-screen overflow-hidden bg-[#f8fafc] flex flex-col selection:bg-sky-500 selection:text-white">
       {/* Top Navbar matching exact CEBAssist header pattern */}
       <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-30 shadow-2xs">
-        
+
         {/* Left: Collapse toggle + Logo + Breadcrumbs */}
         <div className="flex items-center gap-3">
           <button
@@ -275,26 +276,28 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
           </div>
         </div>
 
-        {/* Right: Search + Notifications + User Avatar */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        {/* Right: Search + Language Switcher + Notifications + User Avatar */}
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
           {/* Search box matching screenshot */}
-          <div className="relative hidden lg:block w-72">
+          <div className="relative hidden lg:block w-64 xl:w-72">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search vacancies, applications..."
+              placeholder={t('nav.searchPlaceholder')}
               className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-sky-500 text-slate-800 placeholder-slate-400"
             />
           </div>
 
+          {/* Trilingual Language Selector (English / සිංහල / தமிழ்) */}
+          <LanguageSelector variant="compact" />
+
           {/* Yellow Notification Bell Icon (or Muted BellOff) with Live Unread Badge */}
           <button
             onClick={() => setIsNotifOpen(true)}
-            className={`relative p-2 rounded-xl border transition cursor-pointer ${
-              notifsEnabled
-                ? 'bg-amber-50 border-amber-200/80 text-amber-500 hover:text-amber-600 hover:bg-amber-100/80'
-                : 'bg-slate-100 border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-200/70'
-            }`}
+            className={`relative p-2 rounded-xl border transition cursor-pointer ${notifsEnabled
+              ? 'bg-amber-50 border-amber-200/80 text-amber-500 hover:text-amber-600 hover:bg-amber-100/80'
+              : 'bg-slate-100 border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-200/70'
+              }`}
             title={
               notifsEnabled
                 ? 'Notifications (Enabled)'
@@ -326,81 +329,76 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
 
       {/* Main Body with Static Sidebar + Scrollable Content */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        
+
         {/* Sidebar wrapper: fixed-width spacer so content area never shifts on hover */}
         <div
-          className={`relative shrink-0 h-full transition-all duration-200 ${
-            isSidebarCollapsed ? 'w-16' : 'w-60'
-          }`}
+          className={`relative shrink-0 h-full transition-all duration-200 ${isSidebarCollapsed ? 'w-16' : 'w-60'
+            }`}
         >
           {/* Actual sidebar — absolute so it overlays content when hovered-expanded */}
           <aside
             onMouseEnter={() => setIsSidebarHovered(true)}
             onMouseLeave={() => setIsSidebarHovered(false)}
-            className={`absolute inset-y-0 left-0 bg-white border-r border-slate-200 transition-all duration-200 ease-in-out flex flex-col justify-between h-full overflow-x-hidden z-20 ${
-              isNotifOpen ? 'overflow-y-hidden' : 'overflow-y-auto'
-            } ${
-              isSidebarOpen ? 'w-60' : 'w-16'
-            } ${isSidebarCollapsed && isSidebarHovered ? 'shadow-xl' : ''}`}
+            className={`absolute inset-y-0 left-0 bg-white border-r border-slate-200 transition-all duration-200 ease-in-out flex flex-col justify-between h-full overflow-x-hidden z-20 ${isNotifOpen ? 'overflow-y-hidden' : 'overflow-y-auto'
+              } ${isSidebarOpen ? 'w-60' : 'w-16'
+              } ${isSidebarCollapsed && isSidebarHovered ? 'shadow-xl' : ''}`}
           >
-          {/* Nav Items */}
-          <div className="p-3 space-y-1">
-            {isSidebarOpen && (
-              <div className="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-400 tracking-wider whitespace-nowrap">
-                Recruitment Portal
-              </div>
-            )}
+            {/* Nav Items */}
+            <div className="p-3 space-y-1">
+              {isSidebarOpen && (
+                <div className="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-400 tracking-wider whitespace-nowrap">
+                  {t('nav.recruitmentPortal')}
+                </div>
+              )}
 
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                    isActive
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${isActive
                       ? 'bg-sky-50 text-sky-700 shadow-2xs font-bold'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                  } ${!isSidebarOpen ? 'justify-center' : ''}`
-                }
-                title={!isSidebarOpen ? item.label : undefined}
-              >
-                <span className="shrink-0">{item.icon}</span>
-                {isSidebarOpen && (
-                  <span className="whitespace-nowrap overflow-hidden transition-all duration-150">
-                    {item.label}
-                  </span>
-                )}
-              </NavLink>
-            ))}
-          </div>
+                    } ${!isSidebarOpen ? 'justify-center' : ''}`
+                  }
+                  title={!isSidebarOpen ? item.label : undefined}
+                >
+                  <span className="shrink-0">{item.icon}</span>
+                  {isSidebarOpen && (
+                    <span className="whitespace-nowrap overflow-hidden transition-all duration-150">
+                      {item.label}
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+            </div>
 
-          {/* Sidebar Footer */}
-          <div className="p-3 border-t border-slate-100 space-y-1">
-            {isSidebarOpen ? (
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
-                <p className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <HelpCircle className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                  <span className="whitespace-nowrap">CEB Helpdesk</span>
-                </p>
-                <p className="text-[10px] text-slate-400 mt-0.5 whitespace-nowrap">Hotline: 1987 / hr@ceb.lk</p>
-              </div>
-            ) : (
-              <button
-                className="w-full p-2 flex justify-center text-slate-400 hover:text-slate-700"
-                title="Help & Support: 1987"
-              >
-                <HelpCircle className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </aside>
+            {/* Sidebar Footer */}
+            <div className="p-3 border-t border-slate-100 space-y-1">
+              {isSidebarOpen ? (
+                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
+                  <p className="font-bold text-slate-800 flex items-center gap-1.5">
+                    <HelpCircle className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                    <span className="whitespace-nowrap">{t('nav.helpdesk')}</span>
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-0.5 whitespace-nowrap">{t('nav.helpdeskContact')}</p>
+                </div>
+              ) : (
+                <button
+                  className="w-full p-2 flex justify-center text-slate-400 hover:text-slate-700"
+                  title="Help & Support: 1987"
+                >
+                  <HelpCircle className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </aside>
         </div>
 
         {/* Page Content Area */}
         <main
-          className={`flex-1 p-4 sm:p-6 lg:p-8 [scrollbar-gutter:stable] ${
-            isNotifOpen ? 'overflow-hidden' : 'overflow-y-auto'
-          }`}
+          className={`flex-1 p-4 sm:p-6 lg:p-8 [scrollbar-gutter:stable] ${isNotifOpen ? 'overflow-hidden' : 'overflow-y-auto'
+            }`}
         >
           <div className="max-w-7xl mx-auto">{children ?? <Outlet />}</div>
         </main>
