@@ -44,10 +44,10 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Persist sidebar collapsed state in localStorage
+  // Persist sidebar collapsed state in localStorage (expanded by default so categories are visible)
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     const saved = localStorage.getItem('edl_sidebar_collapsed') ?? localStorage.getItem('ceb_sidebar_collapsed');
-    return saved !== null ? saved === 'true' : true; // default: collapsed
+    return saved !== null ? saved === 'true' : false;
   });
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
@@ -247,9 +247,9 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     : 'Overview';
 
   return (
-    <div className="h-screen overflow-hidden bg-[#f8fafc] flex flex-col selection:bg-sky-500 selection:text-white">
-      {/* Top Navbar matching exact CEBAssist header pattern */}
-      <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-30 shadow-2xs">
+    <div className="h-screen overflow-hidden bg-[#e5ecf4] flex flex-col selection:bg-sky-500 selection:text-white">
+      {/* Top Navbar */}
+      <header className="bg-white border-b border-slate-300/80 px-4 sm:px-6 py-2.5 flex items-center justify-between shrink-0 z-30 shadow-xs">
 
         {/* Left: Collapse toggle + Logo + Breadcrumbs */}
         <div className="flex items-center gap-3">
@@ -327,6 +327,29 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
         </div>
       </header>
 
+      {/* Primary Horizontal Category Tab Strip (Always visible across portals) */}
+      <nav
+        aria-label="Portal Categories"
+        className="bg-slate-100/95 border-b border-slate-300/80 px-4 sm:px-6 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 z-20"
+      >
+        {navItems.map((item) => (
+          <NavLink
+            key={`top-tab-${item.to}`}
+            to={item.to}
+            className={({ isActive }) =>
+              `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+                isActive
+                  ? 'bg-sky-600 text-white shadow-xs font-bold'
+                  : 'bg-white/80 text-slate-700 border border-slate-300/70 hover:bg-white hover:text-sky-700 hover:border-sky-300'
+              }`
+            }
+          >
+            <span className="shrink-0">{item.icon}</span>
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+
       {/* Main Body with Static Sidebar + Scrollable Content */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
 
@@ -335,18 +358,18 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
           className={`relative shrink-0 h-full transition-all duration-200 ${isSidebarCollapsed ? 'w-16' : 'w-60'
             }`}
         >
-          {/* Actual sidebar — absolute so it overlays content when hovered-expanded */}
+          {/* Actual sidebar — distinct cool slate surface contrasting with white cards */}
           <aside
             onMouseEnter={() => setIsSidebarHovered(true)}
             onMouseLeave={() => setIsSidebarHovered(false)}
-            className={`absolute inset-y-0 left-0 bg-white border-r border-slate-200 transition-all duration-200 ease-in-out flex flex-col justify-between h-full overflow-x-hidden z-20 ${isNotifOpen ? 'overflow-y-hidden' : 'overflow-y-auto'
+            className={`absolute inset-y-0 left-0 bg-slate-100 border-r border-slate-300/80 transition-all duration-200 ease-in-out flex flex-col justify-between h-full overflow-x-hidden z-20 ${isNotifOpen ? 'overflow-y-hidden' : 'overflow-y-auto'
               } ${isSidebarOpen ? 'w-60' : 'w-16'
               } ${isSidebarCollapsed && isSidebarHovered ? 'shadow-xl' : ''}`}
           >
             {/* Nav Items */}
             <div className="p-3 space-y-1">
               {isSidebarOpen && (
-                <div className="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-400 tracking-wider whitespace-nowrap">
+                <div className="px-3 py-1.5 text-[10px] uppercase font-bold text-slate-500 tracking-wider whitespace-nowrap">
                   {t('nav.recruitmentPortal')}
                 </div>
               )}
@@ -357,8 +380,8 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
                   to={item.to}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${isActive
-                      ? 'bg-sky-50 text-sky-700 shadow-2xs font-bold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                      ? 'bg-white text-sky-700 border border-slate-300/80 border-l-4 border-l-sky-600 shadow-xs font-bold'
+                      : 'text-slate-700 hover:text-slate-900 hover:bg-white/70'
                     } ${!isSidebarOpen ? 'justify-center' : ''}`
                   }
                   title={!isSidebarOpen ? item.label : undefined}
@@ -374,9 +397,9 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             </div>
 
             {/* Sidebar Footer */}
-            <div className="p-3 border-t border-slate-100 space-y-1">
+            <div className="p-3 border-t border-slate-300/70 space-y-1">
               {isSidebarOpen ? (
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
+                <div className="p-2.5 rounded-xl bg-white border border-slate-300/80 shadow-2xs text-[11px] text-slate-600">
                   <p className="font-bold text-slate-800 flex items-center gap-1.5">
                     <HelpCircle className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                     <span className="whitespace-nowrap">{t('nav.helpdesk')}</span>

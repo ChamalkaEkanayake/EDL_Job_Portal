@@ -114,13 +114,13 @@ export const HrApplicationsReviewPage: React.FC = () => {
     const updated = applications.map((a) =>
       a.id === selectedApp.id
         ? {
-            ...a,
-            status: newStatus,
-            statusRemark: remark,
-            ineligibleReason: ineligibleMsg,
-            requestedDocLabel: reqDocLabel,
-            requestedInfoNote: reqNote,
-          }
+          ...a,
+          status: newStatus,
+          statusRemark: remark,
+          ineligibleReason: ineligibleMsg,
+          requestedDocLabel: reqDocLabel,
+          requestedInfoNote: reqNote,
+        }
         : a
     );
 
@@ -245,11 +245,10 @@ export const HrApplicationsReviewPage: React.FC = () => {
               <button
                 key={tab.id}
                 onClick={() => setSelectedStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap cursor-pointer ${
-                  selectedStatusFilter === tab.id
-                    ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
+                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap cursor-pointer ${selectedStatusFilter === tab.id
+                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
+                  : 'text-slate-500 hover:text-slate-800'
+                  }`}
               >
                 {tab.label}
               </button>
@@ -342,21 +341,20 @@ export const HrApplicationsReviewPage: React.FC = () => {
 
                     <td className="py-4 px-4 max-w-xs">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                          app.status === 'Eligible'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : app.status === 'Ineligible'
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${app.status === 'Eligible'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : app.status === 'Ineligible'
                             ? 'bg-rose-50 text-rose-700 border-rose-200'
                             : app.status === 'Shortlisted'
-                            ? 'bg-purple-50 text-purple-700 border-purple-200'
-                            : app.status === 'Forwarded to Director Board'
-                            ? 'bg-sky-50 text-sky-700 border-sky-200'
-                            : app.status === 'Approved'
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                            : app.status === 'Requires Further Information'
-                            ? 'bg-amber-50 text-amber-700 border-amber-200'
-                            : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                        }`}
+                              ? 'bg-purple-50 text-purple-700 border-purple-200'
+                              : app.status === 'Forwarded to Director Board'
+                                ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                : app.status === 'Approved'
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                  : app.status === 'Requires Further Information'
+                                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                    : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                          }`}
                       >
                         {app.status}
                       </span>
@@ -507,13 +505,12 @@ export const HrApplicationsReviewPage: React.FC = () => {
                           <button
                             onClick={() => handleToggleDocStatus(doc.id)}
                             title="Click to toggle status (Verified / Rejected / Review)"
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer transition ${
-                              doc.status === 'Verified'
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                                : doc.status === 'Rejected'
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer transition ${doc.status === 'Verified'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                              : doc.status === 'Rejected'
                                 ? 'bg-rose-50 text-rose-700 border-rose-300'
                                 : 'bg-amber-50 text-amber-700 border-amber-300'
-                            }`}
+                              }`}
                           >
                             {doc.status}
                           </button>
@@ -541,33 +538,30 @@ export const HrApplicationsReviewPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setActiveDecisionTab('ELIGIBLE')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-center ${
-                        activeDecisionTab === 'ELIGIBLE'
-                          ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                      }`}
+                      className={`py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-center ${activeDecisionTab === 'ELIGIBLE'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                        }`}
                     >
                       ✓ Eligible
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveDecisionTab('INELIGIBLE')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-center ${
-                        activeDecisionTab === 'INELIGIBLE'
-                          ? 'bg-rose-600 text-white shadow-xs'
-                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                      }`}
+                      className={`py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-center ${activeDecisionTab === 'INELIGIBLE'
+                        ? 'bg-rose-600 text-white shadow-xs'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                        }`}
                     >
                       ✕ Ineligible
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveDecisionTab('REQUEST_INFO')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-center ${
-                        activeDecisionTab === 'REQUEST_INFO'
-                          ? 'bg-amber-500 text-slate-950 shadow-xs'
-                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
-                      }`}
+                      className={`py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-center ${activeDecisionTab === 'REQUEST_INFO'
+                        ? 'bg-amber-500 text-slate-950 shadow-xs'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                        }`}
                     >
                       + Request Docs
                     </button>

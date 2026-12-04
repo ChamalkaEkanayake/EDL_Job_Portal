@@ -116,9 +116,9 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between selection:bg-sky-500 selection:text-white">
+    <div className="min-h-screen bg-[#e5ecf4] flex flex-col justify-between selection:bg-sky-500 selection:text-white">
       {/* Top Header */}
-      <header className="bg-white border-b border-slate-200 px-4 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
+      <header className="bg-white border-b border-slate-300/80 px-4 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
           <EdlJobPortalLogo size="md" />
         </div>
