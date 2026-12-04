@@ -13,7 +13,7 @@ import {
   Briefcase,
   LogIn,
 } from 'lucide-react';
-import { CebJobPortalLogo } from '../../components/common/CebJobPortalLogo';
+import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -114,7 +114,7 @@ export const RegisterPage: React.FC = () => {
       {/* Top Simple Header */}
       <header className="bg-white border-b border-slate-200 px-4 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
-          <CebJobPortalLogo size="md" />
+          <EdlJobPortalLogo size="md" />
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSelector variant="dropdown" />

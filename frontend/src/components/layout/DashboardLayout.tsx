@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { CebJobPortalLogo } from '../common/CebJobPortalLogo';
+import { EdlJobPortalLogo } from '../common/EdlJobPortalLogo';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { NotificationModal } from './NotificationModal';
 import { ProfileMenu } from './ProfileMenu';
@@ -210,7 +210,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       <div className="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center space-y-4">
           <div className="mx-auto flex justify-center">
-            <CebJobPortalLogo size="md" />
+            <EdlJobPortalLogo size="md" />
           </div>
           <div
             className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center ${isSuspendedSession ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
@@ -265,9 +265,9 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             )}
           </button>
 
-          <CebJobPortalLogo size="sm" />
+          <EdlJobPortalLogo size="sm" />
 
-          {/* Breadcrumb matching CEBAssist screenshot: < Section > Page */}
+          {/* Breadcrumb: < Section > Page */}
           <div className="hidden md:flex items-center gap-1.5 text-xs text-slate-400 pl-3 border-l border-slate-200">
             <span>&lt;</span>
             <span className="font-medium text-slate-600">{breadcrumbSection}</span>

@@ -1,12 +1,12 @@
 import React from 'react';
-import logoImg from '../../assets/ceb-job-portal-logo.png';
+import logoImg from '../../assets/edl-job-portal-logo.svg';
 
-interface CebJobPortalLogoProps {
+interface EdlJobPortalLogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
-export const CebJobPortalLogo: React.FC<CebJobPortalLogoProps> = ({
+export const EdlJobPortalLogo: React.FC<EdlJobPortalLogoProps> = ({
   className = '',
   size = 'md',
 }) => {
