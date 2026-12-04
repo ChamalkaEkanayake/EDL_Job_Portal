@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FileText,
@@ -10,23 +10,21 @@ import {
   ShieldCheck,
   Download,
   X,
-  FileCheck,
   ChevronRight,
-  ChevronLeft,
   ChevronDown,
   ChevronUp,
   Info,
-  Zap,
   Award,
-  PhoneCall,
-  Pause,
-  Play,
   Megaphone,
   HelpCircle,
   ArrowUpRight,
   Mail,
   Phone,
   AlertTriangle,
+  Printer,
+  UploadCloud,
+  MapPin,
+  Briefcase,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -35,6 +33,7 @@ import {
   getPortalSettings,
   getApplicantApplications,
 } from '../../utils/portalStorage';
+import { printOfficialCallLetter } from '../../utils/printCallLetter';
 
 export const ApplicantDashboard: React.FC = () => {
   const { currentUser } = useAuth();
@@ -46,7 +45,6 @@ export const ApplicantDashboard: React.FC = () => {
     applications[0]
   );
   const [showGuidelineModal, setShowGuidelineModal] = useState(false);
-  const [isGuidelineBarVisible, setIsGuidelineBarVisible] = useState(true);
   const portalSettings = getPortalSettings();
   const [showAnnouncementBanner, setShowAnnouncementBanner] = useState(
     Boolean(portalSettings.announcementBanner.trim())
@@ -122,87 +120,26 @@ export const ApplicantDashboard: React.FC = () => {
     },
   ];
 
-  // 4 Detailed Core Guideline Slides for the compact alternating Showcase (No Photos, Reduced Height)
-  const guidelineSlides = [
-    {
-      id: 1,
-      badge: 'Scheme of Recruitment (SOR)',
-      tagColor: 'bg-sky-400/20 text-sky-300 border-sky-400/30',
-      icon: Award,
-      iconColor: 'text-sky-300 bg-sky-500/20',
-      title: '1. Strict Eligibility & Minimum Age (18+)',
-      subtitle: 'Official Gazette Requirements & Citizenship Verification',
-      description:
-        'All candidates must be citizens of Sri Lanka aged 18 years or above as of the closing date specified in the Gazette. Engineering positions require accredited B.Sc. Engineering degrees recognized by IESL. Technical and operational roles are strictly audited against gazetted Scheme of Recruitment (SOR) standards.',
-      keyPoints: [
-        'Sri Lankan Citizenship & Minimum Age 18 Years',
-        'IESL, UGC, or NVQ recognized educational certifications',
-        'Strict disqualification for any misrepresented credentials',
-      ],
-    },
-    {
-      id: 2,
-      badge: 'Document Authentication',
-      tagColor: 'bg-emerald-400/20 text-emerald-300 border-emerald-400/30',
-      icon: FileCheck,
-      iconColor: 'text-emerald-300 bg-emerald-500/20',
-      title: '2. Mandatory Certified PDF Submissions',
-      subtitle: 'Clear, Legible Digital Document Uploads',
-      description:
-        'Certified true copies of Degree/Diploma certificates, GCE Advanced Level (A/L), GCE Ordinary Level (O/L), and National Identity Card (NIC) must be uploaded as legible PDF files under 5MB each. Certification by an authorized Justice of the Peace (JP), Attorney-at-Law, or Principal is mandatory prior to digital upload.',
-      keyPoints: [
-        'Legible PDF format only (< 5MB per document)',
-        'Official Certified True Copy seal and signature mandatory',
-        'Preliminary scrutiny committee rejects unverified scans',
-      ],
-    },
-    {
-      id: 3,
-      badge: 'Public Transparency',
-      tagColor: 'bg-amber-400/20 text-amber-300 border-amber-400/30',
-      icon: ShieldCheck,
-      iconColor: 'text-amber-300 bg-amber-500/20',
-      title: '3. Zero Application & Processing Fees',
-      subtitle: '100% Free Official Recruitment • No Middlemen',
-      description:
-        'Electricity Distribution Lanka (EDL) strictly never requests cash deposits, application processing charges, examination fees, or interview fees at any stage. All submissions are conducted solely through this official portal. Beware of fraudulent recruitment agents or fake fee solicitations.',
-      keyPoints: [
-        '100% Free Application Process for all citizens',
-        'Direct recruitment with zero third-party agency involvement',
-        'Report fraudulent requests directly to EDL Vigilance hotline',
-      ],
-    },
-    {
-      id: 4,
-      badge: 'Live Portal Updates',
-      tagColor: 'bg-purple-400/20 text-purple-300 border-purple-400/30',
-      icon: Calendar,
-      iconColor: 'text-purple-300 bg-purple-500/20',
-      title: '4. Examination & Interview Call Letters',
-      subtitle: 'Direct Digital Dispatch & Multi-Tier Review',
-      description:
-        'Official admission letters for written competitive examinations and scheduled interview call letters are published directly to your candidate dashboard tracker. Shortlisted applicants also receive instant SMS and email notifications with allocated dates, times, and venue locations.',
-      keyPoints: [
-        'Digital call letters downloadable directly from dashboard',
-        'Automated SMS and email alerts upon shortlisting',
-        'Multi-stage transparent tracking through to Director Board',
-      ],
-    },
-  ];
+  // Live Priority Candidate Metrics for Action Center & Square Tiles
+  const actionRequiredApps = applications.filter(
+    (app) => app.status === 'Requires Further Information'
+  );
+  const actionRequiredApp = actionRequiredApps[0];
+  const callLetterApp = applications.find((app) => Boolean(app.callLetter));
+  const approvedApps = applications.filter((app) => app.status === 'Approved');
+  const approvedApp = approvedApps[0];
 
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
-  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
-
-  useEffect(() => {
-    if (isCarouselPaused) return;
-    const interval = setInterval(() => {
-      setCurrentSlideIndex((prev) => (prev + 1) % guidelineSlides.length);
-    }, 5500); // changes every 5.5 seconds smoothly
-    return () => clearInterval(interval);
-  }, [isCarouselPaused, guidelineSlides.length]);
-
-  const activeSlide = guidelineSlides[currentSlideIndex];
-  const ActiveIcon = activeSlide.icon;
+  const getExamCountdownLabel = (dateStr?: string) => {
+    if (!dateStr) return 'Scheduled';
+    const target = new Date(`${dateStr}T00:00:00`);
+    const now = new Date();
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.ceil((target.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays > 1) return `In ${diffDays} days`;
+    if (diffDays === 1) return 'Tomorrow';
+    if (diffDays === 0) return 'Today';
+    return dateStr;
+  };
 
   // Status step labels conforming to the official EDL recruitment workflow
   const workflowSteps = [
@@ -255,164 +192,325 @@ export const ApplicantDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* 2. Compact Dynamic Rotating Guidelines Showcase (No Photos, Reduced Height) */}
-        {isGuidelineBarVisible && (
-          <div
-            onMouseEnter={() => setIsCarouselPaused(true)}
-            onMouseLeave={() => setIsCarouselPaused(false)}
-            className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#07203b] via-[#0c2b4d] to-[#081a2e] text-white border border-sky-400/30 shadow-lg shadow-sky-950/20 transition-all p-3.5 sm:p-4"
-          >
-            {/* Subtle background glow effect */}
-            <div className="absolute top-0 right-1/4 w-72 h-32 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="relative z-10 flex flex-col gap-3">
-              {/* Header Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30 text-[11px]">
-                    <Zap className="w-3 h-3 fill-amber-400 text-amber-400" />
-                    {t('applicantDash.advisoryTag')} • {portalSettings.recruitmentCycle}
-                  </span>
-                  <span className="text-[11px] text-sky-200/70 hidden md:inline">
-                    {t('applicantDash.sorTag')}
+        {/* 2. Candidate Priority Action Center & Square Tiles (Modern Light Bar + Square Style) */}
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+          {/* Top Crisp Header Strip */}
+          <div className="px-4 sm:px-5 py-3 bg-gradient-to-r from-sky-50/80 via-white to-amber-50/50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-2xs shrink-0">
+                <Award className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-xs sm:text-sm font-bold text-slate-900">
+                    {t('applicantDash.actionCenterTitle')}
+                  </h2>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-200/80">
+                    {portalSettings.recruitmentCycle}
                   </span>
                 </div>
-
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <a
-                    href="#helpdesk"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      alert('EDL Recruitment Helpdesk: (011) 232 4471 / hr.recruitment@edl.lk');
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-sky-200 hover:text-white text-[11px] font-medium border border-white/10 transition cursor-pointer"
-                  >
-                    <PhoneCall className="w-3 h-3 text-amber-400" />
-                    <span>{t('applicantDash.helpdeskBtn')}: <strong className="text-white">(011) 232 4471</strong></span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowGuidelineModal(true)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-[11px] shadow-xs transition cursor-pointer"
-                  >
-                    <Info className="w-3 h-3" />
-                    <span>{t('applicantDash.fullGazetteBtn')}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsGuidelineBarVisible(false)}
-                    className="p-1 text-slate-400 hover:text-white rounded-md hover:bg-white/10 transition cursor-pointer"
-                    title="Hide banner"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                <p className="text-[11px] text-slate-500">
+                  {t('applicantDash.actionCenterSub')}
+                </p>
               </div>
+            </div>
 
-              {/* Main Content: Slim horizontal showcase (Icon + Text on Left, Checklist on Right) */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center py-0.5">
-                {/* Left: Active Guideline Details */}
-                <div className="lg:col-span-7 flex items-start gap-3">
-                  <div className={`p-2 rounded-xl shrink-0 border border-white/15 ${activeSlide.iconColor}`}>
-                    <ActiveIcon className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
-                        {activeSlide.title}
-                      </h2>
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border ${activeSlide.tagColor}`}>
-                        {activeSlide.badge}
-                      </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowGuidelineModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-sky-300 hover:bg-sky-50/50 text-slate-700 text-[11px] font-semibold transition cursor-pointer"
+              >
+                <Info className="w-3.5 h-3.5 text-sky-600" />
+                <span>{t('applicantDash.fullGazetteBtn')}</span>
+              </button>
+              <Link
+                to="/applicant/vacancies"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold shadow-2xs transition"
+              >
+                <Briefcase className="w-3.5 h-3.5" />
+                <span>{t('nav.exploreVacancies')}</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Main Split Grid: Left Action Bars + Right 2x2 Square Tiles */}
+          <div className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Left: Live Priority Action Bars */}
+            <div className="lg:col-span-6 flex flex-col justify-between gap-3">
+              {actionRequiredApp && (
+                <div className="rounded-lg border border-amber-200 border-l-4 border-l-amber-500 bg-amber-50/60 p-3.5 flex flex-col justify-between gap-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <AlertTriangle className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950">
+                            Action Required
+                          </span>
+                          <span className="text-[11px] font-mono font-bold text-amber-900">
+                            {actionRequiredApp.referenceNo}
+                          </span>
+                        </div>
+                        <h3 className="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate">
+                          {actionRequiredApp.requestedDocLabel || 'Supporting Document Clarification Needed'}
+                        </h3>
+                        <p className="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-relaxed">
+                          {actionRequiredApp.statusRemark}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-xs text-amber-300/90 font-medium mt-0.5">
-                      {activeSlide.subtitle}
-                    </p>
-                    <p className="text-xs text-slate-300 line-clamp-2 mt-1 leading-relaxed">
-                      {activeSlide.description}
-                    </p>
                   </div>
-                </div>
-
-                {/* Right: Key Point Verification Checklist */}
-                <div className="lg:col-span-5 flex flex-col justify-center gap-1.5 bg-black/25 p-2.5 rounded-xl border border-white/10">
-                  {activeSlide.keyPoints.map((point, idx) => (
-                    <div key={idx} className="flex items-center gap-1.5 text-xs text-slate-200">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      <span className="truncate text-[11px] sm:text-xs">{point}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bottom Interactive Navigation: 4 quick tabs + Carousel controls */}
-              <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-                {/* 4 Interactive Guideline Tab Buttons */}
-                <div className="flex flex-wrap gap-1 sm:gap-1.5">
-                  {guidelineSlides.map((slide, idx) => (
-                    <button
-                      key={slide.id}
-                      onClick={() => setCurrentSlideIndex(idx)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition flex items-center gap-1 cursor-pointer ${currentSlideIndex === idx
-                        ? 'bg-sky-500 text-slate-950 shadow-xs'
-                        : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white'
-                        }`}
+                  <div className="flex justify-end">
+                    <Link
+                      to="/applicant/applications"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shadow-2xs transition"
                     >
-                      <span>{slide.title.split('.')[0]}.</span>
-                      <span>{slide.title.split('.')[1]?.trim().split('&')[0]}</span>
-                    </button>
-                  ))}
+                      <UploadCloud className="w-3.5 h-3.5" />
+                      <span>{t('applicantDash.uploadDocNow')}</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
+              )}
 
-                {/* Controls: Prev / Pause / Next */}
-                <div className="flex items-center gap-1.5 ml-auto">
-                  <span className="text-[10px] text-slate-400 italic hidden sm:inline mr-1">
-                    Hover to pause
+              {callLetterApp?.callLetter ? (
+                <div className="rounded-lg border border-sky-200 border-l-4 border-l-sky-600 bg-sky-50/60 p-3.5 flex flex-col justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 mt-0.5">
+                      <Calendar className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-600 text-white">
+                            {getExamCountdownLabel(callLetterApp.callLetter.date)}
+                          </span>
+                          <span className="text-[11px] font-mono font-bold text-sky-800">
+                            {callLetterApp.referenceNo}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-semibold text-slate-600">
+                          {callLetterApp.callLetter.date} • {callLetterApp.callLetter.time}
+                        </span>
+                      </div>
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate">
+                        {callLetterApp.callLetter.type}
+                      </h3>
+                      <p className="text-[11px] text-slate-600 flex items-center gap-1 mt-0.5 truncate">
+                        <MapPin className="w-3 h-3 text-sky-600 shrink-0" />
+                        <span className="truncate">{callLetterApp.callLetter.venue}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <Link
+                      to="/applicant/calendar"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-sky-200 hover:bg-sky-50 text-sky-800 text-[11px] font-semibold transition"
+                    >
+                      <Calendar className="w-3 h-3" />
+                      <span>{t('applicantDash.viewCalendar')}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        printOfficialCallLetter({
+                          candidateName: currentUser?.name || 'Chamalka Ekanayaka',
+                          candidateNic: '199724501892',
+                          referenceNo: callLetterApp.referenceNo,
+                          jobTitle: callLetterApp.jobTitle,
+                          department: callLetterApp.department,
+                          callLetter: callLetterApp.callLetter!,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-2xs transition cursor-pointer"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>{t('applicantDash.downloadCallLetter')}</span>
+                    </button>
+                  </div>
+                </div>
+              ) : approvedApp ? (
+                <div className="rounded-lg border border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-50/60 p-3.5 flex flex-col justify-between gap-2.5">
+                  <div className="flex items-start gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-600 text-white">
+                        Board Approved • {approvedApp.referenceNo}
+                      </span>
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 mt-1">
+                        {approvedApp.jobTitle}
+                      </h3>
+                      <p className="text-[11px] text-slate-600 mt-0.5">
+                        {approvedApp.statusRemark}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                !actionRequiredApp && (
+                  <div className="rounded-lg border border-slate-200 border-l-4 border-l-sky-600 bg-slate-50/70 p-4 flex items-center justify-between gap-3 h-full">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">All Candidate Tasks Up to Date</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        No urgent uploads pending. Browse active EDL vacancies to apply.
+                      </p>
+                    </div>
+                    <Link
+                      to="/applicant/vacancies"
+                      className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shrink-0"
+                    >
+                      {t('common.applyNow')}
+                    </Link>
+                  </div>
+                )
+              )}
+            </div>
+
+            {/* Right: 2x2 Crisp Square Action Tiles */}
+            <div className="lg:col-span-6 grid grid-cols-2 gap-3">
+              {/* Square Tile 1: Exam & Call Letter */}
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-sky-300 hover:shadow-xs transition p-3.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                    <Printer className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200/80">
+                    {callLetterApp?.callLetter ? callLetterApp.callLetter.date : 'None'}
                   </span>
+                </div>
+                <div className="mt-2.5">
+                  <p className="text-xs font-bold text-slate-900">{t('applicantDash.callLetterTile')}</p>
+                  <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                    {callLetterApp ? callLetterApp.referenceNo : 'No scheduled exam yet'}
+                  </p>
+                </div>
+                <div className="mt-2.5 pt-2 border-t border-slate-200/70">
+                  {callLetterApp?.callLetter ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        printOfficialCallLetter({
+                          candidateName: currentUser?.name || 'Chamalka Ekanayaka',
+                          candidateNic: '199724501892',
+                          referenceNo: callLetterApp.referenceNo,
+                          jobTitle: callLetterApp.jobTitle,
+                          department: callLetterApp.department,
+                          callLetter: callLetterApp.callLetter!,
+                        })
+                      }
+                      className="text-[11px] font-bold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Print PDF</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </button>
+                  ) : (
+                    <Link
+                      to="/applicant/calendar"
+                      className="text-[11px] font-bold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1"
+                    >
+                      <span>{t('applicantDash.viewCalendar')}</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </Link>
+                  )}
+                </div>
+              </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setIsCarouselPaused(!isCarouselPaused)}
-                    className="p-1 rounded-md bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition cursor-pointer"
-                    title={isCarouselPaused ? 'Resume auto-play' : 'Pause auto-play'}
+              {/* Square Tile 2: Pending Document Uploads */}
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-amber-300 hover:shadow-xs transition p-3.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <UploadCloud className="w-4 h-4" />
+                  </div>
+                  <span
+                    className={`text-sm font-black px-2 py-0.5 rounded ${
+                      actionRequiredApps.length > 0
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-slate-100 text-slate-600'
+                    }`}
                   >
-                    {isCarouselPaused ? <Play className="w-3 h-3 text-amber-400" /> : <Pause className="w-3 h-3" />}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCurrentSlideIndex(
-                        (prev) => (prev - 1 + guidelineSlides.length) % guidelineSlides.length
-                      )
-                    }
-                    className="p-1 rounded-md bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition cursor-pointer"
-                    title="Previous Guideline"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-
-                  <span className="text-xs font-mono font-bold text-sky-300 px-1">
-                    0{currentSlideIndex + 1} / 0{guidelineSlides.length}
+                    {actionRequiredApps.length}
                   </span>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setCurrentSlideIndex((prev) => (prev + 1) % guidelineSlides.length)
-                    }
-                    className="p-1 rounded-md bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white transition cursor-pointer"
-                    title="Next Guideline"
+                </div>
+                <div className="mt-2.5">
+                  <p className="text-xs font-bold text-slate-900">{t('applicantDash.pendingUploadsTile')}</p>
+                  <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                    {actionRequiredApps.length > 0
+                      ? `${actionRequiredApps[0].referenceNo} needs PDF`
+                      : 'All documents clear'}
+                  </p>
+                </div>
+                <div className="mt-2.5 pt-2 border-t border-slate-200/70">
+                  <Link
+                    to="/applicant/applications"
+                    className="text-[11px] font-bold text-amber-700 hover:text-amber-900 inline-flex items-center gap-1"
                   >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
+                    <span>Manage Uploads</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Square Tile 3: Board Approved Offers */}
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-xs transition p-3.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <span className="text-sm font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                    {approvedApps.length}
+                  </span>
+                </div>
+                <div className="mt-2.5">
+                  <p className="text-xs font-bold text-slate-900">{t('applicantDash.boardApprovedTile')}</p>
+                  <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                    {approvedApp ? approvedApp.referenceNo : 'Awaiting Board review'}
+                  </p>
+                </div>
+                <div className="mt-2.5 pt-2 border-t border-slate-200/70">
+                  <Link
+                    to="/applicant/applications"
+                    className="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1"
+                  >
+                    <span>View Offer Status</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Square Tile 4: Profile & Helpdesk */}
+              <div className="rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-xs transition p-3.5 flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                    85% Ready
+                  </span>
+                </div>
+                <div className="mt-2.5">
+                  <p className="text-xs font-bold text-slate-900">{t('applicantDash.vaultSupportTile')}</p>
+                  <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                    Hotline: 1987 / Certified PDFs
+                  </p>
+                </div>
+                <div className="mt-2.5 pt-2 border-t border-slate-200/70">
+                  <Link
+                    to="/applicant/profile"
+                    className="text-[11px] font-bold text-indigo-700 hover:text-indigo-900 inline-flex items-center gap-1"
+                  >
+                    <span>Update Vault</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
                 </div>
               </div>
             </div>
           </div>
-        )}
+        </div>
 
         {/* 3. Clean Metric Overview Cards (Spacious, balanced, beautiful) */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

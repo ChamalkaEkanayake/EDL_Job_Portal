@@ -156,8 +156,8 @@ export const ExploreVacanciesPage: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedDepartment(dept)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${isActive
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+                  ? 'bg-sky-600 text-white shadow-xs border border-sky-600'
+                  : 'bg-slate-50 text-slate-700 border border-slate-300/80 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-800'
                   }`}
               >
                 {dept}
