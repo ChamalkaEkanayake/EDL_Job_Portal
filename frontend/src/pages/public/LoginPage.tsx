@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth, MOCK_ACCOUNTS } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { CebJobPortalLogo } from '../../components/common/CebJobPortalLogo';
+import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { getPortalSettings, getSystemUsers } from '../../utils/portalStorage';
 import type { UserRole } from '../../types';
@@ -120,7 +120,7 @@ export const LoginPage: React.FC = () => {
       {/* Top Header */}
       <header className="bg-white border-b border-slate-200 px-4 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
-          <CebJobPortalLogo size="md" />
+          <EdlJobPortalLogo size="md" />
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Top-Right Corner Trilingual Language Selector */}

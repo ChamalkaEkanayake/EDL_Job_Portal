@@ -14,7 +14,7 @@ import { getHrApplications } from '../../utils/portalStorage';
 import { printOfficialBoardResolution } from '../../utils/printBoardResolution';
 import { useLanguage } from '../../contexts/LanguageContext';
 import type { HrApplication } from '../../types';
-import { CebJobPortalLogo } from '../../components/common/CebJobPortalLogo';
+import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 
 type DecisionFilter = 'ALL' | 'Approved' | 'Rejected';
 
@@ -346,7 +346,7 @@ export const DirectorApprovalsPage: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5">
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
               <div className="space-y-1.5">
-                <CebJobPortalLogo size="sm" />
+                <EdlJobPortalLogo size="sm" />
                 <h2 className="text-lg font-bold text-slate-900 pt-1">
                   Official Board Recruitment Resolution
                 </h2>

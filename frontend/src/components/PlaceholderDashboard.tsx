@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { CebJobPortalLogo } from './common/CebJobPortalLogo';
+import { EdlJobPortalLogo } from './common/EdlJobPortalLogo';
 import { LogOut, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -22,7 +22,7 @@ export const PlaceholderDashboard: React.FC<{ title: string; subtitle: string; r
       {/* Top Navbar */}
       <header className="bg-white border-b border-slate-200 px-6 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <CebJobPortalLogo size="sm" />
+          <EdlJobPortalLogo size="sm" />
           <span className="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
             {roleTag}
           </span>
@@ -55,7 +55,7 @@ export const PlaceholderDashboard: React.FC<{ title: string; subtitle: string; r
       <main className="flex-1 p-6 max-w-5xl mx-auto w-full flex flex-col justify-center items-center text-center">
         <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm max-w-lg w-full">
           <div className="w-16 h-16 rounded-xl bg-slate-50 flex items-center justify-center mx-auto mb-4 p-2 border border-slate-100">
-            <CebJobPortalLogo size="sm" />
+            <EdlJobPortalLogo size="sm" />
           </div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">
             {roleTag} Successfully Authenticated
