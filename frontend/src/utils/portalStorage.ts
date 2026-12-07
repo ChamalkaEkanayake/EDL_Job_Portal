@@ -17,6 +17,7 @@ import {
   type CandidateProfile,
 } from '../data/mockRecruitmentData';
 import type { ApplicationStatus, JobVacancy, HrApplication, UserRole } from '../types';
+import { triggerBackendPush } from './firebaseMessaging';
 
 export interface PortalNotification {
   id: string;
@@ -818,6 +819,14 @@ export function pushNotification(
     isRead: false,
   };
   saveAllNotifications([nextItem, ...getAllNotifications()]);
+
+  triggerBackendPush({
+    targetEmail: input.targetEmail,
+    targetRole: input.targetRole,
+    title: input.title,
+    body: input.statusTag,
+    actionPath: input.actionPath,
+  });
 }
 
 export function markNotificationRead(id: string): void {
