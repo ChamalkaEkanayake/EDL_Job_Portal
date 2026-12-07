@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Search,
   MapPin,
@@ -27,6 +28,7 @@ import type { JobVacancy } from '../../types';
 export const ExploreVacanciesPage: React.FC = () => {
   const { currentUser } = useAuth();
   const { t } = useLanguage();
+  const [searchParams, setSearchParams] = useSearchParams();
   const vacancies = useMemo(() => getHrVacancies(), []);
 
   // Filters
@@ -40,7 +42,14 @@ export const ExploreVacanciesPage: React.FC = () => {
   );
 
   // Modal state: viewing details vs applying vs submitted confirmation
-  const [activeVacancy, setActiveVacancy] = useState<JobVacancy | null>(null);
+  const [manualVacancy, setManualVacancy] = useState<JobVacancy | null>(null);
+  const urlVacancyId = searchParams.get('vacancyId');
+  const activeVacancy = useMemo(
+    () =>
+      manualVacancy ??
+      (urlVacancyId ? vacancies.find((v) => v.id === urlVacancyId) || null : null),
+    [manualVacancy, urlVacancyId, vacancies]
+  );
   const [modalStep, setModalStep] = useState<'DETAILS' | 'APPLY' | 'SUCCESS'>('DETAILS');
   const [submittedRef, setSubmittedRef] = useState('');
 
@@ -71,15 +80,18 @@ export const ExploreVacanciesPage: React.FC = () => {
   }, [vacancies, searchQuery, selectedDepartment, selectedType]);
 
   const openVacancyModal = (vacancy: JobVacancy, startInApply = false) => {
-    setActiveVacancy(vacancy);
+    setManualVacancy(vacancy);
     setModalStep(startInApply ? 'APPLY' : 'DETAILS');
     setQualificationSummary('');
     setExtraDocName('');
   };
 
   const closeModal = () => {
-    setActiveVacancy(null);
+    setManualVacancy(null);
     setModalStep('DETAILS');
+    if (urlVacancyId) {
+      setSearchParams({}, { replace: true });
+    }
   };
 
   const handleApplicationSubmit = (e: React.FormEvent) => {
