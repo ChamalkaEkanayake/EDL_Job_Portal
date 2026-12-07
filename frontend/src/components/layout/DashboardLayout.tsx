@@ -36,6 +36,9 @@ import {
   getNotificationsForUser,
   getNotificationPreferences,
   syncSavedVacancyDeadlineNotifications,
+  hydratePortalFromBackend,
+  isPortalHydrated,
+  PORTAL_DATA_SYNCED_EVENT,
   NOTIFICATIONS_UPDATED_EVENT,
 } from '../../utils/portalStorage';
 import type { UserRole } from '../../types';
@@ -74,6 +77,19 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     getNotificationsForUser(currentUser?.role, currentUser?.email).filter((n) => !n.isRead).length
   );
   const [foregroundPushToast, setForegroundPushToast] = useState<ForegroundPushMessage | null>(null);
+  const [portalReady, setPortalReady] = useState<boolean>(() => isPortalHydrated());
+
+  useEffect(() => {
+    let active = true;
+    void hydratePortalFromBackend()
+      .catch(() => {})
+      .finally(() => {
+        if (active) setPortalReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.email]);
 
   useEffect(() => {
     if (currentUser?.email) {
@@ -109,9 +125,11 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       );
     };
     refreshNotifState();
+    window.addEventListener(PORTAL_DATA_SYNCED_EVENT, refreshNotifState);
     window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, refreshNotifState);
     window.addEventListener('storage', refreshNotifState);
     return () => {
+      window.removeEventListener(PORTAL_DATA_SYNCED_EVENT, refreshNotifState);
       window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, refreshNotifState);
       window.removeEventListener('storage', refreshNotifState);
     };
@@ -460,7 +478,16 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
           className={`flex-1 p-4 sm:p-6 lg:p-8 [scrollbar-gutter:stable] ${isNotifOpen ? 'overflow-hidden' : 'overflow-y-auto'
             }`}
         >
-          <div className="max-w-7xl mx-auto">{children ?? <Outlet />}</div>
+          <div className="max-w-7xl mx-auto">
+            {portalReady ? (
+              children ?? <Outlet />
+            ) : (
+              <div className="min-h-[55vh] flex flex-col items-center justify-center gap-3 text-slate-500">
+                <div className="w-8 h-8 rounded-full border-3 border-sky-200 border-t-sky-600 animate-spin" />
+                <p className="text-xs font-semibold">Loading live portal data from PostgreSQL...</p>
+              </div>
+            )}
+          </div>
         </main>
       </div>
 

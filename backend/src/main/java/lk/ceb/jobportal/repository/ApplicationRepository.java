@@ -1,0 +1,12 @@
+package lk.ceb.jobportal.repository;
+
+import lk.ceb.jobportal.entity.ApplicationEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface ApplicationRepository extends JpaRepository<ApplicationEntity, Long> {
+    List<ApplicationEntity> findAllByOrderByAppliedDateDescIdDesc();
+    List<ApplicationEntity> findByCandidateEmailIgnoreCaseOrderByAppliedDateDescIdDesc(String email);
+    boolean existsByVacancyIdAndCandidateEmailIgnoreCase(Long vacancyId, String email);
+}

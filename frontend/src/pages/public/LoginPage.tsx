@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Mail,
@@ -11,12 +11,11 @@ import {
   ShieldCheck,
   CheckCircle2,
 } from 'lucide-react';
-import { useAuth, MOCK_ACCOUNTS } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
-import { getPortalSettings, getSystemUsers } from '../../utils/portalStorage';
-import type { UserRole } from '../../types';
+import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -28,91 +27,55 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const portalSettings = getPortalSettings();
+  const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    void fetchPublicPortalSettings().then((s) => setPortalSettings(s));
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
     if (!usernameOrEmail.trim() || !password.trim()) {
-      setErrorMsg('Please enter both your email/username and password');
+      setErrorMsg('Please enter both your email and password');
       return;
     }
 
     setIsLoading(true);
+    const result = await login(usernameOrEmail.trim(), password);
+    setIsLoading(false);
 
-    setTimeout(() => {
-      const cleanInput = usernameOrEmail.trim().toLowerCase();
+    if (!result.ok || !result.role) {
+      setErrorMsg(result.error || 'Unable to sign in.');
+      return;
+    }
 
-      // Check live system users first (supports Admin-provisioned accounts), then fallback heuristics
-      const liveUser = getSystemUsers().find(
-        (u) => u.email.toLowerCase() === cleanInput
-      );
-      const matched = MOCK_ACCOUNTS.find(
-        (acc) =>
-          acc.email.toLowerCase() === cleanInput ||
-          acc.email.toLowerCase().startsWith(cleanInput)
-      );
+    const effectiveRole = result.role;
+    const savedLanding =
+      localStorage.getItem(`edl_default_landing_${effectiveRole}`) ||
+      localStorage.getItem(`ceb_default_landing_${effectiveRole}`);
+    if (savedLanding && savedLanding.startsWith(`/${effectiveRole.toLowerCase()}/`)) {
+      navigate(savedLanding);
+      return;
+    }
 
-      let targetRole: UserRole = 'APPLICANT';
-      let targetEmail = usernameOrEmail;
-
-      if (liveUser) {
-        targetRole = liveUser.role;
-        targetEmail = liveUser.email;
-      } else if (matched) {
-        targetRole = matched.role;
-        targetEmail = matched.email;
-      } else if (cleanInput.includes('admin')) {
-        targetRole = 'ADMIN';
-      } else if (cleanInput.includes('hr')) {
-        targetRole = 'HR';
-      } else if (cleanInput.includes('director') || cleanInput.includes('board')) {
-        targetRole = 'DIRECTOR';
-      } else {
-        targetRole = 'APPLICANT';
-      }
-
-      const result = login(targetEmail, targetRole);
-      setIsLoading(false);
-
-      if (!result.ok) {
-        setErrorMsg(result.error || 'Unable to sign in.');
-        return;
-      }
-
-      const effectiveRole = result.role || targetRole;
-      const savedLanding =
-        localStorage.getItem(`edl_default_landing_${effectiveRole}`) ||
-        localStorage.getItem(`ceb_default_landing_${effectiveRole}`);
-      if (savedLanding && savedLanding.startsWith(`/${effectiveRole.toLowerCase()}/`)) {
-        navigate(savedLanding);
-        return;
-      }
-
-      switch (effectiveRole) {
-        case 'APPLICANT':
-          navigate('/applicant/dashboard');
-          break;
-        case 'HR':
-          navigate('/hr/dashboard');
-          break;
-        case 'DIRECTOR':
-          navigate('/director/dashboard');
-          break;
-        case 'ADMIN':
-          navigate('/admin/dashboard');
-          break;
-        default:
-          navigate('/applicant/dashboard');
-      }
-    }, 450);
-  };
-
-  const handleQuickFill = (accEmail: string) => {
-    setUsernameOrEmail(accEmail);
-    setPassword('password123');
-    setErrorMsg('');
+    switch (effectiveRole) {
+      case 'APPLICANT':
+        navigate('/applicant/dashboard');
+        break;
+      case 'HR':
+        navigate('/hr/dashboard');
+        break;
+      case 'DIRECTOR':
+        navigate('/director/dashboard');
+        break;
+      case 'ADMIN':
+        navigate('/admin/dashboard');
+        break;
+      default:
+        navigate('/applicant/dashboard');
+    }
   };
 
   return (
@@ -286,28 +249,6 @@ export const LoginPage: React.FC = () => {
                 </Link>
               </div>
             </form>
-
-            {/* Quick-Fill Helper for Testing/Reviewing All 4 Roles */}
-            <div className="mt-6 pt-4 border-t border-slate-100">
-              <p className="text-[11px] font-semibold text-slate-500 mb-2">
-                {t('auth.quickDemoLogin')}:
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {MOCK_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.role}
-                    type="button"
-                    onClick={() => handleQuickFill(acc.email)}
-                    className="text-left p-2 rounded-lg border border-slate-200 hover:border-sky-400 bg-slate-50/60 hover:bg-sky-50/50 text-[11px] transition flex items-center justify-between cursor-pointer"
-                  >
-                    <span className="font-medium text-slate-700 truncate">{acc.roleLabel.split('/')[0]}</span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">
-                      {acc.role}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
 
           </div>
         </div>

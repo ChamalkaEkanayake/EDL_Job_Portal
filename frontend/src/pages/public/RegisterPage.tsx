@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   User,
@@ -17,16 +17,11 @@ import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import {
-  getPortalSettings,
-  getSystemUsers,
-  saveSystemUsers,
-  appendAuditLog,
-} from '../../utils/portalStorage';
+import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { register } = useAuth();
   const { t } = useLanguage();
 
   const [fullName, setFullName] = useState('');
@@ -39,11 +34,16 @@ export const RegisterPage: React.FC = () => {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const portalSettings = getPortalSettings();
+  const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
+
+  useEffect(() => {
+    void fetchPublicPortalSettings().then((s) => setPortalSettings(s));
+  }, []);
+
   const registrationClosed =
     portalSettings.maintenanceMode || !portalSettings.allowApplicantRegistration;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
@@ -63,50 +63,20 @@ export const RegisterPage: React.FC = () => {
     }
 
     setIsLoading(true);
+    const result = await register({
+      fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      nic: nic.trim(),
+      phone: phone.trim(),
+      password,
+    });
+    setIsLoading(false);
 
-    setTimeout(() => {
-      const cleanEmail = email.trim().toLowerCase();
-      const existingUsers = getSystemUsers();
-      const duplicate = existingUsers.find((u) => u.email.toLowerCase() === cleanEmail);
-      if (duplicate) {
-        setIsLoading(false);
-        setErrorMsg(t('register.errDuplicate'));
-        return;
-      }
-
-      saveSystemUsers([
-        {
-          id: `usr-app-${Date.now().toString().slice(-4)}`,
-          name: fullName.trim(),
-          email: cleanEmail,
-          role: 'APPLICANT',
-          department: 'External Candidate',
-          status: 'Active',
-          lastActive: 'Just now',
-          createdAt: '2026-11-26',
-        },
-        ...existingUsers,
-      ]);
-
-      appendAuditLog({
-        actorName: fullName.trim(),
-        actorRole: 'APPLICANT',
-        action: 'Registered New Applicant Account',
-        target: cleanEmail,
-        category: 'AUTH',
-        severity: 'INFO',
-        details: `Self-registered candidate profile (NIC: ${nic.trim()}).`,
-      });
-
-      const result = login(cleanEmail, 'APPLICANT', fullName.trim());
-      setIsLoading(false);
-
-      if (!result.ok) {
-        setErrorMsg(result.error || 'Unable to complete registration.');
-        return;
-      }
-      navigate('/applicant/dashboard');
-    }, 600);
+    if (!result.ok) {
+      setErrorMsg(result.error || 'Unable to complete registration.');
+      return;
+    }
+    navigate('/applicant/dashboard');
   };
 
   return (

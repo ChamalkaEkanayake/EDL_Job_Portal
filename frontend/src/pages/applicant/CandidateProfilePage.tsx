@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   User,
   GraduationCap,
@@ -28,12 +28,17 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import {
-  MOCK_CANDIDATE_PROFILE,
   type CandidateProfile,
   type EducationEntry,
   type WorkExperienceEntry,
 } from '../../data/mockRecruitmentData';
-import { getPortalSettings } from '../../utils/portalStorage';
+import {
+  PORTAL_DATA_SYNCED_EVENT,
+  changePasswordOnBackend,
+  getCachedCandidateProfile,
+  getPortalSettings,
+  saveCandidateProfileToBackend,
+} from '../../utils/portalStorage';
 import {
   MapLocationPickerModal,
   type SelectedMapLocation,
@@ -54,23 +59,28 @@ const SRI_LANKA_PROVINCES = [
 ];
 
 export const CandidateProfilePage: React.FC = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, updateCurrentUser } = useAuth();
   const { t } = useLanguage();
-  const storageKey = `edl_candidate_profile_${currentUser?.email || 'default'}`;
 
-  const [profile, setProfile] = useState<CandidateProfile>(() => {
-    try {
-      const saved = localStorage.getItem(storageKey) || localStorage.getItem(`ceb_candidate_profile_${currentUser?.email || 'default'}`);
-      if (saved) return JSON.parse(saved) as CandidateProfile;
-    } catch {
-      // ignore malformed localStorage
-    }
-    return {
-      ...MOCK_CANDIDATE_PROFILE,
-      fullName: currentUser?.name || MOCK_CANDIDATE_PROFILE.fullName,
-      email: currentUser?.email || MOCK_CANDIDATE_PROFILE.email,
+  const [profile, setProfile] = useState<CandidateProfile>(() =>
+    getCachedCandidateProfile({
+      name: currentUser?.name,
+      email: currentUser?.email,
+    })
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      setProfile(
+        getCachedCandidateProfile({
+          name: currentUser?.name,
+          email: currentUser?.email,
+        })
+      );
     };
-  });
+    window.addEventListener(PORTAL_DATA_SYNCED_EVENT, sync);
+    return () => window.removeEventListener(PORTAL_DATA_SYNCED_EVENT, sync);
+  }, [currentUser?.name, currentUser?.email]);
 
   const [activeTab, setActiveTab] = useState<ProfileTab>('PERSONAL');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -105,6 +115,7 @@ export const CandidateProfilePage: React.FC = () => {
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [showPw, setShowPw] = useState(false);
+  const [anchorDate] = useState(() => new Date());
 
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
     setToast({ message, type });
@@ -115,12 +126,16 @@ export const CandidateProfilePage: React.FC = () => {
 
   const persistProfile = (nextProfile: CandidateProfile, message?: string) => {
     setProfile(nextProfile);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(nextProfile));
-    } catch {
-      // ignore storage quota errors
+    if (nextProfile.fullName && nextProfile.fullName !== currentUser?.name) {
+      updateCurrentUser({ name: nextProfile.fullName });
     }
-    if (message) showToast(message, 'success');
+    void saveCandidateProfileToBackend(nextProfile)
+      .then(() => {
+        if (message) showToast(message, 'success');
+      })
+      .catch(() => {
+        showToast('Saved locally, but could not sync to PostgreSQL backend.', 'error');
+      });
   };
 
   // Dynamic Profile Completeness calculation
@@ -142,7 +157,7 @@ export const CandidateProfilePage: React.FC = () => {
   const totalExperienceYears = useMemo(() => {
     if (profile.experience.length === 0) return '0 yrs';
     let totalMonths = 0;
-    const now = new Date('2026-11-25');
+    const now = anchorDate;
     profile.experience.forEach((exp) => {
       if (!exp.startDate) return;
       const [sy, sm] = exp.startDate.split('-').map(Number);
@@ -157,7 +172,7 @@ export const CandidateProfilePage: React.FC = () => {
     });
     const years = (totalMonths / 12).toFixed(1);
     return `${years.endsWith('.0') ? years.slice(0, -2) : years}+ yrs`;
-  }, [profile.experience]);
+  }, [profile.experience, anchorDate]);
 
   const handleSavePersonal = (e: React.FormEvent) => {
     e.preventDefault();
@@ -304,7 +319,7 @@ export const CandidateProfilePage: React.FC = () => {
         ? {
             ...doc,
             fileName: file.name,
-            uploadedDate: '2026-11-25',
+            uploadedDate: new Date().toISOString().split('T')[0],
             fileSize: sizeFormatted,
           }
         : doc
@@ -323,24 +338,29 @@ export const CandidateProfilePage: React.FC = () => {
   };
 
   // Password Change handler
-  const handlePasswordChange = (e: React.FormEvent) => {
+  const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPw || !newPw || !confirmPw) {
       showToast('Please fill in all password fields.', 'error');
       return;
     }
-    if (newPw.length < 8) {
-      showToast('New password must be at least 8 characters long.', 'error');
+    if (newPw.length < 6) {
+      showToast('New password must be at least 6 characters long.', 'error');
       return;
     }
     if (newPw !== confirmPw) {
       showToast('New password and confirmation do not match.', 'error');
       return;
     }
-    setCurrentPw('');
-    setNewPw('');
-    setConfirmPw('');
-    showToast('Account password updated successfully.', 'success');
+    try {
+      await changePasswordOnBackend(currentPw, newPw);
+      setCurrentPw('');
+      setNewPw('');
+      setConfirmPw('');
+      showToast('Password updated in PostgreSQL successfully.', 'success');
+    } catch {
+      showToast('Current password is incorrect or backend could not be reached.', 'error');
+    }
   };
 
   const tabs: { id: ProfileTab; label: string; icon: React.ReactNode; badge?: string | number }[] = [
