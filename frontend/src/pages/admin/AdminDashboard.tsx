@@ -27,8 +27,6 @@ import {
   Legend,
 } from 'recharts';
 import {
-  MOCK_VACANCIES,
-  MOCK_ADMIN_ACTIVITY_SERIES,
   type AuditCategory,
   type AuditLogEntry,
   type AuditSeverity,
@@ -38,6 +36,8 @@ import {
   getDepartments,
   getAuditLogs,
   getPortalSettings,
+  getHrVacancies,
+  getHrApplications,
   appendAuditLog,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
@@ -73,13 +73,46 @@ export const AdminDashboard: React.FC = () => {
   const systemUsers = useMemo(() => getSystemUsers(), []);
   const departments = useMemo(() => getDepartments(), []);
   const portalSettings = useMemo(() => getPortalSettings(), []);
+  const vacancies = useMemo(() => getHrVacancies(), []);
+  const applications = useMemo(() => getHrApplications(), []);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(() => getAuditLogs());
+
+  const activitySeries = useMemo(() => {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const map = new Map<string, { day: string; applications: number; reviews: number }>();
+    days.forEach((d) => map.set(d, { day: d, applications: 0, reviews: 0 }));
+
+    applications.forEach((app) => {
+      const dt = new Date(app.appliedDate);
+      const label = Number.isNaN(dt.getTime())
+        ? days[0]
+        : days[(dt.getDay() + 6) % 7];
+      const bucket = map.get(label);
+      if (bucket) {
+        bucket.applications += 1;
+        if (app.status !== 'Submitted') bucket.reviews += 1;
+      }
+    });
+
+    auditLogs.forEach((log) => {
+      if (log.category === 'RECRUITMENT' || log.category === 'AUTH') {
+        const dt = new Date(log.timestamp);
+        const label = Number.isNaN(dt.getTime())
+          ? days[0]
+          : days[(dt.getDay() + 6) % 7];
+        const bucket = map.get(label);
+        if (bucket) bucket.reviews += 1;
+      }
+    });
+
+    return days.map((d) => map.get(d)!);
+  }, [applications, auditLogs]);
 
   const metrics = useMemo(() => {
     const activeUsers = systemUsers.filter((u) => u.status === 'Active').length;
     const suspendedUsers = systemUsers.filter((u) => u.status === 'Suspended').length;
     const activeDepts = departments.filter((d) => d.status === 'Active').length;
-    const publishedVacancies = MOCK_VACANCIES.filter((v) => v.status === 'PUBLISHED').length;
+    const publishedVacancies = vacancies.filter((v) => v.status === 'PUBLISHED').length;
     const flaggedEvents = auditLogs.filter(
       (l) => l.severity === 'WARNING' || l.severity === 'CRITICAL'
     ).length;
@@ -94,7 +127,7 @@ export const AdminDashboard: React.FC = () => {
       totalAuditLogs: auditLogs.length,
       flaggedEvents,
     };
-  }, [systemUsers, departments, auditLogs]);
+  }, [systemUsers, departments, vacancies, auditLogs]);
 
   const roleBreakdown = useMemo(() => {
     const roles: { role: UserRole; label: string; color: string }[] = [
@@ -296,7 +329,7 @@ export const AdminDashboard: React.FC = () => {
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={MOCK_ADMIN_ACTIVITY_SERIES}
+                data={activitySeries}
                 margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />

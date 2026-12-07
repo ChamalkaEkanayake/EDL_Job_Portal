@@ -42,7 +42,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/health", "/api/auth/login", "/api/auth/register", "/api/push/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/vacancies/published", "/api/public/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/vacancies", "/api/vacancies/published", "/api/portal/settings", "/api/public/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

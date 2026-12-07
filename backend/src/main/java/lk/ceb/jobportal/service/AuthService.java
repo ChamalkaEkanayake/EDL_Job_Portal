@@ -2,10 +2,13 @@ package lk.ceb.jobportal.service;
 
 import lk.ceb.jobportal.dto.AuthDtos.*;
 import lk.ceb.jobportal.entity.AuditLogEntity;
+import lk.ceb.jobportal.entity.CandidateProfileEntity;
+import lk.ceb.jobportal.entity.CandidateVaultDocumentEntity;
 import lk.ceb.jobportal.entity.PortalSettingsEntity;
 import lk.ceb.jobportal.entity.UserEntity;
 import lk.ceb.jobportal.entity.UserRole;
 import lk.ceb.jobportal.repository.AuditLogRepository;
+import lk.ceb.jobportal.repository.CandidateProfileRepository;
 import lk.ceb.jobportal.repository.PortalSettingsRepository;
 import lk.ceb.jobportal.repository.UserRepository;
 import lk.ceb.jobportal.security.CustomUserDetailsService;
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -26,6 +30,7 @@ import java.util.Map;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final CandidateProfileRepository candidateProfileRepository;
     private final PortalSettingsRepository portalSettingsRepository;
     private final AuditLogRepository auditLogRepository;
     private final PasswordEncoder passwordEncoder;
@@ -128,6 +133,25 @@ public class AuthService {
                 .status("Active")
                 .lastActive(LocalDateTime.now())
                 .build());
+
+        CandidateProfileEntity profile = CandidateProfileEntity.builder()
+                .user(savedUser)
+                .nic(request.nic().trim())
+                .phone(request.phone().trim())
+                .gender("Prefer not to say")
+                .address("")
+                .district("")
+                .province("Western Province")
+                .bio("")
+                .build();
+        profile.getDocuments().addAll(List.of(
+                CandidateVaultDocumentEntity.builder().profile(profile).slotKey("CV").label("Curriculum Vitae (CV / Resume)").required(true).build(),
+                CandidateVaultDocumentEntity.builder().profile(profile).slotKey("NIC").label("National Identity Card (NIC Copy)").required(true).build(),
+                CandidateVaultDocumentEntity.builder().profile(profile).slotKey("DEGREE").label("Degree / Academic Certificate (JP Certified)").required(true).build(),
+                CandidateVaultDocumentEntity.builder().profile(profile).slotKey("EXPERIENCE").label("Service / Experience Letters").required(false).build(),
+                CandidateVaultDocumentEntity.builder().profile(profile).slotKey("BIRTH").label("Birth Certificate").required(false).build()
+        ));
+        candidateProfileRepository.save(profile);
 
         auditLogRepository.save(AuditLogEntity.builder()
                 .actorName(savedUser.getName())

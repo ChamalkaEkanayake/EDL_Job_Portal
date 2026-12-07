@@ -30,7 +30,7 @@ public class DataInitializer implements CommandLineRunner {
         userRepository.saveAll(List.of(
                 UserEntity.builder()
                         .name("Chamalka Ekanayaka")
-                        .email("applicant@ceb.lk")
+                        .email("applicant@edl.lk")
                         .passwordHash(defaultHash)
                         .role(UserRole.APPLICANT)
                         .department("External Candidate")
@@ -40,7 +40,7 @@ public class DataInitializer implements CommandLineRunner {
                         .build(),
                 UserEntity.builder()
                         .name("Nimali Senanayake")
-                        .email("hr@ceb.lk")
+                        .email("hr@edl.lk")
                         .passwordHash(defaultHash)
                         .role(UserRole.HR)
                         .department("Human Resources Division")
@@ -50,7 +50,7 @@ public class DataInitializer implements CommandLineRunner {
                         .build(),
                 UserEntity.builder()
                         .name("Eng. Priyantha Silva")
-                        .email("director@ceb.lk")
+                        .email("director@edl.lk")
                         .passwordHash(defaultHash)
                         .role(UserRole.DIRECTOR)
                         .department("Board of Directors")
@@ -60,7 +60,7 @@ public class DataInitializer implements CommandLineRunner {
                         .build(),
                 UserEntity.builder()
                         .name("Chaminda Rathnayake")
-                        .email("admin@ceb.lk")
+                        .email("admin@edl.lk")
                         .passwordHash(defaultHash)
                         .role(UserRole.ADMIN)
                         .department("IT & Digital Transformation")

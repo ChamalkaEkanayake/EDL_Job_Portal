@@ -25,7 +25,9 @@ import {
   getSavedVacancyIds,
   toggleSavedVacancy,
   getDaysUntilClosing,
+  getCachedCandidateProfile,
   SAVED_VACANCIES_UPDATED_EVENT,
+  PORTAL_DATA_SYNCED_EVENT,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -43,28 +45,28 @@ export const ExploreVacanciesPage: React.FC = () => {
   const [selectedType, setSelectedType] = useState<string>('All');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
-  // Saved / Bookmarked vacancy IDs (persisted per applicant email)
+  // Saved / Bookmarked & applied vacancy IDs
   const [savedVacancyIds, setSavedVacancyIds] = useState<string[]>(() =>
     getSavedVacancyIds(currentUser?.email)
+  );
+  const [appliedVacancyIds, setAppliedVacancyIds] = useState<string[]>(() =>
+    getApplicantApplications(currentUser?.email).map((app) => app.vacancyId)
   );
 
   useEffect(() => {
     const syncSaved = () => {
-      setSavedVacancyIds(getSavedVacancyIds(currentUser?.email));
+      setSavedVacancyIds(getSavedVacancyIds());
+      setAppliedVacancyIds(getApplicantApplications(currentUser?.email).map((app) => app.vacancyId));
     };
-    syncSaved();
     window.addEventListener(SAVED_VACANCIES_UPDATED_EVENT, syncSaved);
+    window.addEventListener(PORTAL_DATA_SYNCED_EVENT, syncSaved);
     window.addEventListener('storage', syncSaved);
     return () => {
       window.removeEventListener(SAVED_VACANCIES_UPDATED_EVENT, syncSaved);
+      window.removeEventListener(PORTAL_DATA_SYNCED_EVENT, syncSaved);
       window.removeEventListener('storage', syncSaved);
     };
   }, [currentUser?.email]);
-
-  // Track applied vacancy IDs (initialized from persisted applications)
-  const [appliedVacancyIds, setAppliedVacancyIds] = useState<string[]>(() =>
-    getApplicantApplications(currentUser?.email).map((app) => app.vacancyId)
-  );
 
   // Modal state: viewing details vs applying vs submitted confirmation
   const [manualVacancy, setManualVacancy] = useState<JobVacancy | null>(null);
@@ -78,10 +80,14 @@ export const ExploreVacanciesPage: React.FC = () => {
   const [modalStep, setModalStep] = useState<'DETAILS' | 'APPLY' | 'SUCCESS'>('DETAILS');
   const [submittedRef, setSubmittedRef] = useState('');
 
-  // Simple Application form state
+  // Simple Application form state (pulls real uploaded CV filename from candidate profile if available)
+  const profileCv = getCachedCandidateProfile({
+    name: currentUser?.name,
+    email: currentUser?.email,
+  }).documents.find((d) => d.slotKey === 'CV' || d.id === 'doc-cv')?.fileName;
   const [qualificationSummary, setQualificationSummary] = useState('');
   const [experienceYears, setExperienceYears] = useState('2');
-  const [uploadedCvName, setUploadedCvName] = useState('CV_Chamalka_Ekanayaka_2026.pdf');
+  const [uploadedCvName, setUploadedCvName] = useState(() => profileCv || 'Candidate_CV.pdf');
   const [extraDocName, setExtraDocName] = useState('');
   const [agreed, setAgreed] = useState(true);
 

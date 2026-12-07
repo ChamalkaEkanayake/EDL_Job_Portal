@@ -1,11 +1,4 @@
 import {
-  MOCK_SYSTEM_USERS,
-  MOCK_DEPARTMENTS,
-  MOCK_AUDIT_LOGS,
-  MOCK_VACANCIES,
-  MOCK_HR_APPLICATIONS,
-  MOCK_APPLICATIONS,
-  MOCK_CANDIDATE_PROFILE,
   DEFAULT_PORTAL_SETTINGS,
   DEFAULT_NOTIFICATION_TEMPLATES,
   type SystemUser,
@@ -15,8 +8,10 @@ import {
   type NotificationTemplate,
   type ApplicantApplication,
   type CandidateProfile,
+  type VaultDocument,
 } from '../data/mockRecruitmentData';
-import type { ApplicationStatus, JobVacancy, HrApplication, UserRole } from '../types';
+import type { JobVacancy, HrApplication, UserRole } from '../types';
+import { apiClient, JWT_TOKEN_STORAGE_KEY } from './apiClient';
 import { triggerBackendPush } from './firebaseMessaging';
 
 export interface PortalNotification {
@@ -32,138 +27,14 @@ export interface PortalNotification {
   isRead: boolean;
 }
 
+export const PORTAL_DATA_SYNCED_EVENT = 'edl-portal-data-synced';
 export const NOTIFICATIONS_UPDATED_EVENT = 'edl-notifications-updated';
 export const SAVED_VACANCIES_UPDATED_EVENT = 'edl-saved-vacancies-updated';
 export const SUPPORT_TICKETS_UPDATED_EVENT = 'edl-support-tickets-updated';
 
-const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
-  // Applicant
-  {
-    id: 'notif-app-1',
-    targetRole: 'APPLICANT',
-    title: 'Document Verification Required: Upload JP-certified Degree copy (EDL-2026-CE12)',
-    category: 'Application',
-    statusTag: 'Action Required',
-    actionRequired: true,
-    actionPath: '/applicant/applications',
-    timestamp: '11/25/2026, 2:15 PM',
-    isRead: false,
-  },
-  {
-    id: 'notif-app-2',
-    targetRole: 'APPLICANT',
-    title: 'Written Exam Call Letter Ready: Systems & Network Engineer (EDL-2026-IT09)',
-    category: 'Approval',
-    statusTag: 'Shortlisted',
-    actionRequired: true,
-    actionPath: '/applicant/applications',
-    timestamp: '11/25/2026, 11:20 AM',
-    isRead: false,
-  },
-  {
-    id: 'notif-app-3',
-    targetRole: 'APPLICANT',
-    title: 'Application Ref #EDL-2026-EE04 received and under HR scrutiny',
-    category: 'Application',
-    statusTag: 'Under HR Review',
-    actionPath: '/applicant/applications',
-    timestamp: '11/23/2026, 2:39 PM',
-    isRead: true,
-  },
-  // HR Staff
-  {
-    id: 'notif-hr-1',
-    targetRole: 'HR',
-    title: 'New Application Pending Scrutiny: Thilina Perera (EDL-2026-DS06)',
-    category: 'Application',
-    statusTag: 'Pending Scrutiny',
-    actionRequired: true,
-    actionPath: '/hr/applications',
-    timestamp: '11/26/2026, 10:12 AM',
-    isRead: false,
-  },
-  {
-    id: 'notif-hr-2',
-    targetRole: 'HR',
-    title: '2 Shortlisted Candidates Ready for Exam Marks & Board Forwarding',
-    category: 'Vacancy',
-    statusTag: 'Shortlist Queue',
-    actionRequired: true,
-    actionPath: '/hr/shortlist',
-    timestamp: '11/25/2026, 4:05 PM',
-    isRead: false,
-  },
-  {
-    id: 'notif-hr-3',
-    targetRole: 'HR',
-    title: 'Director Board Ratified Appointment: Lasith Karunaratne (EDL-2026-FN05)',
-    category: 'Approval',
-    statusTag: 'Board Approved',
-    actionPath: '/hr/applications',
-    timestamp: '11/24/2026, 5:10 PM',
-    isRead: true,
-  },
-  // Director Board
-  {
-    id: 'notif-dir-1',
-    targetRole: 'DIRECTOR',
-    title: '2 Recommended Candidate Dockets Awaiting Final Board Approval',
-    category: 'Approval',
-    statusTag: 'Board Decision Pending',
-    actionRequired: true,
-    actionPath: '/director/shortlisted',
-    timestamp: '11/26/2026, 1:45 PM',
-    isRead: false,
-  },
-  {
-    id: 'notif-dir-2',
-    targetRole: 'DIRECTOR',
-    title: 'Finance Division Merit Memo Submitted by HR Panel (EDL-2026-FN02)',
-    category: 'Application',
-    statusTag: 'HR Memo Ready',
-    actionRequired: true,
-    actionPath: '/director/shortlisted',
-    timestamp: '11/25/2026, 3:20 PM',
-    isRead: false,
-  },
-  // System Admin
-  {
-    id: 'notif-adm-1',
-    targetRole: 'ADMIN',
-    title: 'Security Alert: Rate-limiter cooldown triggered on hr@edl.lk (5 failed attempts)',
-    category: 'System',
-    statusTag: 'Security Warning',
-    actionRequired: true,
-    actionPath: '/admin/dashboard',
-    timestamp: '11/25/2026, 9:03 AM',
-    isRead: false,
-  },
-  {
-    id: 'notif-adm-2',
-    targetRole: 'ADMIN',
-    title: 'Recruitment Cycle 2026/2027 Policy & Template Configuration Active',
-    category: 'System',
-    statusTag: 'System Notice',
-    actionPath: '/admin/departments',
-    timestamp: '11/24/2026, 2:00 PM',
-    isRead: true,
-  },
-];
-
 export const STORAGE_KEYS = {
-  SYSTEM_USERS: 'edl_admin_system_users',
-  DEPARTMENTS: 'edl_admin_departments',
-  PORTAL_SETTINGS: 'edl_admin_portal_settings',
-  AUDIT_LOGS: 'edl_admin_audit_logs',
-  NOTIFICATION_TEMPLATES: 'edl_admin_notification_templates',
-  HR_VACANCIES: 'edl_hr_vacancies',
-  HR_APPLICATIONS: 'edl_hr_applications',
-  APPLICANT_APPLICATIONS: 'edl_applicant_applications',
-  PORTAL_NOTIFICATIONS: 'edl_portal_notifications',
   NOTIFICATION_PREFERENCES: 'edl_notification_preferences',
-  SAVED_VACANCIES: 'edl_saved_vacancies',
   DISMISSED_DEADLINE_NOTIFS: 'edl_dismissed_deadline_notifs',
-  SUPPORT_TICKETS: 'edl_support_tickets',
 } as const;
 
 export interface NotificationPreferences {
@@ -180,6 +51,272 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
   systemNotices: true,
 };
 
+interface BackendTemplateDto {
+  id: string;
+  eventKey: NotificationTemplate['eventKey'];
+  title: string;
+  triggerStatus: string;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  portalEnabled: boolean;
+  subject: string;
+  body: string;
+  footerDisclaimer: string;
+  lastUpdated: string;
+}
+
+interface BackendProfileDto {
+  fullName: string;
+  nic: string;
+  dob: string;
+  gender: CandidateProfile['gender'];
+  email: string;
+  phone: string;
+  address: string;
+  district: string;
+  province: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  bio: string;
+  education: CandidateProfile['education'];
+  experience: CandidateProfile['experience'];
+  documents: Array<{
+    id: string;
+    slotKey?: string;
+    label: string;
+    required: boolean;
+    fileName?: string | null;
+    fileSize?: string | null;
+    uploadedDate?: string | null;
+  }>;
+}
+
+interface BackendBootstrapResponse {
+  vacancies: JobVacancy[];
+  hrApplications: HrApplication[];
+  applicantApplications: ApplicantApplication[];
+  savedVacancyIds: string[];
+  systemUsers: SystemUser[];
+  departments: Array<{
+    id: string;
+    code: string;
+    name: string;
+    headOfDivision: string;
+    assignedHrCoordinator?: string;
+    location: string;
+    status: 'Active' | 'Inactive';
+  }>;
+  portalSettings: PortalSettings;
+  notificationTemplates: BackendTemplateDto[];
+  notifications: PortalNotification[];
+  auditLogs: AuditLogEntry[];
+  supportTickets: SupportTicket[];
+  profile: BackendProfileDto | null;
+}
+
+interface PortalStoreState {
+  hydrated: boolean;
+  vacancies: JobVacancy[];
+  hrApplications: HrApplication[];
+  applicantApplications: ApplicantApplication[];
+  savedVacancyIds: string[];
+  systemUsers: SystemUser[];
+  departments: DepartmentItem[];
+  portalSettings: PortalSettings;
+  notificationTemplates: NotificationTemplate[];
+  notifications: PortalNotification[];
+  auditLogs: AuditLogEntry[];
+  supportTickets: SupportTicket[];
+  profile: CandidateProfile | null;
+}
+
+const VAULT_DOC_DESCRIPTIONS: Record<string, string> = {
+  CV: 'Updated professional resume in PDF format (Max 5 MB)',
+  NIC: 'Both sides scanned clearly into one PDF',
+  DEGREE: 'University degree transcript and certificate with JP attestation',
+  EXPERIENCE: 'Employment verification letters from previous employers',
+  BIRTH: 'Certified copy of Birth Certificate',
+};
+
+const initialState = (): PortalStoreState => ({
+  hydrated: false,
+  vacancies: [],
+  hrApplications: [],
+  applicantApplications: [],
+  savedVacancyIds: [],
+  systemUsers: [],
+  departments: [],
+  portalSettings: DEFAULT_PORTAL_SETTINGS,
+  notificationTemplates: [],
+  notifications: [],
+  auditLogs: [],
+  supportTickets: [],
+  profile: null,
+});
+
+let portalState: PortalStoreState = initialState();
+let activeHydrationPromise: Promise<void> | null = null;
+
+function emit(eventName: string): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(eventName));
+  }
+}
+
+function emitAll(): void {
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  emit(NOTIFICATIONS_UPDATED_EVENT);
+  emit(SAVED_VACANCIES_UPDATED_EVENT);
+  emit(SUPPORT_TICKETS_UPDATED_EVENT);
+}
+
+function readLocalJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocalJson<T>(key: string, value: T): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function mapProfileFromBackend(dto: BackendProfileDto | null): CandidateProfile | null {
+  if (!dto) return null;
+  const docs: VaultDocument[] = (dto.documents || []).map((d) => ({
+    id: d.id,
+    slotKey: d.slotKey,
+    label: d.label,
+    description:
+      (d.slotKey && VAULT_DOC_DESCRIPTIONS[d.slotKey]) ||
+      'Certified PDF supporting document',
+    required: d.required,
+    fileName: d.fileName || undefined,
+    fileSize: d.fileSize || undefined,
+    uploadedDate: d.uploadedDate || undefined,
+  }));
+
+  return {
+    fullName: dto.fullName || '',
+    nic: dto.nic || '',
+    dob: dto.dob || '',
+    gender:
+      dto.gender === 'Male' || dto.gender === 'Female'
+        ? dto.gender
+        : 'Prefer not to say',
+    email: dto.email || '',
+    phone: dto.phone || '',
+    address: dto.address || '',
+    district: dto.district || '',
+    province: dto.province || 'Western Province',
+    latitude: typeof dto.latitude === 'number' ? dto.latitude : undefined,
+    longitude: typeof dto.longitude === 'number' ? dto.longitude : undefined,
+    bio: dto.bio || '',
+    education: dto.education || [],
+    experience: dto.experience || [],
+    documents: docs,
+  };
+}
+
+function mapTemplateFromBackend(dto: BackendTemplateDto): NotificationTemplate {
+  return {
+    id: dto.id,
+    eventKey: dto.eventKey,
+    title: dto.title,
+    triggerStatus: dto.triggerStatus,
+    channels: {
+      email: dto.emailEnabled,
+      sms: dto.smsEnabled,
+      portalAlert: dto.portalEnabled,
+    },
+    subject: dto.subject,
+    body: dto.body,
+    footerDisclaimer: dto.footerDisclaimer,
+    lastUpdated: dto.lastUpdated,
+  };
+}
+
+function computeDeptCounts(
+  rawDepts: BackendBootstrapResponse['departments'],
+  vacancies: JobVacancy[]
+): DepartmentItem[] {
+  return rawDepts.map((dept) => ({
+    ...dept,
+    openVacancies: vacancies.filter(
+      (v) => v.status === 'PUBLISHED' && v.department === dept.name
+    ).length,
+  }));
+}
+
+export function resetPortalCache(): void {
+  portalState = initialState();
+  activeHydrationPromise = null;
+  emitAll();
+}
+
+export function isPortalHydrated(): boolean {
+  return portalState.hydrated;
+}
+
+export async function fetchPublicPortalSettings(): Promise<PortalSettings> {
+  try {
+    const res = await apiClient.get<PortalSettings>('/api/portal/settings');
+    portalState = { ...portalState, portalSettings: res.data };
+    emit(PORTAL_DATA_SYNCED_EVENT);
+    return res.data;
+  } catch {
+    return portalState.portalSettings;
+  }
+}
+
+export async function hydratePortalFromBackend(force = false): Promise<void> {
+  const token = localStorage.getItem(JWT_TOKEN_STORAGE_KEY);
+  if (!token) return;
+
+  if (portalState.hydrated && !force) return;
+  if (activeHydrationPromise && !force) {
+    return activeHydrationPromise;
+  }
+
+  activeHydrationPromise = apiClient
+    .get<BackendBootstrapResponse>('/api/portal/bootstrap')
+    .then((res) => {
+      const data = res.data;
+      const vacancies = data.vacancies || [];
+      portalState = {
+        hydrated: true,
+        vacancies,
+        hrApplications: data.hrApplications || [],
+        applicantApplications: data.applicantApplications || [],
+        savedVacancyIds: data.savedVacancyIds || [],
+        systemUsers: data.systemUsers || [],
+        departments: computeDeptCounts(data.departments || [], vacancies),
+        portalSettings: data.portalSettings || DEFAULT_PORTAL_SETTINGS,
+        notificationTemplates: (data.notificationTemplates || []).map(mapTemplateFromBackend),
+        notifications: data.notifications || [],
+        auditLogs: data.auditLogs || [],
+        supportTickets: data.supportTickets || [],
+        profile: mapProfileFromBackend(data.profile),
+      };
+      emitAll();
+    })
+    .finally(() => {
+      activeHydrationPromise = null;
+    });
+
+  return activeHydrationPromise;
+}
+
+// ==========================================
+// NOTIFICATION PREFERENCES (PER-USER LOCAL)
+// ==========================================
+
 function getPrefStorageKey(email?: string): string {
   const clean = email?.trim().toLowerCase();
   return clean
@@ -190,7 +327,7 @@ function getPrefStorageKey(email?: string): string {
 export function getNotificationPreferences(email?: string): NotificationPreferences {
   return {
     ...DEFAULT_NOTIFICATION_PREFS,
-    ...readJson<Partial<NotificationPreferences>>(
+    ...readLocalJson<Partial<NotificationPreferences>>(
       getPrefStorageKey(email),
       DEFAULT_NOTIFICATION_PREFS
     ),
@@ -201,10 +338,8 @@ export function saveNotificationPreferences(
   prefs: NotificationPreferences,
   email?: string
 ): void {
-  writeJson(getPrefStorageKey(email), prefs);
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
-  }
+  writeLocalJson(getPrefStorageKey(email), prefs);
+  emit(NOTIFICATIONS_UPDATED_EVENT);
 }
 
 export function isCategoryEnabled(
@@ -218,144 +353,313 @@ export function isCategoryEnabled(
   return true;
 }
 
-function readJson<T>(key: string, fallback: T): T {
-  try {
-    let raw = localStorage.getItem(key);
-    if (!raw && key.startsWith('edl_')) {
-      raw = localStorage.getItem(key.replace(/^edl_/, 'ceb_'));
-    }
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
+// ==========================================
+// CANDIDATE PROFILE (POSTGRESQL SYNC)
+// ==========================================
 
-function writeJson<T>(key: string, value: T): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // ignore storage quota errors
-  }
-}
-
-export function getSystemUsers(): SystemUser[] {
-  return readJson<SystemUser[]>(STORAGE_KEYS.SYSTEM_USERS, MOCK_SYSTEM_USERS);
-}
-
-export function saveSystemUsers(users: SystemUser[]): void {
-  writeJson(STORAGE_KEYS.SYSTEM_USERS, users);
-}
-
-export function getDepartments(): DepartmentItem[] {
-  return readJson<DepartmentItem[]>(STORAGE_KEYS.DEPARTMENTS, MOCK_DEPARTMENTS);
-}
-
-export function saveDepartments(departments: DepartmentItem[]): void {
-  writeJson(STORAGE_KEYS.DEPARTMENTS, departments);
-}
-
-export function getPortalSettings(): PortalSettings {
+export function getCachedCandidateProfile(fallback?: {
+  name?: string;
+  email?: string;
+}): CandidateProfile {
+  if (portalState.profile) return portalState.profile;
   return {
-    ...DEFAULT_PORTAL_SETTINGS,
-    ...readJson<Partial<PortalSettings>>(STORAGE_KEYS.PORTAL_SETTINGS, DEFAULT_PORTAL_SETTINGS),
+    fullName: fallback?.name || '',
+    nic: '',
+    dob: '',
+    gender: 'Prefer not to say',
+    email: fallback?.email || '',
+    phone: '',
+    address: '',
+    district: '',
+    province: 'Western Province',
+    bio: '',
+    education: [],
+    experience: [],
+    documents: [
+      { id: 'doc-cv', slotKey: 'CV', label: 'Curriculum Vitae (CV / Resume)', description: VAULT_DOC_DESCRIPTIONS.CV, required: true },
+      { id: 'doc-nic', slotKey: 'NIC', label: 'National Identity Card (NIC Copy)', description: VAULT_DOC_DESCRIPTIONS.NIC, required: true },
+      { id: 'doc-degree', slotKey: 'DEGREE', label: 'Degree / Academic Certificate (JP Certified)', description: VAULT_DOC_DESCRIPTIONS.DEGREE, required: true },
+      { id: 'doc-exp', slotKey: 'EXPERIENCE', label: 'Service / Experience Letters', description: VAULT_DOC_DESCRIPTIONS.EXPERIENCE, required: false },
+      { id: 'doc-birth', slotKey: 'BIRTH', label: 'Birth Certificate', description: VAULT_DOC_DESCRIPTIONS.BIRTH, required: false },
+    ],
   };
 }
 
+export async function fetchCandidateProfile(): Promise<CandidateProfile | null> {
+  const res = await apiClient.get<BackendProfileDto>('/api/profile');
+  const mapped = mapProfileFromBackend(res.data);
+  portalState = { ...portalState, profile: mapped };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  return mapped;
+}
+
+export async function saveCandidateProfileToBackend(
+  nextProfile: CandidateProfile
+): Promise<CandidateProfile> {
+  portalState = { ...portalState, profile: nextProfile };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  const res = await apiClient.put<BackendProfileDto>('/api/profile', {
+    ...nextProfile,
+    documents: nextProfile.documents.map((d) => ({
+      id: d.id,
+      slotKey: d.slotKey || d.id.toUpperCase(),
+      label: d.label,
+      required: d.required,
+      fileName: d.fileName || null,
+      fileSize: d.fileSize || null,
+      uploadedDate: d.uploadedDate || null,
+    })),
+  });
+  const saved = mapProfileFromBackend(res.data) || nextProfile;
+  portalState = { ...portalState, profile: saved };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  return saved;
+}
+
+export async function changePasswordOnBackend(
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  await apiClient.post('/api/profile/change-password', { currentPassword, newPassword });
+}
+
+// ==========================================
+// USERS, DEPARTMENTS, SETTINGS, TEMPLATES, AUDIT
+// ==========================================
+
+export function getSystemUsers(): SystemUser[] {
+  return portalState.systemUsers;
+}
+
+export function saveSystemUsers(nextUsers: SystemUser[]): void {
+  const prevById = new Map(portalState.systemUsers.map((u) => [u.id, u]));
+  portalState = { ...portalState, systemUsers: nextUsers };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+
+  for (const user of nextUsers) {
+    const prev = prevById.get(user.id);
+    if (!prev) {
+      void apiClient
+        .post<SystemUser>('/api/admin/users', {
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          department: user.department,
+          status: user.status,
+          password: 'password123',
+        })
+        .then((res) => {
+          portalState = {
+            ...portalState,
+            systemUsers: portalState.systemUsers.map((u) =>
+              u.email.toLowerCase() === res.data.email.toLowerCase() ? res.data : u
+            ),
+          };
+          emit(PORTAL_DATA_SYNCED_EVENT);
+        })
+        .catch(() => {});
+    } else if (JSON.stringify(prev) !== JSON.stringify(user)) {
+      void apiClient
+        .put<SystemUser>(`/api/admin/users/${user.id}`, {
+          name: user.name,
+          role: user.role,
+          department: user.department,
+          status: user.status,
+        })
+        .catch(() => {});
+    }
+  }
+}
+
+export function getDepartments(): DepartmentItem[] {
+  return portalState.departments;
+}
+
+export function saveDepartments(nextDepartments: DepartmentItem[]): void {
+  const prevById = new Map(portalState.departments.map((d) => [d.id, d]));
+  const nextIds = new Set(nextDepartments.map((d) => d.id));
+  portalState = { ...portalState, departments: nextDepartments };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+
+  for (const prev of portalState.departments) {
+    void prev;
+  }
+  prevById.forEach((prevDept, id) => {
+    if (!nextIds.has(id) && /^\d+$/.test(id)) {
+      void apiClient.delete(`/api/admin/departments/${id}`).catch(() => {});
+    }
+    void prevDept;
+  });
+
+  for (const dept of nextDepartments) {
+    const prev = prevById.get(dept.id);
+    if (!prev) {
+      void apiClient
+        .post<DepartmentItem>('/api/admin/departments', dept)
+        .then((res) => {
+          portalState = {
+            ...portalState,
+            departments: portalState.departments.map((d) =>
+              d.code === res.data.code ? { ...res.data, openVacancies: d.openVacancies } : d
+            ),
+          };
+          emit(PORTAL_DATA_SYNCED_EVENT);
+        })
+        .catch(() => {});
+    } else if (JSON.stringify(prev) !== JSON.stringify(dept) && /^\d+$/.test(dept.id)) {
+      void apiClient.put(`/api/admin/departments/${dept.id}`, dept).catch(() => {});
+    }
+  }
+}
+
+export function getPortalSettings(): PortalSettings {
+  return portalState.portalSettings;
+}
+
 export function savePortalSettings(settings: PortalSettings): void {
-  writeJson(STORAGE_KEYS.PORTAL_SETTINGS, settings);
+  portalState = { ...portalState, portalSettings: settings };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  void apiClient.put('/api/admin/settings', settings).catch(() => {});
 }
 
 export function getNotificationTemplates(): NotificationTemplate[] {
-  return readJson<NotificationTemplate[]>(
-    STORAGE_KEYS.NOTIFICATION_TEMPLATES,
-    DEFAULT_NOTIFICATION_TEMPLATES
-  );
+  return portalState.notificationTemplates.length > 0
+    ? portalState.notificationTemplates
+    : DEFAULT_NOTIFICATION_TEMPLATES;
 }
 
 export function saveNotificationTemplates(templates: NotificationTemplate[]): void {
-  writeJson(STORAGE_KEYS.NOTIFICATION_TEMPLATES, templates);
+  const prevById = new Map(portalState.notificationTemplates.map((t) => [t.id, t]));
+  portalState = { ...portalState, notificationTemplates: templates };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+
+  for (const tpl of templates) {
+    const prev = prevById.get(tpl.id);
+    if ((!prev || JSON.stringify(prev) !== JSON.stringify(tpl)) && /^\d+$/.test(tpl.id)) {
+      void apiClient
+        .put<BackendTemplateDto>(`/api/admin/templates/${tpl.id}`, {
+          id: tpl.id,
+          eventKey: tpl.eventKey,
+          title: tpl.title,
+          triggerStatus: tpl.triggerStatus,
+          emailEnabled: tpl.channels.email,
+          smsEnabled: tpl.channels.sms,
+          portalEnabled: tpl.channels.portalAlert,
+          subject: tpl.subject,
+          body: tpl.body,
+          footerDisclaimer: tpl.footerDisclaimer,
+          lastUpdated: tpl.lastUpdated,
+        })
+        .catch(() => {});
+    }
+  }
 }
 
 export function getAuditLogs(): AuditLogEntry[] {
-  return readJson<AuditLogEntry[]>(STORAGE_KEYS.AUDIT_LOGS, MOCK_AUDIT_LOGS);
+  return portalState.auditLogs;
 }
+
+export function appendAuditLog(
+  entry: Omit<AuditLogEntry, 'id' | 'timestamp' | 'ipAddress'> & { ipAddress?: string }
+): AuditLogEntry[] {
+  const nextEntry: AuditLogEntry = {
+    ...entry,
+    id: `aud-${Date.now()}`,
+    timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+    ipAddress: entry.ipAddress || '127.0.0.1',
+  };
+  portalState = { ...portalState, auditLogs: [nextEntry, ...portalState.auditLogs] };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+
+  void apiClient
+    .post<AuditLogEntry>('/api/admin/audit-logs', {
+      actorName: entry.actorName,
+      actorRole: entry.actorRole,
+      action: entry.action,
+      target: entry.target,
+      category: entry.category,
+      severity: entry.severity,
+      details: entry.details,
+    })
+    .catch(() => {});
+
+  return portalState.auditLogs;
+}
+
+// ==========================================
+// VACANCIES & APPLICATIONS
+// ==========================================
 
 export function getHrVacancies(): JobVacancy[] {
-  return readJson<JobVacancy[]>(STORAGE_KEYS.HR_VACANCIES, MOCK_VACANCIES);
+  return portalState.vacancies;
 }
 
-export function saveHrVacancies(vacancies: JobVacancy[]): void {
-  writeJson(STORAGE_KEYS.HR_VACANCIES, vacancies);
+export function saveHrVacancies(nextVacancies: JobVacancy[]): void {
+  const prevById = new Map(portalState.vacancies.map((v) => [v.id, v]));
+  portalState = { ...portalState, vacancies: nextVacancies };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+
+  for (const vac of nextVacancies) {
+    const prev = prevById.get(vac.id);
+    if (!prev) {
+      void apiClient
+        .post<JobVacancy>('/api/vacancies', vac)
+        .then((res) => {
+          portalState = {
+            ...portalState,
+            vacancies: portalState.vacancies.map((v) =>
+              v.jobCode === res.data.jobCode ? res.data : v
+            ),
+          };
+          emit(PORTAL_DATA_SYNCED_EVENT);
+        })
+        .catch(() => {});
+    } else if (JSON.stringify(prev) !== JSON.stringify(vac) && /^\d+$/.test(vac.id)) {
+      void apiClient.put(`/api/vacancies/${vac.id}`, vac).catch(() => {});
+    }
+  }
 }
 
 export function getHrApplications(): HrApplication[] {
-  return readJson<HrApplication[]>(STORAGE_KEYS.HR_APPLICATIONS, MOCK_HR_APPLICATIONS);
+  return portalState.hrApplications;
 }
 
-export function saveHrApplications(applications: HrApplication[]): void {
-  writeJson(STORAGE_KEYS.HR_APPLICATIONS, applications);
-}
+export function saveHrApplications(nextApps: HrApplication[]): void {
+  const prevById = new Map(portalState.hrApplications.map((a) => [a.id, a]));
+  portalState = { ...portalState, hrApplications: nextApps };
+  emit(PORTAL_DATA_SYNCED_EVENT);
 
-function getStepIndexForStatus(status: ApplicationStatus): number {
-  switch (status) {
-    case 'Submitted':
-      return 0;
-    case 'Under HR Review':
-    case 'Requires Further Information':
-    case 'Eligible':
-    case 'Ineligible':
-      return 1;
-    case 'Shortlisted':
-      return 2;
-    case 'Forwarded to Director Board':
-      return 3;
-    case 'Approved':
-    case 'Rejected':
-      return 4;
-    default:
-      return 0;
+  for (const app of nextApps) {
+    const prev = prevById.get(app.id);
+    if (prev && JSON.stringify(prev) !== JSON.stringify(app) && /^\d+$/.test(app.id)) {
+      void apiClient
+        .put<HrApplication>(`/api/applications/${app.id}`, {
+          status: app.status,
+          statusRemark: app.statusRemark,
+          ineligibleReason: app.ineligibleReason,
+          requestedDocLabel: app.requestedDocLabel,
+          requestedInfoNote: app.requestedInfoNote,
+          examMarks: app.examMarks,
+          interviewMarks: app.interviewMarks,
+          meritRank: app.meritRank,
+          hrRemarks: app.hrRemarks,
+          boardRemarks: app.boardRemarks,
+          callLetter: app.callLetter,
+          documents: app.documents,
+        })
+        .catch(() => {});
+    }
   }
 }
 
 export function getApplicantApplications(candidateEmail?: string): ApplicantApplication[] {
-  const baseApps = readJson<ApplicantApplication[]>(
-    STORAGE_KEYS.APPLICANT_APPLICATIONS,
-    MOCK_APPLICATIONS
-  );
-  const hrApps = getHrApplications();
-  const cleanEmail = candidateEmail?.trim().toLowerCase();
-
-  return baseApps.map((app) => {
-    const matchedHr = hrApps.find(
-      (hr) =>
-        hr.referenceNo === app.referenceNo &&
-        (!cleanEmail || hr.candidateEmail.toLowerCase() === cleanEmail)
-    );
-    if (!matchedHr) return app;
-
-    return {
-      ...app,
-      status: matchedHr.status,
-      statusRemark: matchedHr.boardRemarks || matchedHr.statusRemark || app.statusRemark,
-      currentStepIndex: getStepIndexForStatus(matchedHr.status),
-      requestedDocLabel: matchedHr.requestedDocLabel ?? app.requestedDocLabel,
-      requestedInfoNote: matchedHr.requestedInfoNote ?? app.requestedInfoNote,
-      callLetter: matchedHr.callLetter
-        ? {
-            type: matchedHr.callLetter.type,
-            date: matchedHr.callLetter.date,
-            time: matchedHr.callLetter.time,
-            venue: matchedHr.callLetter.venue,
-            instructions: matchedHr.callLetter.instructions || [],
-          }
-        : app.callLetter,
-    };
-  });
+  if (!candidateEmail) return portalState.applicantApplications;
+  return portalState.applicantApplications;
 }
 
 export function saveApplicantApplications(applications: ApplicantApplication[]): void {
-  writeJson(STORAGE_KEYS.APPLICANT_APPLICATIONS, applications);
+  portalState = { ...portalState, applicantApplications: applications };
+  emit(PORTAL_DATA_SYNCED_EVENT);
 }
 
 export type BoardDecisionType = 'Approved' | 'Rejected' | 'Returned to HR';
@@ -363,113 +667,43 @@ export type BoardDecisionType = 'Approved' | 'Rejected' | 'Returned to HR';
 export function recordDirectorBoardDecisions(input: {
   applicationIds: string[];
   decision: BoardDecisionType;
-  boardRemarks: string;
-  actorName: string;
+  boardRemarks?: string;
+  actorName?: string;
   actorRole?: UserRole;
 }): HrApplication[] {
-  const hrApps = getHrApplications();
-  const nextStatus: ApplicationStatus =
-    input.decision === 'Returned to HR' ? 'Shortlisted' : input.decision;
-  const nowLabel = formatNowTimestamp();
-  const affectedRefs: { ref: string; name: string; email: string }[] = [];
+  const nextStatus =
+    input.decision === 'Approved'
+      ? 'Approved'
+      : input.decision === 'Rejected'
+        ? 'Rejected'
+        : 'Shortlisted';
 
-  const updatedHr = hrApps.map((app) => {
-    if (!input.applicationIds.includes(app.id)) return app;
-    affectedRefs.push({
-      ref: app.referenceNo,
-      name: app.candidateName,
-      email: app.candidateEmail,
-    });
-    const statusRemark =
-      input.decision === 'Approved'
-        ? 'Appointment confirmed by EDL Director Board. Official offer letter queued for dispatch.'
-        : input.decision === 'Rejected'
-        ? 'Application declined following Director Board evaluation.'
-        : `Returned to HR Selection Panel by Director Board: ${input.boardRemarks}`;
-    return {
-      ...app,
-      status: nextStatus,
-      boardRemarks: input.boardRemarks,
-      statusRemark,
-    };
-  });
-
-  saveHrApplications(updatedHr);
-
-  // Sync timeline event to APPLICANT_APPLICATIONS if present
-  const applicantApps = readJson<ApplicantApplication[]>(
-    STORAGE_KEYS.APPLICANT_APPLICATIONS,
-    MOCK_APPLICATIONS
+  const idSet = new Set(input.applicationIds);
+  const updatedHr = portalState.hrApplications.map((app) =>
+    idSet.has(app.id)
+      ? {
+          ...app,
+          status: nextStatus as HrApplication['status'],
+          boardRemarks: input.boardRemarks?.trim() || app.boardRemarks,
+          statusRemark: input.boardRemarks?.trim() || app.statusRemark,
+        }
+      : app
   );
-  const affectedRefSet = new Set(affectedRefs.map((r) => r.ref));
-  const updatedApplicantApps = applicantApps.map((app) => {
-    if (!affectedRefSet.has(app.referenceNo)) return app;
-    const timelineTitle =
-      input.decision === 'Approved'
-        ? 'Director Board Appointment Ratified'
-        : input.decision === 'Rejected'
-        ? 'Director Board Final Decision'
-        : 'Returned to HR Panel for Review';
-    return {
-      ...app,
-      status: nextStatus,
-      statusRemark: input.boardRemarks,
-      currentStepIndex: getStepIndexForStatus(nextStatus),
-      timeline: [
-        ...(app.timeline || []),
-        {
-          id: `tl-board-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-          date: nowLabel,
-          status: nextStatus,
-          title: timelineTitle,
-          note: input.boardRemarks,
-          actor: `${input.actorName} (Director Board)`,
-        },
-      ],
-    };
-  });
-  saveApplicantApplications(updatedApplicantApps);
+  portalState = { ...portalState, hrApplications: updatedHr };
+  emit(PORTAL_DATA_SYNCED_EVENT);
 
-  // Notifications & Audit logs
-  affectedRefs.forEach(({ ref, name, email }) => {
-    if (input.decision !== 'Returned to HR') {
-      pushNotification({
-        targetRole: 'APPLICANT',
-        targetEmail: email,
-        title: `Board Decision (${ref}): Your application is ${input.decision}`,
-        category: 'Approval',
-        statusTag: input.decision,
-        actionRequired: input.decision === 'Approved',
-        actionPath: '/applicant/applications',
-      });
-    }
-    pushNotification({
-      targetRole: 'HR',
-      title:
-        input.decision === 'Returned to HR'
-          ? `Director Board Returned Docket: ${name} (${ref}) for HR Review`
-          : `Director Board ${input.decision} ${name} (${ref})`,
-      category: 'Approval',
-      statusTag:
-        input.decision === 'Returned to HR' ? 'Returned by Board' : `Board ${input.decision}`,
-      actionRequired: input.decision === 'Returned to HR',
-      actionPath: input.decision === 'Returned to HR' ? '/hr/shortlist' : '/hr/applications',
-    });
-    appendAuditLog({
+  void apiClient
+    .post<HrApplication[]>('/api/applications/board-decision', {
+      applicationIds: input.applicationIds,
+      decision: input.decision,
+      boardRemarks: input.boardRemarks,
       actorName: input.actorName,
-      actorRole: input.actorRole || 'DIRECTOR',
-      action:
-        input.decision === 'Approved'
-          ? 'Board Approval Granted'
-          : input.decision === 'Rejected'
-          ? 'Board Rejected Candidate'
-          : 'Board Returned Docket to HR',
-      target: `Application ${ref} (${name})`,
-      category: 'RECRUITMENT',
-      severity: 'INFO',
-      details: input.boardRemarks,
-    });
-  });
+    })
+    .then((res) => {
+      portalState = { ...portalState, hrApplications: res.data };
+      emit(PORTAL_DATA_SYNCED_EVENT);
+    })
+    .catch(() => {});
 
   return updatedHr;
 }
@@ -478,29 +712,25 @@ export interface SubmitApplicationInput {
   vacancy: JobVacancy;
   candidateName: string;
   candidateEmail: string;
-  qualificationSummary?: string;
-  experienceYears?: number;
-  documentsSubmitted?: string[];
+  qualificationSummary: string;
+  experienceYears: number;
+  documentsSubmitted: string[];
 }
 
 export function submitApplicantApplication(input: SubmitApplicationInput): {
   referenceNo: string;
   applicantApp: ApplicantApplication;
 } {
-  const referenceNo = `EDL-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-  const today = new Date().toISOString().slice(0, 10);
-  const docs =
-    input.documentsSubmitted && input.documentsSubmitted.length > 0
-      ? input.documentsSubmitted
-      : [
-          `CV_${input.candidateName.trim().replace(/\s+/g, '_')}_2026.pdf`,
-          'NIC_Certified_Copy.pdf',
-          'Academic_Certificates.pdf',
-        ];
+  const today = new Date().toISOString().split('T')[0];
+  const tempRef = `EDL-2026-${String(portalState.applicantApplications.length + 101).padStart(4, '0')}`;
+  const tempId = `temp-app-${Date.now()}`;
 
-  const applicantApp: ApplicantApplication = {
-    id: `app-${Date.now()}`,
-    referenceNo,
+  const docs =
+    input.documentsSubmitted.length > 0 ? input.documentsSubmitted : ['Candidate_CV.pdf'];
+
+  const optimisticApp: ApplicantApplication = {
+    id: tempId,
+    referenceNo: tempRef,
     vacancyId: input.vacancy.id,
     jobCode: input.vacancy.jobCode,
     jobTitle: input.vacancy.title,
@@ -509,97 +739,49 @@ export function submitApplicantApplication(input: SubmitApplicationInput): {
     employmentType: input.vacancy.employmentType,
     appliedDate: today,
     status: 'Submitted',
-    statusRemark: 'Online application submitted; awaiting HR preliminary scrutiny.',
+    statusRemark: 'Application submitted via EDL Online Portal. Pending initial HR scrutiny.',
     currentStepIndex: 0,
     documentsSubmitted: docs,
     timeline: [
       {
         id: `tl-${Date.now()}`,
-        date: `${today} • Just now`,
+        date: today,
         status: 'Submitted',
-        title: 'Application Submitted',
-        note: `Application registered with reference ${referenceNo} via EDL Job Portal.`,
+        title: 'Application Submitted Online',
+        note: `Logged in EDL Job Portal (${input.vacancy.jobCode}).`,
         actor: input.candidateName,
       },
     ],
   };
 
-  const currentApplicantApps = getApplicantApplications(input.candidateEmail);
-  saveApplicantApplications([applicantApp, ...currentApplicantApps]);
-
-  // Load candidate profile details if customized in CandidateProfilePage
-  const profileKey = `edl_candidate_profile_${input.candidateEmail || 'default'}`;
-  const legacyProfileKey = `ceb_candidate_profile_${input.candidateEmail || 'default'}`;
-  const savedProfile =
-    readJson<CandidateProfile | null>(profileKey, null) ||
-    readJson<CandidateProfile>(legacyProfileKey, MOCK_CANDIDATE_PROFILE);
-
-  const hrApp: HrApplication = {
-    id: `hr-app-${Date.now()}`,
-    referenceNo,
-    candidateName: input.candidateName,
-    candidateNic: savedProfile.nic || '199724501892',
-    candidateEmail: input.candidateEmail,
-    candidatePhone: savedProfile.phone || '+94 77 458 9210',
-    age: 29,
-    gender: savedProfile.gender === 'Male' || savedProfile.gender === 'Female' ? savedProfile.gender : 'Other',
-    district: savedProfile.district || 'Colombo',
-    vacancyId: input.vacancy.id,
-    jobCode: input.vacancy.jobCode,
-    jobTitle: input.vacancy.title,
-    department: input.vacancy.department,
-    appliedDate: today,
-    status: 'Submitted',
-    statusRemark: 'Newly received application. Pending preliminary document scrutiny.',
-    educationSummary:
-      input.qualificationSummary?.trim() ||
-      savedProfile.education[0]?.title ||
-      'Verified academic qualifications on candidate profile',
-    experienceYears:
-      input.experienceYears !== undefined ? input.experienceYears : 2,
-    documents: docs.map((fileName, idx) => ({
-      id: `doc-${Date.now()}-${idx}`,
-      name: fileName,
-      type: idx === 0 ? 'CV' : 'Supporting',
-      status: 'Pending',
-      size: '1.2 MB',
-    })),
+  portalState = {
+    ...portalState,
+    applicantApplications: [optimisticApp, ...portalState.applicantApplications],
   };
-
-  const currentHrApps = getHrApplications();
-  saveHrApplications([hrApp, ...currentHrApps]);
-
-  pushNotification({
-    targetRole: 'HR',
-    title: `New Application Submitted: ${input.candidateName} (${referenceNo})`,
-    category: 'Application',
-    statusTag: 'Pending Scrutiny',
-    actionRequired: true,
-    actionPath: '/hr/applications',
-  });
-
-  pushNotification({
-    targetRole: 'APPLICANT',
-    targetEmail: input.candidateEmail,
-    title: `Application Ref #${referenceNo} submitted for ${input.vacancy.title}`,
-    category: 'Application',
-    statusTag: 'Submitted',
-    actionPath: '/applicant/applications',
-  });
-
-  appendAuditLog({
-    actorName: input.candidateName,
-    actorRole: 'APPLICANT',
-    action: 'Submitted Job Application',
-    target: `${referenceNo} (${input.vacancy.title})`,
-    category: 'RECRUITMENT',
-    severity: 'INFO',
-    details: `Submitted ${docs.length} document(s) for ${input.vacancy.jobCode}.`,
-  });
-
+  emit(PORTAL_DATA_SYNCED_EVENT);
   syncSavedVacancyDeadlineNotifications(input.candidateEmail);
 
-  return { referenceNo, applicantApp };
+  void apiClient
+    .post<ApplicantApplication>('/api/applications', {
+      vacancyId: input.vacancy.id,
+      candidateName: input.candidateName,
+      candidateEmail: input.candidateEmail,
+      qualificationSummary: input.qualificationSummary,
+      experienceYears: input.experienceYears,
+      documentsSubmitted: docs,
+    })
+    .then((res) => {
+      portalState = {
+        ...portalState,
+        applicantApplications: portalState.applicantApplications.map((a) =>
+          a.id === tempId ? res.data : a
+        ),
+      };
+      emit(PORTAL_DATA_SYNCED_EVENT);
+    })
+    .catch(() => {});
+
+  return { referenceNo: tempRef, applicantApp: optimisticApp };
 }
 
 export function resubmitApplicantDocuments(
@@ -607,171 +789,77 @@ export function resubmitApplicantDocuments(
   uploadedFile: string,
   applicantNote: string,
   actorName: string,
-  candidateEmail?: string
+  _candidateEmail?: string
 ): ApplicantApplication[] {
-  const currentApps = getApplicantApplications(candidateEmail);
-  const target = currentApps.find((a) => a.id === appId);
-  const nowLabel = formatNowTimestamp();
+  const today = new Date().toISOString().split('T')[0];
+  const updated = portalState.applicantApplications.map((app) =>
+    app.id === appId
+      ? {
+          ...app,
+          status: 'Under HR Review' as const,
+          currentStepIndex: 1,
+          statusRemark: `Candidate uploaded: ${uploadedFile}${applicantNote ? ` — "${applicantNote}"` : ''}`,
+          requestedDocLabel: undefined,
+          requestedInfoNote: undefined,
+          documentsSubmitted: Array.from(new Set([...app.documentsSubmitted, uploadedFile])),
+          timeline: [
+            ...(app.timeline || []),
+            {
+              id: `tl-${Date.now()}`,
+              date: today,
+              status: 'Under HR Review' as const,
+              title: 'Supporting Documents Re-submitted',
+              note: `Uploaded ${uploadedFile} for HR review.`,
+              actor: actorName,
+            },
+          ],
+        }
+      : app
+  );
+  portalState = { ...portalState, applicantApplications: updated };
+  emit(PORTAL_DATA_SYNCED_EVENT);
 
-  const updatedApplicantApps = currentApps.map((app) => {
-    if (app.id !== appId) return app;
-    const updatedTimeline = [
-      ...(app.timeline || []),
-      {
-        id: `tl-${Date.now()}`,
-        date: nowLabel,
-        status: 'Under HR Review' as ApplicationStatus,
-        title: 'Requested Document Re-submitted',
-        note: applicantNote.trim()
-          ? `Uploaded ${uploadedFile}. Applicant note: "${applicantNote.trim()}"`
-          : `Uploaded ${uploadedFile} for HR re-verification.`,
-        actor: actorName,
-      },
-    ];
-    return {
-      ...app,
-      status: 'Under HR Review' as ApplicationStatus,
-      statusRemark: `Updated document (${uploadedFile}) submitted; queued for HR verification.`,
-      currentStepIndex: 1,
-      documentsSubmitted: app.documentsSubmitted.includes(uploadedFile)
-        ? app.documentsSubmitted
-        : [...app.documentsSubmitted, uploadedFile],
-      timeline: updatedTimeline,
-    };
-  });
-
-  saveApplicantApplications(updatedApplicantApps);
-
-  if (target) {
-    const hrApps = getHrApplications();
-    const updatedHrApps = hrApps.map((hr) => {
-      if (hr.referenceNo !== target.referenceNo) return hr;
-      const hasDoc = hr.documents.some((d) => d.name === uploadedFile);
-      return {
-        ...hr,
-        status: 'Under HR Review' as ApplicationStatus,
-        statusRemark: `Candidate uploaded requested document (${uploadedFile}); awaiting verification.`,
-        documents: hasDoc
-          ? hr.documents
-          : [
-              ...hr.documents,
-              {
-                id: `doc-${Date.now()}`,
-                name: uploadedFile,
-                type: 'Clarification',
-                status: 'Under Review' as const,
-                size: '1.1 MB',
-              },
-            ],
-      };
-    });
-    saveHrApplications(updatedHrApps);
-
-    pushNotification({
-      targetRole: 'HR',
-      title: `Clarification Document Uploaded: ${target.referenceNo} (${uploadedFile})`,
-      category: 'Application',
-      statusTag: 'Ready for Re-verification',
-      actionRequired: true,
-      actionPath: '/hr/applications',
-    });
-
-    appendAuditLog({
-      actorName,
-      actorRole: 'APPLICANT',
-      action: 'Re-submitted Requested Document',
-      target: `${target.referenceNo} (${uploadedFile})`,
-      category: 'RECRUITMENT',
-      severity: 'INFO',
-      details: applicantNote.trim() || 'Uploaded requested certified document for HR review.',
-    });
+  if (/^\d+$/.test(appId)) {
+    void apiClient
+      .post<ApplicantApplication>(`/api/applications/${appId}/resubmit`, {
+        uploadedFile,
+        applicantNote,
+        actorName,
+      })
+      .then((res) => {
+        portalState = {
+          ...portalState,
+          applicantApplications: portalState.applicantApplications.map((a) =>
+            a.id === appId ? res.data : a
+          ),
+        };
+        emit(PORTAL_DATA_SYNCED_EVENT);
+      })
+      .catch(() => {});
   }
 
-  return updatedApplicantApps;
+  return updated;
 }
 
 export function withdrawApplicantApplication(
   appId: string,
-  candidateEmail?: string,
-  actorName?: string
+  _candidateEmail?: string,
+  _actorName?: string
 ): ApplicantApplication[] {
-  const currentApps = getApplicantApplications(candidateEmail);
-  const target = currentApps.find((a) => a.id === appId);
-  const nextApplicantApps = currentApps.filter((a) => a.id !== appId);
-  saveApplicantApplications(nextApplicantApps);
+  const remaining = portalState.applicantApplications.filter((a) => a.id !== appId);
+  portalState = { ...portalState, applicantApplications: remaining };
+  emit(PORTAL_DATA_SYNCED_EVENT);
 
-  if (target) {
-    const hrApps = getHrApplications().filter((hr) => hr.referenceNo !== target.referenceNo);
-    saveHrApplications(hrApps);
-
-    appendAuditLog({
-      actorName: actorName || 'Applicant',
-      actorRole: 'APPLICANT',
-      action: 'Withdrew Job Application',
-      target: `${target.referenceNo} (${target.jobTitle})`,
-      category: 'RECRUITMENT',
-      severity: 'INFO',
-      details: 'Candidate withdrew application during preliminary screening stage.',
-    });
+  if (/^\d+$/.test(appId)) {
+    void apiClient.post(`/api/applications/${appId}/withdraw`).catch(() => {});
   }
 
-  return nextApplicantApps;
+  return remaining;
 }
 
-function formatNowTimestamp(): string {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(
-    now.getHours()
-  )}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-}
-
-export function appendAuditLog(
-  entry: Omit<AuditLogEntry, 'id' | 'timestamp' | 'ipAddress'> & { ipAddress?: string }
-): AuditLogEntry[] {
-  const current = getAuditLogs();
-  const nextEntry: AuditLogEntry = {
-    id: `aud-${Date.now().toString().slice(-5)}`,
-    timestamp: formatNowTimestamp(),
-    ipAddress: entry.ipAddress || '10.24.18.42',
-    actorName: entry.actorName,
-    actorRole: entry.actorRole,
-    action: entry.action,
-    target: entry.target,
-    category: entry.category,
-    severity: entry.severity,
-    details: entry.details,
-  };
-  const next = [nextEntry, ...current];
-  writeJson(STORAGE_KEYS.AUDIT_LOGS, next);
-
-  if (entry.severity === 'WARNING' || entry.severity === 'CRITICAL') {
-    pushNotification({
-      targetRole: 'ADMIN',
-      title: `${entry.action}: ${entry.target}`,
-      category: 'System',
-      statusTag: entry.severity === 'CRITICAL' ? 'Critical Alert' : 'Security Warning',
-      actionRequired: true,
-      actionPath: '/admin/dashboard',
-    });
-  }
-
-  return next;
-}
-
-function getAllNotifications(): PortalNotification[] {
-  return readJson<PortalNotification[]>(
-    STORAGE_KEYS.PORTAL_NOTIFICATIONS,
-    DEFAULT_PORTAL_NOTIFICATIONS
-  );
-}
-
-function saveAllNotifications(list: PortalNotification[]): void {
-  writeJson(STORAGE_KEYS.PORTAL_NOTIFICATIONS, list);
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
-  }
-}
+// ==========================================
+// PORTAL NOTIFICATIONS
+// ==========================================
 
 export function getNotificationsForUser(
   role?: UserRole,
@@ -780,7 +868,7 @@ export function getNotificationsForUser(
   if (!role) return [];
   const cleanEmail = email?.trim().toLowerCase();
   const prefs = getNotificationPreferences(email);
-  return getAllNotifications().filter(
+  return portalState.notifications.filter(
     (n) =>
       n.targetRole === role &&
       (!n.targetEmail || !cleanEmail || n.targetEmail.toLowerCase() === cleanEmail) &&
@@ -800,7 +888,6 @@ export function pushNotification(
     return;
   }
 
-  // Respect per-user mute / category settings when targeted or currently active
   const targetPrefs = getNotificationPreferences(input.targetEmail);
   if (input.targetEmail && !isCategoryEnabled(input.category, targetPrefs)) {
     return;
@@ -818,7 +905,23 @@ export function pushNotification(
     }),
     isRead: false,
   };
-  saveAllNotifications([nextItem, ...getAllNotifications()]);
+  portalState = {
+    ...portalState,
+    notifications: [nextItem, ...portalState.notifications],
+  };
+  emit(NOTIFICATIONS_UPDATED_EVENT);
+
+  void apiClient
+    .post<PortalNotification>('/api/notifications', {
+      targetRole: input.targetRole,
+      targetEmail: input.targetEmail,
+      title: input.title,
+      category: input.category,
+      statusTag: input.statusTag,
+      actionRequired: Boolean(input.actionRequired),
+      actionPath: input.actionPath,
+    })
+    .catch(() => {});
 
   triggerBackendPush({
     targetEmail: input.targetEmail,
@@ -830,88 +933,117 @@ export function pushNotification(
 }
 
 export function markNotificationRead(id: string): void {
-  const updated = getAllNotifications().map((n) =>
-    n.id === id ? { ...n, isRead: true } : n
-  );
-  saveAllNotifications(updated);
+  portalState = {
+    ...portalState,
+    notifications: portalState.notifications.map((n) =>
+      n.id === id ? { ...n, isRead: true } : n
+    ),
+  };
+  emit(NOTIFICATIONS_UPDATED_EVENT);
+  if (/^\d+$/.test(id)) {
+    void apiClient.patch(`/api/notifications/${id}/read`).catch(() => {});
+  }
 }
 
 export function removeNotificationById(id: string): void {
-  const all = getAllNotifications();
-  const target = all.find((n) => n.id === id);
+  const target = portalState.notifications.find((n) => n.id === id);
   if (target && id.startsWith('notif-deadline-')) {
-    const dismissed = readJson<Record<string, string>>(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, {});
+    const dismissed = readLocalJson<Record<string, string>>(
+      STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS,
+      {}
+    );
     dismissed[id] = target.statusTag;
-    writeJson(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, dismissed);
+    writeLocalJson(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, dismissed);
   }
-  const updated = all.filter((n) => n.id !== id);
-  saveAllNotifications(updated);
+  portalState = {
+    ...portalState,
+    notifications: portalState.notifications.filter((n) => n.id !== id),
+  };
+  emit(NOTIFICATIONS_UPDATED_EVENT);
+  if (/^\d+$/.test(id)) {
+    void apiClient.delete(`/api/notifications/${id}`).catch(() => {});
+  }
 }
 
 export function markAllNotificationsReadForUser(role?: UserRole, email?: string): void {
   if (!role) return;
   const cleanEmail = email?.trim().toLowerCase();
-  const updated = getAllNotifications().map((n) => {
-    const matches =
-      n.targetRole === role &&
-      (!n.targetEmail || !cleanEmail || n.targetEmail.toLowerCase() === cleanEmail);
-    return matches ? { ...n, isRead: true } : n;
-  });
-  saveAllNotifications(updated);
+  portalState = {
+    ...portalState,
+    notifications: portalState.notifications.map((n) => {
+      const matches =
+        n.targetRole === role &&
+        (!n.targetEmail || !cleanEmail || n.targetEmail.toLowerCase() === cleanEmail);
+      return matches ? { ...n, isRead: true } : n;
+    }),
+  };
+  emit(NOTIFICATIONS_UPDATED_EVENT);
+  void apiClient.patch('/api/notifications/read-all').catch(() => {});
 }
 
 export function clearNotificationsForUser(role?: UserRole, email?: string): void {
   if (!role) return;
   const cleanEmail = email?.trim().toLowerCase();
-  const all = getAllNotifications();
-  const dismissed = readJson<Record<string, string>>(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, {});
+  const dismissed = readLocalJson<Record<string, string>>(
+    STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS,
+    {}
+  );
   let dismissedChanged = false;
 
-  const updated = all.filter((n) => {
-    const matches =
-      n.targetRole === role &&
-      (!n.targetEmail || !cleanEmail || n.targetEmail.toLowerCase() === cleanEmail);
-    if (matches && n.id.startsWith('notif-deadline-')) {
-      dismissed[n.id] = n.statusTag;
-      dismissedChanged = true;
-    }
-    return !matches;
-  });
-
+  portalState = {
+    ...portalState,
+    notifications: portalState.notifications.filter((n) => {
+      const matches =
+        n.targetRole === role &&
+        (!n.targetEmail || !cleanEmail || n.targetEmail.toLowerCase() === cleanEmail);
+      if (matches && n.id.startsWith('notif-deadline-')) {
+        dismissed[n.id] = n.statusTag;
+        dismissedChanged = true;
+      }
+      return !matches;
+    }),
+  };
   if (dismissedChanged) {
-    writeJson(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, dismissed);
+    writeLocalJson(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, dismissed);
   }
-  saveAllNotifications(updated);
+  emit(NOTIFICATIONS_UPDATED_EVENT);
+  void apiClient.delete('/api/notifications').catch(() => {});
 }
 
-function getSavedVacancyStorageKey(email?: string): string {
-  const clean = email?.trim().toLowerCase();
-  return clean ? `${STORAGE_KEYS.SAVED_VACANCIES}_${clean}` : STORAGE_KEYS.SAVED_VACANCIES;
-}
+// ==========================================
+// SAVED / BOOKMARKED VACANCIES & DEADLINE ALERTS
+// ==========================================
 
-export function getSavedVacancyIds(email?: string): string[] {
-  return readJson<string[]>(getSavedVacancyStorageKey(email), []);
+export function getSavedVacancyIds(_email?: string): string[] {
+  return portalState.savedVacancyIds;
 }
 
 export function toggleSavedVacancy(
   vacancyId: string,
   email?: string
 ): { savedIds: string[]; isSaved: boolean } {
-  const current = getSavedVacancyIds(email);
-  const exists = current.includes(vacancyId);
-  const next = exists ? current.filter((id) => id !== vacancyId) : [vacancyId, ...current];
-  writeJson(getSavedVacancyStorageKey(email), next);
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(SAVED_VACANCIES_UPDATED_EVENT));
-  }
+  const exists = portalState.savedVacancyIds.includes(vacancyId);
+  const next = exists
+    ? portalState.savedVacancyIds.filter((id) => id !== vacancyId)
+    : [vacancyId, ...portalState.savedVacancyIds];
+
+  portalState = { ...portalState, savedVacancyIds: next };
+  emit(SAVED_VACANCIES_UPDATED_EVENT);
   syncSavedVacancyDeadlineNotifications(email);
+
+  if (/^\d+$/.test(vacancyId)) {
+    void apiClient
+      .post<{ savedIds: string[]; isSaved: boolean }>(`/api/vacancies/${vacancyId}/toggle-save`)
+      .then((res) => {
+        portalState = { ...portalState, savedVacancyIds: res.data.savedIds };
+        emit(SAVED_VACANCIES_UPDATED_EVENT);
+      })
+      .catch(() => {});
+  }
+
   return { savedIds: next, isSaved: !exists };
 }
 
-/**
- * Returns calendar days remaining until closingDate (0 = closes today, < 0 = closed),
- * evaluated at local midnight so time-of-day never shifts the day count.
- */
 export function getDaysUntilClosing(closingDate: string, now: Date = new Date()): number | null {
   if (!closingDate) return null;
   const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(closingDate.trim());
@@ -925,21 +1057,19 @@ export function getDaysUntilClosing(closingDate: string, now: Date = new Date())
   return Math.round((targetMidnight.getTime() - todayMidnight.getTime()) / 86_400_000);
 }
 
-/**
- * Option A deadline reminders (5 -> 4 -> 3 -> 2 -> 1 -> Closes Today):
- * Maintains at most one notification per saved & unapplied vacancy, updating in-place
- * as the remaining day count drops and removing it once applied, unsaved, or closed.
- */
 export function syncSavedVacancyDeadlineNotifications(email?: string): void {
   const cleanEmail = email?.trim().toLowerCase();
   if (!cleanEmail) return;
 
-  const savedIds = getSavedVacancyIds(cleanEmail);
-  const appliedIds = new Set(getApplicantApplications(cleanEmail).map((app) => app.vacancyId));
-  const vacanciesById = new Map(getHrVacancies().map((v) => [v.id, v]));
+  const savedIds = portalState.savedVacancyIds;
+  const appliedIds = new Set(portalState.applicantApplications.map((app) => app.vacancyId));
+  const vacanciesById = new Map(portalState.vacancies.map((v) => [v.id, v]));
   const prefs = getNotificationPreferences(cleanEmail);
   const allowDeadlineAlerts = isCategoryEnabled('Deadline', prefs);
-  const dismissed = readJson<Record<string, string>>(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, {});
+  const dismissed = readLocalJson<Record<string, string>>(
+    STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS,
+    {}
+  );
   const prefix = `notif-deadline-${cleanEmail}-`;
 
   const desiredById = new Map<string, { vacancy: JobVacancy; title: string; statusTag: string }>();
@@ -970,12 +1100,11 @@ export function syncSavedVacancyDeadlineNotifications(email?: string): void {
     }
   }
 
-  const current = getAllNotifications();
   let changed = false;
   const retained: PortalNotification[] = [];
   const keptIds = new Set<string>();
 
-  for (const item of current) {
+  for (const item of portalState.notifications) {
     if (!item.id.startsWith(prefix)) {
       retained.push(item);
       continue;
@@ -1020,9 +1149,14 @@ export function syncSavedVacancyDeadlineNotifications(email?: string): void {
   }
 
   if (changed) {
-    saveAllNotifications([...toPrepend, ...retained]);
+    portalState = { ...portalState, notifications: [...toPrepend, ...retained] };
+    emit(NOTIFICATIONS_UPDATED_EVENT);
   }
 }
+
+// ==========================================
+// CANDIDATE HELPDESK & SUPPORT INQUIRIES
+// ==========================================
 
 export type SupportCategory =
   | 'VACANCY_CLARIFICATION'
@@ -1092,62 +1226,15 @@ export const SUPPORT_CATEGORY_META: Record<
   },
 };
 
-const DEFAULT_SUPPORT_TICKETS: SupportTicket[] = [
-  {
-    id: 'sup-101',
-    ticketNo: 'SUP-2026-101',
-    applicantName: 'Chamalka Ekanayaka',
-    applicantEmail: 'applicant@edl.lk',
-    category: 'DOCUMENT_ISSUE',
-    assignedRole: 'HR',
-    referenceNo: 'EDL-2026-CE12',
-    subject: 'JP-certified Degree Certificate upload size & clarity check',
-    message:
-      'I uploaded the front page of my B.Sc. Engineering certificate, however the JP seal is on the reverse side. Should I merge both pages into a single PDF before re-submitting?',
-    status: 'RESOLVED',
-    staffReply:
-      'Yes, please combine both the front certificate and the JP-endorsed reverse page into one clear PDF file (under 5 MB) and upload it via the Re-upload Documents modal in My Applications.',
-    respondedBy: 'Nadeesha Perera (HR Panel)',
-    respondedRole: 'HR',
-    createdAt: '11/24/2026, 10:15 AM',
-    updatedAt: '11/24/2026, 2:40 PM',
-  },
-  {
-    id: 'sup-102',
-    ticketNo: 'SUP-2026-102',
-    applicantName: 'Chamalka Ekanayaka',
-    applicantEmail: 'applicant@edl.lk',
-    category: 'NIC_CORRECTION',
-    assignedRole: 'ADMIN',
-    subject: 'Update registered NIC format from old 9-digit to 12-digit smart NIC',
-    message:
-      'My account currently displays my old NIC format. I recently obtained my 12-digit NIC (199724501892) and would like the system record updated so it matches my submitted certificates.',
-    status: 'OPEN',
-    createdAt: '11/26/2026, 9:05 AM',
-    updatedAt: '11/26/2026, 9:05 AM',
-  },
-];
-
 export function getAssignedRoleForCategory(category: SupportCategory): 'HR' | 'ADMIN' {
   return SUPPORT_CATEGORY_META[category].assignedRole;
-}
-
-function getAllSupportTickets(): SupportTicket[] {
-  return readJson<SupportTicket[]>(STORAGE_KEYS.SUPPORT_TICKETS, DEFAULT_SUPPORT_TICKETS);
-}
-
-function saveAllSupportTickets(tickets: SupportTicket[]): void {
-  writeJson(STORAGE_KEYS.SUPPORT_TICKETS, tickets);
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(SUPPORT_TICKETS_UPDATED_EVENT));
-  }
 }
 
 export function getSupportTickets(filter?: {
   applicantEmail?: string;
   assignedRole?: 'HR' | 'ADMIN';
 }): SupportTicket[] {
-  const all = getAllSupportTickets();
+  const all = portalState.supportTickets;
   if (!filter) return all;
   const cleanEmail = filter.applicantEmail?.trim().toLowerCase();
   return all.filter((t) => {
@@ -1165,9 +1252,8 @@ export function createSupportTicket(input: {
   subject: string;
   message: string;
 }): SupportTicket {
-  const existing = getAllSupportTickets();
-  const nextSeq = 101 + existing.length;
-  const ticketNo = `SUP-2026-${nextSeq}`;
+  const tempId = `sup-temp-${Date.now()}`;
+  const ticketNo = `SUP-2026-${101 + portalState.supportTickets.length}`;
   const assignedRole = getAssignedRoleForCategory(input.category);
   const nowLabel = new Date().toLocaleString('en-US', {
     month: 'numeric',
@@ -1177,8 +1263,8 @@ export function createSupportTicket(input: {
     minute: '2-digit',
   });
 
-  const ticket: SupportTicket = {
-    id: `sup-${Date.now()}`,
+  const optimistic: SupportTicket = {
+    id: tempId,
     ticketNo,
     applicantName: input.applicantName,
     applicantEmail: input.applicantEmail,
@@ -1192,33 +1278,26 @@ export function createSupportTicket(input: {
     updatedAt: nowLabel,
   };
 
-  saveAllSupportTickets([ticket, ...existing]);
+  portalState = {
+    ...portalState,
+    supportTickets: [optimistic, ...portalState.supportTickets],
+  };
+  emit(SUPPORT_TICKETS_UPDATED_EVENT);
 
-  const targetPath =
-    assignedRole === 'HR'
-      ? `/hr/support?ticketId=${encodeURIComponent(ticket.id)}`
-      : `/admin/support?ticketId=${encodeURIComponent(ticket.id)}`;
+  void apiClient
+    .post<SupportTicket>('/api/support', input)
+    .then((res) => {
+      portalState = {
+        ...portalState,
+        supportTickets: portalState.supportTickets.map((t) =>
+          t.id === tempId ? res.data : t
+        ),
+      };
+      emit(SUPPORT_TICKETS_UPDATED_EVENT);
+    })
+    .catch(() => {});
 
-  pushNotification({
-    targetRole: assignedRole,
-    title: `New Support Inquiry ${ticketNo}: ${ticket.subject}`,
-    category: 'Support',
-    statusTag: `${SUPPORT_CATEGORY_META[input.category].label} • Open`,
-    actionRequired: true,
-    actionPath: targetPath,
-  });
-
-  appendAuditLog({
-    actorName: input.applicantName,
-    actorRole: 'APPLICANT',
-    action: 'Submitted Support Inquiry',
-    target: `${ticketNo} -> ${assignedRole}`,
-    category: assignedRole === 'ADMIN' ? 'SYSTEM' : 'RECRUITMENT',
-    severity: 'INFO',
-    details: `${SUPPORT_CATEGORY_META[input.category].label}: ${ticket.subject}`,
-  });
-
-  return ticket;
+  return optimistic;
 }
 
 export function respondToSupportTicket(input: {
@@ -1236,50 +1315,39 @@ export function respondToSupportTicket(input: {
     minute: '2-digit',
   });
 
-  let updatedTicket: SupportTicket | null = null;
-  const next = getAllSupportTickets().map((t) => {
-    if (t.id !== input.ticketId) return t;
-    updatedTicket = {
-      ...t,
-      status: input.status,
-      staffReply: input.staffReply.trim() || t.staffReply,
-      respondedBy: input.respondedBy,
-      respondedRole: input.respondedRole,
-      updatedAt: nowLabel,
-    };
-    return updatedTicket;
-  });
+  const next = portalState.supportTickets.map((t) =>
+    t.id === input.ticketId
+      ? {
+          ...t,
+          status: input.status,
+          staffReply: input.staffReply.trim() || t.staffReply,
+          respondedBy: input.respondedBy,
+          respondedRole: input.respondedRole,
+          updatedAt: nowLabel,
+        }
+      : t
+  );
+  portalState = { ...portalState, supportTickets: next };
+  emit(SUPPORT_TICKETS_UPDATED_EVENT);
 
-  saveAllSupportTickets(next);
-
-  if (updatedTicket) {
-    const resolvedTicket = updatedTicket as SupportTicket;
-    const statusLabel =
-      input.status === 'RESOLVED'
-        ? 'Resolved'
-        : input.status === 'IN_PROGRESS'
-          ? 'In Progress'
-          : 'Updated';
-
-    pushNotification({
-      targetRole: 'APPLICANT',
-      targetEmail: resolvedTicket.applicantEmail,
-      title: `Helpdesk Response (${resolvedTicket.ticketNo}): ${resolvedTicket.subject}`,
-      category: 'Support',
-      statusTag: `${statusLabel} by ${input.respondedRole}`,
-      actionRequired: input.status !== 'RESOLVED',
-      actionPath: `/applicant/support?ticketId=${encodeURIComponent(resolvedTicket.id)}`,
-    });
-
-    appendAuditLog({
-      actorName: input.respondedBy,
-      actorRole: input.respondedRole,
-      action: `Support Ticket ${statusLabel}`,
-      target: `${resolvedTicket.ticketNo} (${resolvedTicket.applicantEmail})`,
-      category: input.respondedRole === 'ADMIN' ? 'SYSTEM' : 'RECRUITMENT',
-      severity: 'INFO',
-      details: input.staffReply.trim() || `Updated status to ${input.status}.`,
-    });
+  if (/^\d+$/.test(input.ticketId)) {
+    void apiClient
+      .post<SupportTicket>(`/api/support/${input.ticketId}/respond`, {
+        status: input.status,
+        staffReply: input.staffReply,
+        respondedBy: input.respondedBy,
+        respondedRole: input.respondedRole,
+      })
+      .then((res) => {
+        portalState = {
+          ...portalState,
+          supportTickets: portalState.supportTickets.map((t) =>
+            t.id === input.ticketId ? res.data : t
+          ),
+        };
+        emit(SUPPORT_TICKETS_UPDATED_EVENT);
+      })
+      .catch(() => {});
   }
 
   return next;
