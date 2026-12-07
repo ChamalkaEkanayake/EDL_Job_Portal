@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Award,
   SlidersHorizontal,
+  LifeBuoy,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import {
@@ -333,6 +334,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                       <Briefcase className="w-4 h-4" />
                     ) : item.category === 'Approval' ? (
                       <Award className="w-4 h-4" />
+                    ) : item.category === 'Support' ? (
+                      <LifeBuoy className="w-4 h-4" />
                     ) : (
                       <Clock className="w-4 h-4" />
                     )}

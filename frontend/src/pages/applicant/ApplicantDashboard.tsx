@@ -900,9 +900,18 @@ export const ApplicantDashboard: React.FC = () => {
 
               {/* Recruitment Support Contacts Footer */}
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2">
-                <span className="font-bold text-slate-900 block text-[11px] uppercase tracking-wider">
-                  EDL Recruitment Support Helpline:
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900 text-[11px] uppercase tracking-wider">
+                    EDL Recruitment Support Helpline:
+                  </span>
+                  <Link
+                    to="/applicant/support"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 hover:text-sky-800 hover:underline"
+                  >
+                    <span>Submit Support Inquiry</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                   <div className="flex items-center gap-1.5 text-slate-700">
                     <Phone className="w-3.5 h-3.5 text-sky-600 shrink-0" />
