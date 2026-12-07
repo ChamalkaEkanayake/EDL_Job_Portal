@@ -3,6 +3,17 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
+// Sync persisted dark mode immediately before initial render
+try {
+  const savedDark =
+    localStorage.getItem('edl_dark_mode') ?? localStorage.getItem('ceb_dark_mode');
+  if (savedDark === 'true') {
+    document.documentElement.classList.add('dark');
+  }
+} catch {
+  // ignore storage errors
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
