@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { initFirebaseAnalytics } from './utils/firebaseMessaging.ts'
 
 // Sync persisted dark mode immediately before initial render
 try {
@@ -19,3 +20,5 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+void initFirebaseAnalytics();
