@@ -7,6 +7,7 @@ import { ApplicantDashboard } from './pages/applicant/ApplicantDashboard';
 import { ExploreVacanciesPage } from './pages/applicant/ExploreVacanciesPage';
 import { MyApplicationsPage } from './pages/applicant/MyApplicationsPage';
 import { CandidateProfilePage } from './pages/applicant/CandidateProfilePage';
+import { CandidateSupportPage } from './pages/applicant/CandidateSupportPage';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { ProtectedRoute } from './routes/ProtectedRoute';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
@@ -20,6 +21,7 @@ import { DirectorDashboardPage } from './pages/director/DirectorDashboardPage';
 import { DirectorShortlistedPage } from './pages/director/DirectorShortlistedPage';
 import { DirectorApprovalsPage } from './pages/director/DirectorApprovalsPage';
 import { RecruitmentCalendarPage } from './pages/common/RecruitmentCalendarPage';
+import { StaffSupportInboxPage } from './pages/common/StaffSupportInboxPage';
 
 function App() {
   return (
@@ -38,6 +40,7 @@ function App() {
               <Route path="/applicant/vacancies" element={<ExploreVacanciesPage />} />
               <Route path="/applicant/applications" element={<MyApplicationsPage />} />
               <Route path="/applicant/profile" element={<CandidateProfilePage />} />
+              <Route path="/applicant/support" element={<CandidateSupportPage />} />
               <Route path="/applicant/calendar" element={<RecruitmentCalendarPage />} />
             </Route>
           </Route>
@@ -49,6 +52,7 @@ function App() {
               <Route path="/hr/vacancies" element={<HrVacanciesPage />} />
               <Route path="/hr/applications" element={<HrApplicationsReviewPage />} />
               <Route path="/hr/shortlist" element={<HrShortlistPage />} />
+              <Route path="/hr/support" element={<StaffSupportInboxPage />} />
               <Route path="/hr/calendar" element={<RecruitmentCalendarPage />} />
             </Route>
           </Route>
@@ -69,6 +73,7 @@ function App() {
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/users" element={<UserManagementPage />} />
               <Route path="/admin/departments" element={<DepartmentSettingsPage />} />
+              <Route path="/admin/support" element={<StaffSupportInboxPage />} />
               <Route path="/admin/calendar" element={<RecruitmentCalendarPage />} />
             </Route>
           </Route>

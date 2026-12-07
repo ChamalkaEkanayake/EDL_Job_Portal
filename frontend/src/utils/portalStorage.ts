@@ -23,7 +23,7 @@ export interface PortalNotification {
   targetRole: UserRole;
   targetEmail?: string;
   title: string;
-  category: 'Application' | 'Vacancy' | 'System' | 'Deadline' | 'Approval';
+  category: 'Application' | 'Vacancy' | 'System' | 'Deadline' | 'Approval' | 'Support';
   statusTag: string;
   actionRequired?: boolean;
   actionPath?: string;
@@ -33,6 +33,7 @@ export interface PortalNotification {
 
 export const NOTIFICATIONS_UPDATED_EVENT = 'edl-notifications-updated';
 export const SAVED_VACANCIES_UPDATED_EVENT = 'edl-saved-vacancies-updated';
+export const SUPPORT_TICKETS_UPDATED_EVENT = 'edl-support-tickets-updated';
 
 const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   // Applicant
@@ -161,6 +162,7 @@ export const STORAGE_KEYS = {
   NOTIFICATION_PREFERENCES: 'edl_notification_preferences',
   SAVED_VACANCIES: 'edl_saved_vacancies',
   DISMISSED_DEADLINE_NOTIFS: 'edl_dismissed_deadline_notifs',
+  SUPPORT_TICKETS: 'edl_support_tickets',
 } as const;
 
 export interface NotificationPreferences {
@@ -1011,4 +1013,265 @@ export function syncSavedVacancyDeadlineNotifications(email?: string): void {
   if (changed) {
     saveAllNotifications([...toPrepend, ...retained]);
   }
+}
+
+export type SupportCategory =
+  | 'VACANCY_CLARIFICATION'
+  | 'DOCUMENT_ISSUE'
+  | 'APPLICATION_STATUS'
+  | 'NIC_CORRECTION'
+  | 'TECHNICAL_ISSUE';
+
+export type SupportTicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+
+export interface SupportTicket {
+  id: string;
+  ticketNo: string;
+  applicantName: string;
+  applicantEmail: string;
+  category: SupportCategory;
+  assignedRole: 'HR' | 'ADMIN';
+  referenceNo?: string;
+  subject: string;
+  message: string;
+  status: SupportTicketStatus;
+  staffReply?: string;
+  respondedBy?: string;
+  respondedRole?: 'HR' | 'ADMIN';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const SUPPORT_CATEGORY_META: Record<
+  SupportCategory,
+  {
+    label: string;
+    description: string;
+    assignedRole: 'HR' | 'ADMIN';
+    teamLabel: string;
+  }
+> = {
+  VACANCY_CLARIFICATION: {
+    label: 'Vacancy & Eligibility Clarification',
+    description: 'Questions on scheme of recruitment qualifications, closing dates, or duties.',
+    assignedRole: 'HR',
+    teamLabel: 'HR Recruitment Team',
+  },
+  DOCUMENT_ISSUE: {
+    label: 'Document Upload & Certification Issue',
+    description: 'Help with PDF certificates, JP endorsements, or document re-submission.',
+    assignedRole: 'HR',
+    teamLabel: 'HR Recruitment Team',
+  },
+  APPLICATION_STATUS: {
+    label: 'Application Status & Call Letter Inquiry',
+    description: 'Queries regarding shortlisting progress, written exams, or interviews.',
+    assignedRole: 'HR',
+    teamLabel: 'HR Recruitment Team',
+  },
+  NIC_CORRECTION: {
+    label: 'NIC / Account Details Correction',
+    description: 'Update locked NIC number, registered name, or candidate account identity.',
+    assignedRole: 'ADMIN',
+    teamLabel: 'System Admin Team',
+  },
+  TECHNICAL_ISSUE: {
+    label: 'Login / Portal Technical Issue',
+    description: 'Report account access issues, password resets, or portal errors.',
+    assignedRole: 'ADMIN',
+    teamLabel: 'System Admin Team',
+  },
+};
+
+const DEFAULT_SUPPORT_TICKETS: SupportTicket[] = [
+  {
+    id: 'sup-101',
+    ticketNo: 'SUP-2026-101',
+    applicantName: 'Chamalka Ekanayaka',
+    applicantEmail: 'applicant@edl.lk',
+    category: 'DOCUMENT_ISSUE',
+    assignedRole: 'HR',
+    referenceNo: 'EDL-2026-CE12',
+    subject: 'JP-certified Degree Certificate upload size & clarity check',
+    message:
+      'I uploaded the front page of my B.Sc. Engineering certificate, however the JP seal is on the reverse side. Should I merge both pages into a single PDF before re-submitting?',
+    status: 'RESOLVED',
+    staffReply:
+      'Yes, please combine both the front certificate and the JP-endorsed reverse page into one clear PDF file (under 5 MB) and upload it via the Re-upload Documents modal in My Applications.',
+    respondedBy: 'Nadeesha Perera (HR Panel)',
+    respondedRole: 'HR',
+    createdAt: '11/24/2026, 10:15 AM',
+    updatedAt: '11/24/2026, 2:40 PM',
+  },
+  {
+    id: 'sup-102',
+    ticketNo: 'SUP-2026-102',
+    applicantName: 'Chamalka Ekanayaka',
+    applicantEmail: 'applicant@edl.lk',
+    category: 'NIC_CORRECTION',
+    assignedRole: 'ADMIN',
+    subject: 'Update registered NIC format from old 9-digit to 12-digit smart NIC',
+    message:
+      'My account currently displays my old NIC format. I recently obtained my 12-digit NIC (199724501892) and would like the system record updated so it matches my submitted certificates.',
+    status: 'OPEN',
+    createdAt: '11/26/2026, 9:05 AM',
+    updatedAt: '11/26/2026, 9:05 AM',
+  },
+];
+
+export function getAssignedRoleForCategory(category: SupportCategory): 'HR' | 'ADMIN' {
+  return SUPPORT_CATEGORY_META[category].assignedRole;
+}
+
+function getAllSupportTickets(): SupportTicket[] {
+  return readJson<SupportTicket[]>(STORAGE_KEYS.SUPPORT_TICKETS, DEFAULT_SUPPORT_TICKETS);
+}
+
+function saveAllSupportTickets(tickets: SupportTicket[]): void {
+  writeJson(STORAGE_KEYS.SUPPORT_TICKETS, tickets);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(SUPPORT_TICKETS_UPDATED_EVENT));
+  }
+}
+
+export function getSupportTickets(filter?: {
+  applicantEmail?: string;
+  assignedRole?: 'HR' | 'ADMIN';
+}): SupportTicket[] {
+  const all = getAllSupportTickets();
+  if (!filter) return all;
+  const cleanEmail = filter.applicantEmail?.trim().toLowerCase();
+  return all.filter((t) => {
+    if (cleanEmail && t.applicantEmail.trim().toLowerCase() !== cleanEmail) return false;
+    if (filter.assignedRole && t.assignedRole !== filter.assignedRole) return false;
+    return true;
+  });
+}
+
+export function createSupportTicket(input: {
+  applicantName: string;
+  applicantEmail: string;
+  category: SupportCategory;
+  referenceNo?: string;
+  subject: string;
+  message: string;
+}): SupportTicket {
+  const existing = getAllSupportTickets();
+  const nextSeq = 101 + existing.length;
+  const ticketNo = `SUP-2026-${nextSeq}`;
+  const assignedRole = getAssignedRoleForCategory(input.category);
+  const nowLabel = new Date().toLocaleString('en-US', {
+    month: 'numeric',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  const ticket: SupportTicket = {
+    id: `sup-${Date.now()}`,
+    ticketNo,
+    applicantName: input.applicantName,
+    applicantEmail: input.applicantEmail,
+    category: input.category,
+    assignedRole,
+    referenceNo: input.referenceNo?.trim() || undefined,
+    subject: input.subject.trim(),
+    message: input.message.trim(),
+    status: 'OPEN',
+    createdAt: nowLabel,
+    updatedAt: nowLabel,
+  };
+
+  saveAllSupportTickets([ticket, ...existing]);
+
+  const targetPath =
+    assignedRole === 'HR'
+      ? `/hr/support?ticketId=${encodeURIComponent(ticket.id)}`
+      : `/admin/support?ticketId=${encodeURIComponent(ticket.id)}`;
+
+  pushNotification({
+    targetRole: assignedRole,
+    title: `New Support Inquiry ${ticketNo}: ${ticket.subject}`,
+    category: 'Support',
+    statusTag: `${SUPPORT_CATEGORY_META[input.category].label} • Open`,
+    actionRequired: true,
+    actionPath: targetPath,
+  });
+
+  appendAuditLog({
+    actorName: input.applicantName,
+    actorRole: 'APPLICANT',
+    action: 'Submitted Support Inquiry',
+    target: `${ticketNo} -> ${assignedRole}`,
+    category: assignedRole === 'ADMIN' ? 'SYSTEM' : 'RECRUITMENT',
+    severity: 'INFO',
+    details: `${SUPPORT_CATEGORY_META[input.category].label}: ${ticket.subject}`,
+  });
+
+  return ticket;
+}
+
+export function respondToSupportTicket(input: {
+  ticketId: string;
+  status: SupportTicketStatus;
+  staffReply: string;
+  respondedBy: string;
+  respondedRole: 'HR' | 'ADMIN';
+}): SupportTicket[] {
+  const nowLabel = new Date().toLocaleString('en-US', {
+    month: 'numeric',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  let updatedTicket: SupportTicket | null = null;
+  const next = getAllSupportTickets().map((t) => {
+    if (t.id !== input.ticketId) return t;
+    updatedTicket = {
+      ...t,
+      status: input.status,
+      staffReply: input.staffReply.trim() || t.staffReply,
+      respondedBy: input.respondedBy,
+      respondedRole: input.respondedRole,
+      updatedAt: nowLabel,
+    };
+    return updatedTicket;
+  });
+
+  saveAllSupportTickets(next);
+
+  if (updatedTicket) {
+    const resolvedTicket = updatedTicket as SupportTicket;
+    const statusLabel =
+      input.status === 'RESOLVED'
+        ? 'Resolved'
+        : input.status === 'IN_PROGRESS'
+          ? 'In Progress'
+          : 'Updated';
+
+    pushNotification({
+      targetRole: 'APPLICANT',
+      targetEmail: resolvedTicket.applicantEmail,
+      title: `Helpdesk Response (${resolvedTicket.ticketNo}): ${resolvedTicket.subject}`,
+      category: 'Support',
+      statusTag: `${statusLabel} by ${input.respondedRole}`,
+      actionRequired: input.status !== 'RESOLVED',
+      actionPath: `/applicant/support?ticketId=${encodeURIComponent(resolvedTicket.id)}`,
+    });
+
+    appendAuditLog({
+      actorName: input.respondedBy,
+      actorRole: input.respondedRole,
+      action: `Support Ticket ${statusLabel}`,
+      target: `${resolvedTicket.ticketNo} (${resolvedTicket.applicantEmail})`,
+      category: input.respondedRole === 'ADMIN' ? 'SYSTEM' : 'RECRUITMENT',
+      severity: 'INFO',
+      details: input.staffReply.trim() || `Updated status to ${input.status}.`,
+    });
+  }
+
+  return next;
 }

@@ -15,6 +15,7 @@ import {
   HelpCircle,
   LayoutDashboard,
   AlertTriangle,
+  LifeBuoy,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -127,6 +128,11 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             to: '/applicant/profile',
             icon: <UserCheck className="w-4 h-4" />,
           },
+          {
+            label: t('nav.supportHelpdesk'),
+            to: '/applicant/support',
+            icon: <LifeBuoy className="w-4 h-4" />,
+          },
         ];
       case 'HR':
         return [
@@ -149,6 +155,11 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             label: t('nav.shortlistingBoard'),
             to: '/hr/shortlist',
             icon: <UserCheck className="w-4 h-4" />,
+          },
+          {
+            label: t('nav.supportInbox'),
+            to: '/hr/support',
+            icon: <LifeBuoy className="w-4 h-4" />,
           },
         ];
       case 'DIRECTOR':
@@ -185,6 +196,11 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             label: t('nav.departmentSettings'),
             to: '/admin/departments',
             icon: <Building className="w-4 h-4" />,
+          },
+          {
+            label: t('nav.supportInbox'),
+            to: '/admin/support',
+            icon: <LifeBuoy className="w-4 h-4" />,
           },
         ];
       default:
@@ -371,22 +387,44 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
 
             {/* Sidebar Footer */}
             <div className="p-3 border-t border-slate-300/70 space-y-1">
-              {isSidebarOpen ? (
-                <div className="p-2.5 rounded-xl bg-white border border-slate-300/80 shadow-2xs text-[11px] text-slate-600">
-                  <p className="font-bold text-slate-800 flex items-center gap-1.5">
-                    <HelpCircle className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                    <span className="whitespace-nowrap">{t('nav.helpdesk')}</span>
-                  </p>
-                  <p className="text-[10px] text-slate-400 mt-0.5 whitespace-nowrap">{t('nav.helpdeskContact')}</p>
-                </div>
-              ) : (
-                <button
-                  className="w-full p-2 flex justify-center text-slate-400 hover:text-slate-700"
-                  title="Help & Support: 1987"
-                >
-                  <HelpCircle className="w-4 h-4" />
-                </button>
-              )}
+              {(() => {
+                const supportRoute =
+                  currentUser?.role === 'APPLICANT'
+                    ? '/applicant/support'
+                    : currentUser?.role === 'HR'
+                      ? '/hr/support'
+                      : currentUser?.role === 'ADMIN'
+                        ? '/admin/support'
+                        : null;
+                return isSidebarOpen ? (
+                  <button
+                    type="button"
+                    onClick={() => supportRoute && navigate(supportRoute)}
+                    className={`w-full text-left p-2.5 rounded-xl bg-white border border-slate-300/80 shadow-2xs text-[11px] text-slate-600 transition ${
+                      supportRoute
+                        ? 'hover:border-sky-300 hover:bg-sky-50/40 cursor-pointer'
+                        : 'cursor-default'
+                    }`}
+                  >
+                    <p className="font-bold text-slate-800 flex items-center gap-1.5">
+                      <HelpCircle className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                      <span className="whitespace-nowrap">{t('nav.helpdesk')}</span>
+                    </p>
+                    <p className="text-[10px] text-slate-400 mt-0.5 whitespace-nowrap">
+                      {t('nav.helpdeskContact')}
+                    </p>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => supportRoute && navigate(supportRoute)}
+                    className="w-full p-2 flex justify-center text-slate-400 hover:text-sky-600 cursor-pointer"
+                    title="Help & Support: 1987"
+                  >
+                    <HelpCircle className="w-4 h-4" />
+                  </button>
+                );
+              })()}
             </div>
           </aside>
         </div>
