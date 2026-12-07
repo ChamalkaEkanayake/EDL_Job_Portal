@@ -32,6 +32,7 @@ export interface PortalNotification {
 }
 
 export const NOTIFICATIONS_UPDATED_EVENT = 'edl-notifications-updated';
+export const SAVED_VACANCIES_UPDATED_EVENT = 'edl-saved-vacancies-updated';
 
 const DEFAULT_PORTAL_NOTIFICATIONS: PortalNotification[] = [
   // Applicant
@@ -158,6 +159,8 @@ export const STORAGE_KEYS = {
   APPLICANT_APPLICATIONS: 'edl_applicant_applications',
   PORTAL_NOTIFICATIONS: 'edl_portal_notifications',
   NOTIFICATION_PREFERENCES: 'edl_notification_preferences',
+  SAVED_VACANCIES: 'edl_saved_vacancies',
+  DISMISSED_DEADLINE_NOTIFS: 'edl_dismissed_deadline_notifs',
 } as const;
 
 export interface NotificationPreferences {
@@ -206,7 +209,7 @@ export function isCategoryEnabled(
   prefs: NotificationPreferences
 ): boolean {
   if (!prefs.enabled) return false;
-  if (category === 'Vacancy') return prefs.vacancyAlerts;
+  if (category === 'Vacancy' || category === 'Deadline') return prefs.vacancyAlerts;
   if (category === 'System') return prefs.systemNotices;
   if (category === 'Application' || category === 'Approval') return prefs.applicationUpdates;
   return true;
@@ -591,6 +594,8 @@ export function submitApplicantApplication(input: SubmitApplicationInput): {
     details: `Submitted ${docs.length} document(s) for ${input.vacancy.jobCode}.`,
   });
 
+  syncSavedVacancyDeadlineNotifications(input.candidateEmail);
+
   return { referenceNo, applicantApp };
 }
 
@@ -821,7 +826,14 @@ export function markNotificationRead(id: string): void {
 }
 
 export function removeNotificationById(id: string): void {
-  const updated = getAllNotifications().filter((n) => n.id !== id);
+  const all = getAllNotifications();
+  const target = all.find((n) => n.id === id);
+  if (target && id.startsWith('notif-deadline-')) {
+    const dismissed = readJson<Record<string, string>>(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, {});
+    dismissed[id] = target.statusTag;
+    writeJson(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, dismissed);
+  }
+  const updated = all.filter((n) => n.id !== id);
   saveAllNotifications(updated);
 }
 
@@ -840,11 +852,163 @@ export function markAllNotificationsReadForUser(role?: UserRole, email?: string)
 export function clearNotificationsForUser(role?: UserRole, email?: string): void {
   if (!role) return;
   const cleanEmail = email?.trim().toLowerCase();
-  const updated = getAllNotifications().filter((n) => {
+  const all = getAllNotifications();
+  const dismissed = readJson<Record<string, string>>(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, {});
+  let dismissedChanged = false;
+
+  const updated = all.filter((n) => {
     const matches =
       n.targetRole === role &&
       (!n.targetEmail || !cleanEmail || n.targetEmail.toLowerCase() === cleanEmail);
+    if (matches && n.id.startsWith('notif-deadline-')) {
+      dismissed[n.id] = n.statusTag;
+      dismissedChanged = true;
+    }
     return !matches;
   });
+
+  if (dismissedChanged) {
+    writeJson(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, dismissed);
+  }
   saveAllNotifications(updated);
+}
+
+function getSavedVacancyStorageKey(email?: string): string {
+  const clean = email?.trim().toLowerCase();
+  return clean ? `${STORAGE_KEYS.SAVED_VACANCIES}_${clean}` : STORAGE_KEYS.SAVED_VACANCIES;
+}
+
+export function getSavedVacancyIds(email?: string): string[] {
+  return readJson<string[]>(getSavedVacancyStorageKey(email), []);
+}
+
+export function toggleSavedVacancy(
+  vacancyId: string,
+  email?: string
+): { savedIds: string[]; isSaved: boolean } {
+  const current = getSavedVacancyIds(email);
+  const exists = current.includes(vacancyId);
+  const next = exists ? current.filter((id) => id !== vacancyId) : [vacancyId, ...current];
+  writeJson(getSavedVacancyStorageKey(email), next);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(SAVED_VACANCIES_UPDATED_EVENT));
+  }
+  syncSavedVacancyDeadlineNotifications(email);
+  return { savedIds: next, isSaved: !exists };
+}
+
+/**
+ * Returns calendar days remaining until closingDate (0 = closes today, < 0 = closed),
+ * evaluated at local midnight so time-of-day never shifts the day count.
+ */
+export function getDaysUntilClosing(closingDate: string, now: Date = new Date()): number | null {
+  if (!closingDate) return null;
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})/.exec(closingDate.trim());
+  const target = isoMatch
+    ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]))
+    : new Date(closingDate);
+  if (Number.isNaN(target.getTime())) return null;
+
+  const targetMidnight = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((targetMidnight.getTime() - todayMidnight.getTime()) / 86_400_000);
+}
+
+/**
+ * Option A deadline reminders (5 -> 4 -> 3 -> 2 -> 1 -> Closes Today):
+ * Maintains at most one notification per saved & unapplied vacancy, updating in-place
+ * as the remaining day count drops and removing it once applied, unsaved, or closed.
+ */
+export function syncSavedVacancyDeadlineNotifications(email?: string): void {
+  const cleanEmail = email?.trim().toLowerCase();
+  if (!cleanEmail) return;
+
+  const savedIds = getSavedVacancyIds(cleanEmail);
+  const appliedIds = new Set(getApplicantApplications(cleanEmail).map((app) => app.vacancyId));
+  const vacanciesById = new Map(getHrVacancies().map((v) => [v.id, v]));
+  const prefs = getNotificationPreferences(cleanEmail);
+  const allowDeadlineAlerts = isCategoryEnabled('Deadline', prefs);
+  const dismissed = readJson<Record<string, string>>(STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS, {});
+  const prefix = `notif-deadline-${cleanEmail}-`;
+
+  const desiredById = new Map<string, { vacancy: JobVacancy; title: string; statusTag: string }>();
+  if (allowDeadlineAlerts) {
+    for (const vacId of savedIds) {
+      if (appliedIds.has(vacId)) continue;
+      const vacancy = vacanciesById.get(vacId);
+      if (!vacancy || vacancy.status !== 'PUBLISHED') continue;
+      const daysLeft = getDaysUntilClosing(vacancy.closingDate);
+      if (daysLeft === null || daysLeft < 0 || daysLeft > 5) continue;
+
+      const notifId = `${prefix}${vacancy.id}`;
+      const statusTag =
+        daysLeft === 0
+          ? 'Closes Today • Final Reminder'
+          : daysLeft === 1
+            ? '1 Day Left • Urgent'
+            : `${daysLeft} Days Left • Closing Soon`;
+      const title =
+        daysLeft === 0
+          ? `Deadline Today: ${vacancy.title} (${vacancy.jobCode}) closes today!`
+          : daysLeft === 1
+            ? `Closing Tomorrow (1 day left): ${vacancy.title} (${vacancy.jobCode})`
+            : `Closing in ${daysLeft} days: ${vacancy.title} (${vacancy.jobCode})`;
+
+      if (dismissed[notifId] === statusTag) continue;
+      desiredById.set(notifId, { vacancy, title, statusTag });
+    }
+  }
+
+  const current = getAllNotifications();
+  let changed = false;
+  const retained: PortalNotification[] = [];
+  const keptIds = new Set<string>();
+
+  for (const item of current) {
+    if (!item.id.startsWith(prefix)) {
+      retained.push(item);
+      continue;
+    }
+    const desired = desiredById.get(item.id);
+    if (!desired) {
+      changed = true;
+      continue;
+    }
+    if (item.statusTag === desired.statusTag && item.title === desired.title) {
+      retained.push(item);
+      keptIds.add(item.id);
+    } else {
+      changed = true;
+    }
+  }
+
+  const nowLabel = new Date().toLocaleString('en-US', {
+    month: 'numeric',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+  const toPrepend: PortalNotification[] = [];
+  for (const [notifId, desired] of desiredById.entries()) {
+    if (keptIds.has(notifId)) continue;
+    changed = true;
+    toPrepend.push({
+      id: notifId,
+      targetRole: 'APPLICANT',
+      targetEmail: cleanEmail,
+      title: desired.title,
+      category: 'Deadline',
+      statusTag: desired.statusTag,
+      actionRequired: true,
+      actionPath: `/applicant/vacancies?vacancyId=${encodeURIComponent(desired.vacancy.id)}`,
+      timestamp: nowLabel,
+      isRead: false,
+    });
+  }
+
+  if (changed) {
+    saveAllNotifications([...toPrepend, ...retained]);
+  }
 }

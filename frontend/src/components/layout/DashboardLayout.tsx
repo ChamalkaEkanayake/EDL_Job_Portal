@@ -28,6 +28,7 @@ import {
   getSystemUsers,
   getNotificationsForUser,
   getNotificationPreferences,
+  syncSavedVacancyDeadlineNotifications,
   NOTIFICATIONS_UPDATED_EVENT,
 } from '../../utils/portalStorage';
 import type { UserRole } from '../../types';
@@ -68,6 +69,9 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     const refreshNotifState = () => {
+      if (currentUser?.role === 'APPLICANT' && currentUser?.email) {
+        syncSavedVacancyDeadlineNotifications(currentUser.email);
+      }
       const prefs = getNotificationPreferences(currentUser?.email);
       setNotifsEnabled(prefs.enabled);
       setUnreadCount(
