@@ -27,6 +27,7 @@ import { ProfileMenu } from './ProfileMenu';
 import { GlobalQuickSearch } from './GlobalQuickSearch';
 import {
   subscribeForegroundFcmMessages,
+  syncFcmTokenSilentlyIfPermitted,
   type ForegroundPushMessage,
 } from '../../utils/firebaseMessaging';
 import {
@@ -73,6 +74,12 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     getNotificationsForUser(currentUser?.role, currentUser?.email).filter((n) => !n.isRead).length
   );
   const [foregroundPushToast, setForegroundPushToast] = useState<ForegroundPushMessage | null>(null);
+
+  useEffect(() => {
+    if (currentUser?.email) {
+      void syncFcmTokenSilentlyIfPermitted(currentUser.email, currentUser.role);
+    }
+  }, [currentUser?.email, currentUser?.role]);
 
   useEffect(() => {
     let dismissTimer: number | undefined;

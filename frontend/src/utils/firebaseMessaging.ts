@@ -13,6 +13,8 @@ const API_BASE_URL = (
 ).replace(/\/+$/, '');
 
 const FCM_TOKEN_STORAGE_KEY = 'edl_fcm_browser_token';
+const FCM_TOKEN_EMAIL_KEY = 'edl_fcm_browser_email';
+const FCM_DISABLED_KEY = 'edl_fcm_disabled';
 export const FCM_STATUS_UPDATED_EVENT = 'edl-fcm-status-updated';
 
 const firebaseConfig = {
@@ -161,7 +163,9 @@ export async function registerBrowserForFcmPush(
       };
     }
 
+    localStorage.removeItem(FCM_DISABLED_KEY);
     localStorage.setItem(FCM_TOKEN_STORAGE_KEY, token);
+    localStorage.setItem(FCM_TOKEN_EMAIL_KEY, userEmail.trim().toLowerCase());
     window.dispatchEvent(new Event(FCM_STATUS_UPDATED_EVENT));
 
     return {
@@ -190,18 +194,37 @@ export async function unregisterBrowserFcmPush(): Promise<void> {
   } catch {
     // Ignore offline backend errors on local disconnect
   } finally {
+    localStorage.setItem(FCM_DISABLED_KEY, 'true');
     localStorage.removeItem(FCM_TOKEN_STORAGE_KEY);
+    localStorage.removeItem(FCM_TOKEN_EMAIL_KEY);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new Event(FCM_STATUS_UPDATED_EVENT));
     }
   }
 }
 
+export async function syncFcmTokenSilentlyIfPermitted(
+  userEmail?: string,
+  userRole?: string
+): Promise<void> {
+  if (!userEmail || typeof window === 'undefined') return;
+  if (localStorage.getItem(FCM_DISABLED_KEY) === 'true') return;
+  if (getBrowserNotificationPermission() !== 'granted') return;
+  if (!hasFirebaseWebConfig() || !hasVapidKey()) return;
+
+  const cleanEmail = userEmail.trim().toLowerCase();
+  const storedEmail = localStorage.getItem(FCM_TOKEN_EMAIL_KEY);
+  const storedToken = getStoredFcmToken();
+  if (storedToken && storedEmail === cleanEmail) return;
+
+  await registerBrowserForFcmPush(userEmail, userRole || 'APPLICANT');
+}
+
 export async function sendTestPushNotification(
   targetEmail: string,
   targetRole: string
 ): Promise<{ ok: boolean; message: string }> {
-  try {
+  const postTest = async () => {
     const params = new URLSearchParams();
     if (targetEmail) params.set('targetEmail', targetEmail);
     if (targetRole) params.set('targetRole', targetRole);
@@ -213,6 +236,21 @@ export async function sendTestPushNotification(
       attempted?: number;
       message?: string;
     } | null;
+    return { res, data };
+  };
+
+  try {
+    let { res, data } = await postTest();
+
+    // Auto-heal if DB has no matching token yet (e.g. switched account or restarted DB)
+    if (res.ok && (data?.attempted ?? 0) === 0 && targetEmail) {
+      const reg = await registerBrowserForFcmPush(targetEmail, targetRole || 'APPLICANT');
+      if (reg.ok) {
+        ({ res, data } = await postTest());
+      } else {
+        return { ok: false, message: reg.message };
+      }
+    }
 
     if (!res.ok) {
       return { ok: false, message: data?.message || `HTTP ${res.status}` };
