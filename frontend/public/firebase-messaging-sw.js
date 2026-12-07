@@ -9,6 +9,7 @@ firebase.initializeApp({
   storageBucket: 'edl-job-portal-11565.firebasestorage.app',
   messagingSenderId: '769734570401',
   appId: '1:769734570401:web:f9c1421ca3d4b2f1865be0',
+  measurementId: 'G-0Q7JG8BLT6',
 });
 
 const messaging = firebase.messaging();

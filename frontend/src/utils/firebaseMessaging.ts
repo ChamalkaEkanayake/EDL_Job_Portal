@@ -1,5 +1,10 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import {
+  getAnalytics,
+  isSupported as isAnalyticsSupported,
+  type Analytics,
+} from 'firebase/analytics';
+import {
   getMessaging,
   getToken,
   onMessage,
@@ -31,6 +36,7 @@ const VAPID_KEY = (import.meta.env.VITE_FIREBASE_VAPID_KEY || '').trim();
 
 let cachedApp: FirebaseApp | null = null;
 let cachedMessaging: Messaging | null = null;
+let cachedAnalytics: Analytics | null = null;
 
 export function hasFirebaseWebConfig(): boolean {
   return Boolean(
@@ -66,6 +72,17 @@ function getOrInitFirebaseApp(): FirebaseApp | null {
   const existing = getApps();
   cachedApp = existing.length > 0 ? existing[0] : initializeApp(firebaseConfig);
   return cachedApp;
+}
+
+export async function initFirebaseAnalytics(): Promise<Analytics | null> {
+  if (cachedAnalytics) return cachedAnalytics;
+  if (!firebaseConfig.measurementId) return null;
+  const supported = await isAnalyticsSupported().catch(() => false);
+  if (!supported) return null;
+  const app = getOrInitFirebaseApp();
+  if (!app) return null;
+  cachedAnalytics = getAnalytics(app);
+  return cachedAnalytics;
 }
 
 async function getOrInitMessaging(): Promise<Messaging | null> {
