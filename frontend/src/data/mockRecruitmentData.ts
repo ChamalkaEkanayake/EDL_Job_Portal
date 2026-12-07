@@ -384,6 +384,8 @@ export interface CandidateProfile {
   address: string;
   district: string;
   province: string;
+  latitude?: number;
+  longitude?: number;
   bio: string;
   education: EducationEntry[];
   experience: WorkExperienceEntry[];

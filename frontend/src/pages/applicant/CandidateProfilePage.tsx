@@ -34,6 +34,10 @@ import {
   type WorkExperienceEntry,
 } from '../../data/mockRecruitmentData';
 import { getPortalSettings } from '../../utils/portalStorage';
+import {
+  MapLocationPickerModal,
+  type SelectedMapLocation,
+} from '../../components/common/MapLocationPickerModal';
 
 type ProfileTab = 'PERSONAL' | 'EDUCATION' | 'EXPERIENCE' | 'DOCUMENTS';
 
@@ -86,6 +90,7 @@ export const CandidateProfilePage: React.FC = () => {
   // Experience modal state
   const [expModalOpen, setExpModalOpen] = useState(false);
   const [editingExp, setEditingExp] = useState<WorkExperienceEntry | null>(null);
+  const [mapModalOpen, setMapModalOpen] = useState(false);
   const [expForm, setExpForm] = useState<Omit<WorkExperienceEntry, 'id'>>({
     role: '',
     organization: '',
@@ -157,6 +162,19 @@ export const CandidateProfilePage: React.FC = () => {
   const handleSavePersonal = (e: React.FormEvent) => {
     e.preventDefault();
     persistProfile(profile, 'Personal and contact details saved successfully.');
+  };
+
+  const handleConfirmMapLocation = (loc: SelectedMapLocation) => {
+    const next: CandidateProfile = {
+      ...profile,
+      address: loc.address || profile.address,
+      district: loc.district || profile.district,
+      province: loc.province || profile.province,
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+    };
+    persistProfile(next, 'Location selected from map and saved to your profile.');
+    setMapModalOpen(false);
   };
 
   // Education CRUD handlers
@@ -615,9 +633,27 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Permanent Residential Address *
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700">
+                  Permanent Residential Address *
+                </label>
+                <div className="flex items-center gap-2">
+                  {typeof profile.latitude === 'number' && typeof profile.longitude === 'number' && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Pinned ({profile.latitude.toFixed(4)}, {profile.longitude.toFixed(4)})
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setMapModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-semibold transition cursor-pointer"
+                  >
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>Select on Map</span>
+                  </button>
+                </div>
+              </div>
               <input
                 type="text"
                 required
@@ -1261,6 +1297,20 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
           </form>
         </div>
+      )}
+
+      {/* Interactive Map Location Picker Modal */}
+      {mapModalOpen && (
+        <MapLocationPickerModal
+          isOpen={mapModalOpen}
+          initialLat={profile.latitude}
+          initialLng={profile.longitude}
+          initialAddress={profile.address}
+          initialDistrict={profile.district}
+          initialProvince={profile.province}
+          onClose={() => setMapModalOpen(false)}
+          onConfirm={handleConfirmMapLocation}
+        />
       )}
     </div>
   );
