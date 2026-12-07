@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   FileText,
@@ -111,8 +111,23 @@ export const MyApplicationsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
   // Modal states
-  const [detailApp, setDetailApp] = useState<ApplicantApplication | null>(null);
+  const [manualDetailApp, setManualDetailApp] = useState<ApplicantApplication | null>(null);
+  const urlAppId = searchParams.get('appId');
+  const detailApp = useMemo(
+    () =>
+      manualDetailApp ??
+      (urlAppId ? applications.find((a) => a.id === urlAppId) || null : null),
+    [manualDetailApp, urlAppId, applications]
+  );
+  const closeDetailModal = () => {
+    setManualDetailApp(null);
+    if (urlAppId) {
+      setSearchParams({}, { replace: true });
+    }
+  };
   const [confirmWithdrawId, setConfirmWithdrawId] = useState<string | null>(null);
   const [resubmitApp, setResubmitApp] = useState<ApplicantApplication | null>(null);
   const [callLetterApp, setCallLetterApp] = useState<ApplicantApplication | null>(null);
@@ -196,7 +211,7 @@ export const MyApplicationsPage: React.FC = () => {
     );
     setApplications(updated);
     setConfirmWithdrawId(null);
-    setDetailApp(null);
+    closeDetailModal();
     if (target) {
       showToast(`Application ${target.referenceNo} (${target.jobTitle}) has been withdrawn.`);
     }
@@ -518,7 +533,7 @@ export const MyApplicationsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        setDetailApp(app);
+                        setManualDetailApp(app);
                         setConfirmWithdrawId(null);
                       }}
                       className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer w-full sm:w-auto lg:w-48"
@@ -564,7 +579,7 @@ export const MyApplicationsPage: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setDetailApp(null)}
+                onClick={closeDetailModal}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -692,7 +707,7 @@ export const MyApplicationsPage: React.FC = () => {
                   type="button"
                   onClick={() => {
                     const target = detailApp;
-                    setDetailApp(null);
+                    closeDetailModal();
                     openResubmitModal(target);
                   }}
                   className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer"
@@ -702,7 +717,7 @@ export const MyApplicationsPage: React.FC = () => {
               )}
               <button
                 type="button"
-                onClick={() => setDetailApp(null)}
+                onClick={closeDetailModal}
                 className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
               >
                 Close

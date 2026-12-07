@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import {
-  Search,
   Bell,
   BellOff,
   LogOut,
@@ -23,6 +22,7 @@ import { EdlJobPortalLogo } from '../common/EdlJobPortalLogo';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { NotificationModal } from './NotificationModal';
 import { ProfileMenu } from './ProfileMenu';
+import { GlobalQuickSearch } from './GlobalQuickSearch';
 import {
   getPortalSettings,
   getSystemUsers,
@@ -276,17 +276,9 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
           </div>
         </div>
 
-        {/* Right: Search + Language Switcher + Notifications + User Avatar */}
+        {/* Right: Quick Search + Language Switcher + Notifications + User Avatar */}
         <div className="flex items-center gap-2.5 sm:gap-3.5">
-          {/* Search box matching screenshot */}
-          <div className="relative hidden lg:block w-64 xl:w-72">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder={t('nav.searchPlaceholder')}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-sky-500 text-slate-800 placeholder-slate-400"
-            />
-          </div>
+          <GlobalQuickSearch />
 
           {/* Trilingual Language Selector (English / සිංහල / தமிழ்) */}
           <LanguageSelector variant="compact" />
