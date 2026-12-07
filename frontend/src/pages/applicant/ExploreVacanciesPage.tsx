@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Search,
@@ -14,12 +14,18 @@ import {
   FileText,
   Sparkles,
   ArrowLeft,
+  Bookmark,
+  Clock,
 } from 'lucide-react';
 
 import {
   getHrVacancies,
   getApplicantApplications,
   submitApplicantApplication,
+  getSavedVacancyIds,
+  toggleSavedVacancy,
+  getDaysUntilClosing,
+  SAVED_VACANCIES_UPDATED_EVENT,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -35,6 +41,25 @@ export const ExploreVacanciesPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('All');
   const [selectedType, setSelectedType] = useState<string>('All');
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
+
+  // Saved / Bookmarked vacancy IDs (persisted per applicant email)
+  const [savedVacancyIds, setSavedVacancyIds] = useState<string[]>(() =>
+    getSavedVacancyIds(currentUser?.email)
+  );
+
+  useEffect(() => {
+    const syncSaved = () => {
+      setSavedVacancyIds(getSavedVacancyIds(currentUser?.email));
+    };
+    syncSaved();
+    window.addEventListener(SAVED_VACANCIES_UPDATED_EVENT, syncSaved);
+    window.addEventListener('storage', syncSaved);
+    return () => {
+      window.removeEventListener(SAVED_VACANCIES_UPDATED_EVENT, syncSaved);
+      window.removeEventListener('storage', syncSaved);
+    };
+  }, [currentUser?.email]);
 
   // Track applied vacancy IDs (initialized from persisted applications)
   const [appliedVacancyIds, setAppliedVacancyIds] = useState<string[]>(() =>
@@ -65,9 +90,28 @@ export const ExploreVacanciesPage: React.FC = () => {
     return ['All', ...depts];
   }, [vacancies]);
 
+  const publishedVacancies = useMemo(
+    () => vacancies.filter((vac) => vac.status === 'PUBLISHED'),
+    [vacancies]
+  );
+
+  const savedPublishedCount = useMemo(
+    () => publishedVacancies.filter((vac) => savedVacancyIds.includes(vac.id)).length,
+    [publishedVacancies, savedVacancyIds]
+  );
+
+  const closingSoonSavedCount = useMemo(
+    () =>
+      publishedVacancies.filter((vac) => {
+        if (!savedVacancyIds.includes(vac.id) || appliedVacancyIds.includes(vac.id)) return false;
+        const days = getDaysUntilClosing(vac.closingDate);
+        return days !== null && days >= 0 && days <= 5;
+      }).length,
+    [publishedVacancies, savedVacancyIds, appliedVacancyIds]
+  );
+
   const filteredVacancies = useMemo(() => {
-    return vacancies.filter((vac) => {
-      if (vac.status !== 'PUBLISHED') return false;
+    const matching = publishedVacancies.filter((vac) => {
       const matchesSearch =
         vac.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         vac.jobCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -75,9 +119,32 @@ export const ExploreVacanciesPage: React.FC = () => {
         vac.location.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesDept = selectedDepartment === 'All' || vac.department === selectedDepartment;
       const matchesType = selectedType === 'All' || vac.employmentType === selectedType;
-      return matchesSearch && matchesDept && matchesType;
+      const matchesSaved = !showSavedOnly || savedVacancyIds.includes(vac.id);
+      return matchesSearch && matchesDept && matchesType && matchesSaved;
     });
-  }, [vacancies, searchQuery, selectedDepartment, selectedType]);
+
+    if (!showSavedOnly) return matching;
+
+    return [...matching].sort((a, b) => {
+      const da = getDaysUntilClosing(a.closingDate);
+      const db = getDaysUntilClosing(b.closingDate);
+      const rankA = da !== null && da >= 0 ? da : Number.MAX_SAFE_INTEGER;
+      const rankB = db !== null && db >= 0 ? db : Number.MAX_SAFE_INTEGER;
+      return rankA - rankB;
+    });
+  }, [publishedVacancies, searchQuery, selectedDepartment, selectedType, showSavedOnly, savedVacancyIds]);
+
+  const handleToggleSave = (vacancyId: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    const { savedIds } = toggleSavedVacancy(vacancyId, currentUser?.email);
+    setSavedVacancyIds(savedIds);
+  };
+
+  const formatCountdownLabel = (daysLeft: number): string => {
+    if (daysLeft === 0) return t('vacancies.closesToday');
+    if (daysLeft === 1) return t('vacancies.oneDayLeft');
+    return `${daysLeft} ${t('vacancies.daysLeftSuffix')}`;
+  };
 
   const openVacancyModal = (vacancy: JobVacancy, startInApply = false) => {
     setManualVacancy(vacancy);
@@ -132,6 +199,65 @@ export const ExploreVacanciesPage: React.FC = () => {
 
       {/* Search & Filter Card */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-2xs space-y-3">
+        {/* All Open vs Saved Jobs Tabs */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100/80 border border-slate-200/80">
+            <button
+              type="button"
+              onClick={() => setShowSavedOnly(false)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                !showSavedOnly
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Briefcase className="w-3.5 h-3.5 text-sky-600" />
+              <span>{t('vacancies.allOpenTab')}</span>
+              <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">
+                {publishedVacancies.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowSavedOnly(true)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                showSavedOnly
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Bookmark
+                className={`w-3.5 h-3.5 ${
+                  savedPublishedCount > 0 ? 'text-amber-500 fill-amber-400' : 'text-slate-400'
+                }`}
+              />
+              <span>{t('vacancies.savedJobsTab')}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                  savedPublishedCount > 0
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                {savedPublishedCount}
+              </span>
+            </button>
+          </div>
+
+          {closingSoonSavedCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowSavedOnly(true)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold hover:bg-amber-100/70 transition cursor-pointer"
+            >
+              <Clock className="w-3.5 h-3.5 text-amber-600" />
+              <span>
+                {closingSoonSavedCount} {t('vacancies.closingSoonAlert')}
+              </span>
+            </button>
+          )}
+        </div>
+
         <div className="flex flex-col md:flex-row gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
@@ -182,39 +308,87 @@ export const ExploreVacanciesPage: React.FC = () => {
       {/* Vacancies Grid */}
       {filteredVacancies.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-          <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-sm font-bold text-slate-800">{t('vacancies.noMatches')}</h3>
-          <p className="text-xs text-slate-500 mt-1">
-            {t('vacancies.noMatchesSub')}
-          </p>
-          <button
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedDepartment('All');
-              setSelectedType('All');
-            }}
-            className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition"
-          >
-            {t('common.reset')}
-          </button>
+          {showSavedOnly && savedPublishedCount === 0 ? (
+            <>
+              <Bookmark className="w-10 h-10 text-amber-300 mx-auto mb-3" />
+              <h3 className="text-sm font-bold text-slate-800">{t('vacancies.noSavedTitle')}</h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                {t('vacancies.noSavedSub')}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowSavedOnly(false)}
+                className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition cursor-pointer"
+              >
+                {t('vacancies.browseAllBtn')}
+              </button>
+            </>
+          ) : (
+            <>
+              <Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+              <h3 className="text-sm font-bold text-slate-800">{t('vacancies.noMatches')}</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                {t('vacancies.noMatchesSub')}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedDepartment('All');
+                  setSelectedType('All');
+                  setShowSavedOnly(false);
+                }}
+                className="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition cursor-pointer"
+              >
+                {t('common.reset')}
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredVacancies.map((vac) => {
             const isApplied = appliedVacancyIds.includes(vac.id);
+            const isSaved = savedVacancyIds.includes(vac.id);
+            const daysLeft = getDaysUntilClosing(vac.closingDate);
+            const isClosingSoon = !isApplied && daysLeft !== null && daysLeft >= 0 && daysLeft <= 5;
+            const isUrgent = isClosingSoon && daysLeft <= 1;
+
+            const cardHighlightClass =
+              isSaved && isUrgent
+                ? 'border-rose-300 ring-1 ring-rose-200/80 bg-rose-50/15 hover:border-rose-400'
+                : isSaved && isClosingSoon
+                  ? 'border-amber-300 ring-1 ring-amber-200/80 bg-amber-50/20 hover:border-amber-400'
+                  : isSaved
+                    ? 'border-sky-300/90 hover:border-sky-400'
+                    : 'border-slate-200 hover:border-sky-300';
 
             return (
               <div
                 key={vac.id}
-                className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between hover:border-sky-300 hover:shadow-md transition-all group"
+                className={`bg-white rounded-2xl border p-5 flex flex-col justify-between hover:shadow-md transition-all group ${cardHighlightClass}`}
               >
                 <div>
-                  {/* Top Badges */}
+                  {/* Top Badges & Bookmark */}
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/80">
-                      {vac.jobCode}
-                    </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/80">
+                        {vac.jobCode}
+                      </span>
+                      {isClosingSoon && daysLeft !== null && (
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            isUrgent
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                          }`}
+                        >
+                          <Clock className="w-3 h-3" />
+                          {formatCountdownLabel(daysLeft)}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {isApplied && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <CheckCircle2 className="w-3 h-3" />
@@ -224,6 +398,20 @@ export const ExploreVacanciesPage: React.FC = () => {
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
                         {vac.employmentType}
                       </span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleToggleSave(vac.id, e)}
+                        title={isSaved ? t('vacancies.savedJob') : t('vacancies.saveJob')}
+                        aria-label={isSaved ? t('vacancies.savedJob') : t('vacancies.saveJob')}
+                        aria-pressed={isSaved}
+                        className={`p-1.5 rounded-lg border transition cursor-pointer ${
+                          isSaved
+                            ? 'bg-amber-50 border-amber-200 text-amber-600 hover:bg-amber-100'
+                            : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200'
+                        }`}
+                      >
+                        <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-400' : ''}`} />
+                      </button>
                     </div>
                   </div>
 
@@ -257,7 +445,15 @@ export const ExploreVacanciesPage: React.FC = () => {
                       <Users className="w-3 h-3 text-slate-400" />
                       {vac.vacanciesCount} {vac.vacanciesCount === 1 ? t('vacancies.vacancySingular') : t('vacancies.vacancyPlural')}
                     </p>
-                    <p className="flex items-center gap-1 text-slate-400">
+                    <p
+                      className={`flex items-center gap-1 ${
+                        isUrgent
+                          ? 'text-rose-600 font-semibold'
+                          : isClosingSoon
+                            ? 'text-amber-700 font-semibold'
+                            : 'text-slate-400'
+                      }`}
+                    >
                       <Calendar className="w-3 h-3" />
                       {t('vacancies.closes')}: {vac.closingDate}
                     </p>
@@ -312,12 +508,37 @@ export const ExploreVacanciesPage: React.FC = () => {
                 </p>
               </div>
 
-              <button
-                onClick={closeModal}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleToggleSave(activeVacancy.id)}
+                  title={
+                    savedVacancyIds.includes(activeVacancy.id)
+                      ? t('vacancies.savedJob')
+                      : t('vacancies.saveJob')
+                  }
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition cursor-pointer ${
+                    savedVacancyIds.includes(activeVacancy.id)
+                      ? 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-amber-700 hover:bg-amber-50 hover:border-amber-200'
+                  }`}
+                >
+                  <Bookmark
+                    className={`w-3.5 h-3.5 ${
+                      savedVacancyIds.includes(activeVacancy.id) ? 'fill-amber-400 text-amber-600' : ''
+                    }`}
+                  />
+                  <span className="hidden sm:inline">
+                    {savedVacancyIds.includes(activeVacancy.id) ? 'Saved' : 'Save'}
+                  </span>
+                </button>
+                <button
+                  onClick={closeModal}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Modal Body */}
