@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   AlertTriangle,
   LifeBuoy,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -24,6 +25,10 @@ import { LanguageSelector } from '../common/LanguageSelector';
 import { NotificationModal } from './NotificationModal';
 import { ProfileMenu } from './ProfileMenu';
 import { GlobalQuickSearch } from './GlobalQuickSearch';
+import {
+  subscribeForegroundFcmMessages,
+  type ForegroundPushMessage,
+} from '../../utils/firebaseMessaging';
 import {
   getPortalSettings,
   getSystemUsers,
@@ -67,6 +72,20 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   const [unreadCount, setUnreadCount] = useState<number>(() =>
     getNotificationsForUser(currentUser?.role, currentUser?.email).filter((n) => !n.isRead).length
   );
+  const [foregroundPushToast, setForegroundPushToast] = useState<ForegroundPushMessage | null>(null);
+
+  useEffect(() => {
+    let dismissTimer: number | undefined;
+    const unsubscribe = subscribeForegroundFcmMessages((msg) => {
+      setForegroundPushToast(msg);
+      if (dismissTimer) window.clearTimeout(dismissTimer);
+      dismissTimer = window.setTimeout(() => setForegroundPushToast(null), 7000);
+    });
+    return () => {
+      unsubscribe();
+      if (dismissTimer) window.clearTimeout(dismissTimer);
+    };
+  }, []);
 
   useEffect(() => {
     const refreshNotifState = () => {
@@ -440,6 +459,44 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
 
       {/* Notification Center Modal */}
       <NotificationModal isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
+
+      {/* Live Foreground FCM Push Toast */}
+      {foregroundPushToast && (
+        <div className="fixed bottom-4 right-4 z-50 max-w-sm w-full bg-white rounded-2xl shadow-xl border border-sky-200 p-4 flex items-start gap-3">
+          <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
+            <Bell className="w-4 h-4" />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const path = foregroundPushToast.actionPath;
+              setForegroundPushToast(null);
+              if (path) navigate(path);
+            }}
+            className="flex-1 text-left min-w-0 cursor-pointer"
+          >
+            <p className="text-xs font-bold text-slate-900 line-clamp-1">
+              {foregroundPushToast.title}
+            </p>
+            {foregroundPushToast.body && (
+              <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2">
+                {foregroundPushToast.body}
+              </p>
+            )}
+            <span className="inline-block text-[10px] font-semibold text-sky-600 mt-1">
+              Click to view →
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setForegroundPushToast(null)}
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+            aria-label="Dismiss notification"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 };

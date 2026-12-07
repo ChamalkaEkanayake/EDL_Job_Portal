@@ -3,6 +3,8 @@ target/
 *.war
 uploads/
 src/main/resources/application-local.yml
+firebase-service-account.json
+*firebase-adminsdk*.json
 .idea/
 *.iml
 .vscode/

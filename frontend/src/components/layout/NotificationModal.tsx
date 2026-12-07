@@ -13,8 +13,19 @@ import {
   Award,
   SlidersHorizontal,
   LifeBuoy,
+  Send,
+  BellRing,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import {
+  FCM_STATUS_UPDATED_EVENT,
+  getBrowserNotificationPermission,
+  getStoredFcmToken,
+  hasVapidKey,
+  registerBrowserForFcmPush,
+  sendTestPushNotification,
+  unregisterBrowserFcmPush,
+} from '../../utils/firebaseMessaging';
 import {
   getNotificationsForUser,
   getNotificationPreferences,
@@ -45,20 +56,59 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
   const [prefs, setPrefs] = useState<NotificationPreferences>(() =>
     getNotificationPreferences(currentUser?.email)
   );
+  const [fcmToken, setFcmToken] = useState<string | null>(() => getStoredFcmToken());
+  const [fcmBusy, setFcmBusy] = useState(false);
+  const [fcmMessage, setFcmMessage] = useState('');
 
   useEffect(() => {
     const sync = () => {
       setPrefs(getNotificationPreferences(currentUser?.email));
       setNotifications(getNotificationsForUser(currentUser?.role, currentUser?.email));
+      setFcmToken(getStoredFcmToken());
     };
     sync();
     window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, sync);
+    window.addEventListener(FCM_STATUS_UPDATED_EVENT, sync);
     window.addEventListener('storage', sync);
     return () => {
       window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, sync);
+      window.removeEventListener(FCM_STATUS_UPDATED_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
   }, [currentUser?.role, currentUser?.email, isOpen]);
+
+  const handleEnableFcm = async () => {
+    setFcmBusy(true);
+    setFcmMessage('');
+    const result = await registerBrowserForFcmPush(
+      currentUser?.email || 'applicant@edl.lk',
+      currentUser?.role || 'APPLICANT'
+    );
+    setFcmToken(getStoredFcmToken());
+    setFcmMessage(result.message);
+    setFcmBusy(false);
+  };
+
+  const handleDisableFcm = async () => {
+    setFcmBusy(true);
+    await unregisterBrowserFcmPush();
+    setFcmToken(null);
+    setFcmMessage('Browser push notifications disabled for this device.');
+    setFcmBusy(false);
+  };
+
+  const handleTestFcm = async () => {
+    setFcmBusy(true);
+    const result = await sendTestPushNotification(
+      currentUser?.email || '',
+      currentUser?.role || ''
+    );
+    setFcmMessage(result.message);
+    setFcmBusy(false);
+  };
+
+  const browserPermission = getBrowserNotificationPermission();
+  const fcmReady = Boolean(fcmToken) && browserPermission === 'granted';
 
   useEffect(() => {
     if (!isOpen) return;
@@ -281,6 +331,75 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   />
                 </label>
               ))}
+            </div>
+
+            {/* Browser Web Push (FCM) Controls */}
+            <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <BellRing className={`w-4 h-4 shrink-0 ${fcmReady ? 'text-emerald-600' : 'text-sky-600'}`} />
+                  <div>
+                    <p className="font-bold text-slate-800">Browser Push Alerts (FCM)</p>
+                    <p className="text-[10px] text-slate-400">
+                      {!hasVapidKey()
+                        ? 'Add VITE_FIREBASE_VAPID_KEY in .env.local to activate'
+                        : fcmReady
+                          ? 'Active on this browser (works even in background)'
+                          : browserPermission === 'denied'
+                            ? 'Permission blocked in browser settings'
+                            : 'Receive Windows/Chrome push alerts'}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                    fcmReady
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-slate-100 text-slate-500 border-slate-200'
+                  }`}
+                >
+                  {fcmReady ? 'Active' : 'Off'}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {!fcmReady ? (
+                  <button
+                    type="button"
+                    disabled={fcmBusy || !hasVapidKey()}
+                    onClick={() => void handleEnableFcm()}
+                    className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-[11px] font-semibold transition cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    {fcmBusy ? 'Connecting...' : 'Enable Browser Push'}
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={fcmBusy}
+                      onClick={() => void handleTestFcm()}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                    >
+                      <Send className="w-3 h-3" />
+                      <span>{fcmBusy ? 'Sending...' : 'Send Test Push'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={fcmBusy}
+                      onClick={() => void handleDisableFcm()}
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-semibold transition cursor-pointer"
+                    >
+                      Disable
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {fcmMessage && (
+                <p className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5">
+                  {fcmMessage}
+                </p>
+              )}
             </div>
           </div>
         ) : !prefs.enabled ? (

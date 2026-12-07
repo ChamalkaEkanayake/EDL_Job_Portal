@@ -40,3 +40,6 @@ app:
     expiration-ms: 86400000
   storage:
     upload-dir: ./uploads
+  firebase:
+    enabled: ${FIREBASE_ENABLED:true}
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:./firebase-service-account.json}

@@ -80,6 +80,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Firebase Cloud Messaging (Admin SDK) -->
+        <dependency>
+            <groupId>com.google.firebase</groupId>
+            <artifactId>firebase-admin</artifactId>
+            <version>9.4.3</version>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
