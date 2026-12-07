@@ -18,7 +18,9 @@ export const EdlJobPortalLogo: React.FC<EdlJobPortalLogoProps> = ({
   };
 
   return (
-    <div className={`inline-flex items-center select-none ${className}`}>
+    <div
+      className={`inline-flex items-center select-none dark:bg-slate-100/95 dark:px-2.5 dark:py-1 dark:rounded-xl dark:shadow-xs transition-colors ${className}`}
+    >
       <img
         src={logoImg}
         alt="EDL Job Portal - Build Your Career with EDL"
