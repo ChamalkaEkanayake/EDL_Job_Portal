@@ -327,29 +327,6 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
         </div>
       </header>
 
-      {/* Primary Horizontal Category Tab Strip (Always visible across portals) */}
-      <nav
-        aria-label="Portal Categories"
-        className="bg-slate-100/95 border-b border-slate-300/80 px-4 sm:px-6 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 z-20"
-      >
-        {navItems.map((item) => (
-          <NavLink
-            key={`top-tab-${item.to}`}
-            to={item.to}
-            className={({ isActive }) =>
-              `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-                isActive
-                  ? 'bg-sky-600 text-white shadow-xs font-bold'
-                  : 'bg-white/80 text-slate-700 border border-slate-300/70 hover:bg-white hover:text-sky-700 hover:border-sky-300'
-              }`
-            }
-          >
-            <span className="shrink-0">{item.icon}</span>
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-      </nav>
-
       {/* Main Body with Static Sidebar + Scrollable Content */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
 
