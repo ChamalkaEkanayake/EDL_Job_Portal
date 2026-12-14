@@ -38,7 +38,7 @@ export const LoginPage: React.FC = () => {
     setErrorMsg('');
 
     if (!usernameOrEmail.trim() || !password.trim()) {
-      setErrorMsg('Please enter both your email and password');
+      setErrorMsg(t('auth.errMissingCredentials'));
       return;
     }
 
@@ -47,7 +47,7 @@ export const LoginPage: React.FC = () => {
     setIsLoading(false);
 
     if (!result.ok || !result.role) {
-      setErrorMsg(result.error || 'Unable to sign in.');
+      setErrorMsg(result.error || t('auth.unableSignIn'));
       return;
     }
 

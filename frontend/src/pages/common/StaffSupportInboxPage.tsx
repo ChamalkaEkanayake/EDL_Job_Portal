@@ -13,8 +13,9 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateSupportCategory, translateSupportStatus } from '../../i18n/helpers';
 import {
-  SUPPORT_CATEGORY_META,
   SUPPORT_TICKETS_UPDATED_EVENT,
   getSupportTickets,
   respondToSupportTicket,
@@ -22,23 +23,15 @@ import {
   type SupportTicketStatus,
 } from '../../utils/portalStorage';
 
-const STATUS_BADGE: Record<SupportTicketStatus, { label: string; className: string }> = {
-  OPEN: {
-    label: 'Open',
-    className: 'bg-amber-50 text-amber-700 border-amber-200',
-  },
-  IN_PROGRESS: {
-    label: 'In Progress',
-    className: 'bg-sky-50 text-sky-700 border-sky-200',
-  },
-  RESOLVED: {
-    label: 'Resolved',
-    className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  },
+const STATUS_BADGE: Record<SupportTicketStatus, string> = {
+  OPEN: 'bg-amber-50 text-amber-700 border-amber-200',
+  IN_PROGRESS: 'bg-sky-50 text-sky-700 border-sky-200',
+  RESOLVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
 };
 
 export const StaffSupportInboxPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTicketId = searchParams.get('ticketId');
 
@@ -141,7 +134,12 @@ export const StaffSupportInboxPage: React.FC = () => {
       respondedRole: staffRole,
     });
     setAllTickets(next);
-    setToastMsg(`Response sent for ${activeTicket.ticketNo} (${replyStatus}). Applicant notified.`);
+    setToastMsg(
+      t('support.staff.toastSent', {
+        ticketNo: activeTicket.ticketNo,
+        status: translateSupportStatus(t, replyStatus),
+      })
+    );
     window.setTimeout(() => setToastMsg(''), 4000);
   };
 
@@ -153,20 +151,20 @@ export const StaffSupportInboxPage: React.FC = () => {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
             <LifeBuoy className="w-6 h-6 text-sky-600" />
             {staffRole === 'HR'
-              ? 'HR Candidate Support Inbox'
-              : 'System Admin Support Inbox'}
+              ? t('support.staff.hrTitle')
+              : t('support.staff.adminTitle')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             {staffRole === 'HR'
-              ? 'Respond to candidate vacancy clarifications, document upload issues, and application inquiries.'
-              : 'Respond to candidate NIC corrections, profile identity changes, and portal technical issues.'}
+              ? t('support.staff.hrSubtitle')
+              : t('support.staff.adminSubtitle')}
           </p>
         </div>
 
         <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 self-start sm:self-auto">
           <Clock className="w-4 h-4 text-amber-600" />
           <span>
-            {assignedOpenCount} Open in {staffRole} Queue
+            {t('support.staff.queueBadge', { count: assignedOpenCount, role: staffRole })}
           </span>
         </div>
       </div>
@@ -196,7 +194,7 @@ export const StaffSupportInboxPage: React.FC = () => {
               ) : (
                 <ShieldAlert className="w-3.5 h-3.5 text-indigo-600" />
               )}
-              <span>My Queue ({staffRole})</span>
+              <span>{t('support.staff.myQueueTab', { role: staffRole })}</span>
             </button>
             <button
               type="button"
@@ -207,7 +205,7 @@ export const StaffSupportInboxPage: React.FC = () => {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              All Tickets ({allTickets.length})
+              {t('support.staff.allTicketsTab', { count: allTickets.length })}
             </button>
           </div>
 
@@ -223,7 +221,11 @@ export const StaffSupportInboxPage: React.FC = () => {
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {status === 'ALL' ? 'All Statuses' : status === 'OPEN' ? 'Open / Active' : 'Resolved'}
+                {status === 'ALL'
+                  ? t('support.staff.filterAll')
+                  : status === 'OPEN'
+                    ? t('support.staff.filterOpen')
+                    : t('support.staff.filterResolved')}
               </button>
             ))}
           </div>
@@ -235,7 +237,7 @@ export const StaffSupportInboxPage: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search candidate, ticket #, or subject..."
+            placeholder={t('support.staff.searchPlaceholder')}
             className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
           />
         </div>
@@ -248,15 +250,15 @@ export const StaffSupportInboxPage: React.FC = () => {
           {filteredTickets.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
               <MessageSquare className="w-8 h-8 text-slate-300 mx-auto" />
-              <p className="text-sm font-bold text-slate-800">No inquiries in this view</p>
+              <p className="text-sm font-bold text-slate-800">{t('support.staff.emptyTitle')}</p>
               <p className="text-xs text-slate-500">
-                Try switching to All Tickets or clearing your filters.
+                {t('support.staff.emptySub')}
               </p>
             </div>
           ) : (
             filteredTickets.map((ticket) => {
               const isSelected = activeTicket?.id === ticket.id;
-              const badge = STATUS_BADGE[ticket.status];
+              const badgeClassName = STATUS_BADGE[ticket.status];
               return (
                 <button
                   key={ticket.id}
@@ -284,9 +286,9 @@ export const StaffSupportInboxPage: React.FC = () => {
                       </span>
                     </div>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badge.className}`}
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClassName}`}
                     >
-                      {badge.label}
+                      {translateSupportStatus(t, ticket.status)}
                     </span>
                   </div>
 
@@ -307,7 +309,7 @@ export const StaffSupportInboxPage: React.FC = () => {
         <div className="lg:col-span-7">
           {!activeTicket ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-400">
-              Select a support inquiry from the list to view details and reply.
+              {t('support.staff.selectPrompt')}
             </div>
           ) : (
             <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-5">
@@ -318,15 +320,15 @@ export const StaffSupportInboxPage: React.FC = () => {
                       {activeTicket.ticketNo}
                     </span>
                     <span className="text-xs font-semibold text-slate-500">
-                      {SUPPORT_CATEGORY_META[activeTicket.category].label}
+                      {translateSupportCategory(t, activeTicket.category)}
                     </span>
                   </div>
                   <span
                     className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                      STATUS_BADGE[activeTicket.status].className
+                      STATUS_BADGE[activeTicket.status]
                     }`}
                   >
-                    {STATUS_BADGE[activeTicket.status].label}
+                    {translateSupportStatus(t, activeTicket.status)}
                   </span>
                 </div>
 
@@ -343,7 +345,7 @@ export const StaffSupportInboxPage: React.FC = () => {
                   {activeTicket.referenceNo && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-700 font-medium">
                       <FileText className="w-3 h-3 text-slate-400" />
-                      Ref: {activeTicket.referenceNo}
+                      {t('support.staff.refLabel', { ref: activeTicket.referenceNo })}
                     </span>
                   )}
                 </div>
@@ -353,7 +355,7 @@ export const StaffSupportInboxPage: React.FC = () => {
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] text-slate-400">
                   <span className="font-bold uppercase tracking-wider text-slate-600">
-                    Candidate Inquiry
+                    {t('support.staff.candidateInquiry')}
                   </span>
                   <span>{activeTicket.createdAt}</span>
                 </div>
@@ -366,10 +368,12 @@ export const StaffSupportInboxPage: React.FC = () => {
               <form onSubmit={handleRespond} className="space-y-3.5 pt-1">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <label className="text-xs font-bold text-slate-800">
-                    Official {staffRole} Response
+                    {t('support.staff.officialResponseLabel', { role: staffRole })}
                   </label>
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-500 font-medium">Set Status:</span>
+                    <span className="text-slate-500 font-medium">
+                      {t('support.staff.setStatusLabel')}
+                    </span>
                     <select
                       value={replyStatus}
                       onChange={(e) =>
@@ -379,9 +383,9 @@ export const StaffSupportInboxPage: React.FC = () => {
                       }
                       className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500"
                     >
-                      <option value="IN_PROGRESS">In Progress</option>
-                      <option value="RESOLVED">Resolved</option>
-                      <option value="OPEN">Keep Open</option>
+                      <option value="IN_PROGRESS">{translateSupportStatus(t, 'IN_PROGRESS')}</option>
+                      <option value="RESOLVED">{translateSupportStatus(t, 'RESOLVED')}</option>
+                      <option value="OPEN">{t('support.staff.keepOpenOption')}</option>
                     </select>
                   </div>
                 </div>
@@ -393,22 +397,25 @@ export const StaffSupportInboxPage: React.FC = () => {
                   onChange={(e) =>
                     handleUpdateDraft(activeTicket.id, { reply: e.target.value })
                   }
-                  placeholder="Write a clear response for the candidate (this updates their Helpdesk page and sends them a notification)..."
+                  placeholder={t('support.staff.replyPlaceholder')}
                   className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-800 resize-none"
                 />
 
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[11px] text-slate-400">
                     {activeTicket.respondedBy
-                      ? `Last updated by ${activeTicket.respondedBy} (${activeTicket.updatedAt})`
-                      : 'Applicant will be notified immediately on submit.'}
+                      ? t('support.staff.lastUpdatedBy', {
+                          name: activeTicket.respondedBy,
+                          date: activeTicket.updatedAt,
+                        })
+                      : t('support.staff.notifyHint')}
                   </span>
                   <button
                     type="submit"
                     className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    Send Reply & Update
+                    {t('support.staff.sendReplyBtn')}
                   </button>
                 </div>
               </form>

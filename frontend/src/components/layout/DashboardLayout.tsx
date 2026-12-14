@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { translateBreadcrumbSegment } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../common/EdlJobPortalLogo';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { NotificationModal } from './NotificationModal';
@@ -303,12 +304,14 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
 
   // Generate breadcrumb from path
   const currentPathSegments = location.pathname.split('/').filter(Boolean);
-  const breadcrumbSection = currentPathSegments[0]
-    ? currentPathSegments[0].toUpperCase()
-    : 'PORTAL';
-  const breadcrumbPage = currentPathSegments[1]
-    ? currentPathSegments[1].charAt(0).toUpperCase() + currentPathSegments[1].slice(1)
-    : 'Overview';
+  const breadcrumbSection = translateBreadcrumbSegment(
+    t,
+    currentPathSegments[0] || 'portal'
+  );
+  const breadcrumbPage = translateBreadcrumbSegment(
+    t,
+    currentPathSegments[1] || 'overview'
+  );
 
   return (
     <div className="h-screen overflow-hidden bg-[#e5ecf4] flex flex-col selection:bg-sky-500 selection:text-white">
@@ -320,7 +323,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
           <button
             onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
             className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition cursor-pointer"
-            title="Toggle Sidebar"
+            title={t('nav.toggleSidebar')}
           >
             {isSidebarCollapsed ? (
               <ChevronRight className="w-4 h-4" />
@@ -356,8 +359,8 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
               }`}
             title={
               notifsEnabled
-                ? 'Notifications (Enabled)'
-                : 'Notifications Muted — Click to turn on'
+                ? t('nav.notificationsEnabled')
+                : t('nav.notificationsMuted')
             }
           >
             {notifsEnabled ? (
@@ -463,7 +466,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
                     type="button"
                     onClick={() => supportRoute && navigate(supportRoute)}
                     className="w-full p-2 flex justify-center text-slate-400 hover:text-sky-600 cursor-pointer"
-                    title="Help & Support: 1987"
+                    title={t('nav.helpSupportTooltip')}
                   >
                     <HelpCircle className="w-4 h-4" />
                   </button>
@@ -484,7 +487,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             ) : (
               <div className="min-h-[55vh] flex flex-col items-center justify-center gap-3 text-slate-500">
                 <div className="w-8 h-8 rounded-full border-3 border-sky-200 border-t-sky-600 animate-spin" />
-                <p className="text-xs font-semibold">Loading live portal data from PostgreSQL...</p>
+                <p className="text-xs font-semibold">{t('nav.loadingPortalData')}</p>
               </div>
             )}
           </div>
@@ -518,14 +521,14 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
               </p>
             )}
             <span className="inline-block text-[10px] font-semibold text-sky-600 mt-1">
-              Click to view →
+              {t('nav.clickToView')}
             </span>
           </button>
           <button
             type="button"
             onClick={() => setForegroundPushToast(null)}
             className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
-            aria-label="Dismiss notification"
+            aria-label={t('nav.dismissNotification')}
           >
             <X className="w-4 h-4" />
           </button>

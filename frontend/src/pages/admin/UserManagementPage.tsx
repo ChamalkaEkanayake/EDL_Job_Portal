@@ -24,71 +24,69 @@ import {
   appendAuditLog,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateRoleLabel, translateUserStatus } from '../../i18n/helpers';
 import type { UserRole } from '../../types';
 
 type RoleFilter = 'ALL' | UserRole;
 type StatusFilter = 'ALL' | 'Active' | 'Suspended';
 
-const ROLE_BADGE_MAP: Record<UserRole, { bg: string; text: string; label: string }> = {
+const ROLE_BADGE_STYLE: Record<UserRole, { bg: string; text: string }> = {
   ADMIN: {
     bg: 'bg-purple-50 border-purple-200',
     text: 'text-purple-700',
-    label: 'ADMIN',
   },
   HR: {
     bg: 'bg-sky-50 border-sky-200',
     text: 'text-sky-700',
-    label: 'HR',
   },
   DIRECTOR: {
     bg: 'bg-indigo-50 border-indigo-200',
     text: 'text-indigo-700',
-    label: 'DIRECTOR',
   },
   APPLICANT: {
     bg: 'bg-slate-100 border-slate-200',
     text: 'text-slate-700',
-    label: 'APPLICANT',
   },
 };
 
 const ROLE_PERMISSIONS_MATRIX: {
-  capability: string;
+  capabilityKey: string;
   APPLICANT: boolean;
   HR: boolean;
   DIRECTOR: boolean;
   ADMIN: boolean;
 }[] = [
   {
-    capability: 'Browse Vacancies & Submit Applications',
+    capabilityKey: 'admin.users.capabilities.browseApply',
     APPLICANT: true,
     HR: false,
     DIRECTOR: false,
     ADMIN: false,
   },
   {
-    capability: 'Create, Publish & Close Job Vacancies',
+    capabilityKey: 'admin.users.capabilities.manageVacancies',
     APPLICANT: false,
     HR: true,
     DIRECTOR: false,
     ADMIN: false,
   },
   {
-    capability: 'Screen Applications, Request Docs & Shortlist',
+    capabilityKey: 'admin.users.capabilities.screenShortlist',
     APPLICANT: false,
     HR: true,
     DIRECTOR: false,
     ADMIN: false,
   },
   {
-    capability: 'Final Board Approval / Rejection with Remarks',
+    capabilityKey: 'admin.users.capabilities.boardDecision',
     APPLICANT: false,
     HR: false,
     DIRECTOR: true,
     ADMIN: false,
   },
   {
-    capability: 'Manage Users, Roles, Divisions & Audit Logs',
+    capabilityKey: 'admin.users.capabilities.adminConsole',
     APPLICANT: false,
     HR: false,
     DIRECTOR: false,
@@ -98,6 +96,7 @@ const ROLE_PERMISSIONS_MATRIX: {
 
 export const UserManagementPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
 
   const [users, setUsers] = useState<SystemUser[]>(() => getSystemUsers());
 
@@ -200,7 +199,7 @@ export const UserManagementPage: React.FC = () => {
     if (!addForm.name.trim() || !cleanEmail) return;
 
     if (users.some((u) => u.email.toLowerCase() === cleanEmail)) {
-      showToast(`An account with email "${cleanEmail}" already exists.`, 'error');
+      showToast(t('admin.users.errDuplicateEmail', { email: cleanEmail }), 'error');
       return;
     }
 
@@ -217,7 +216,11 @@ export const UserManagementPage: React.FC = () => {
 
     persistUsers(
       [newUser, ...users],
-      `Created ${newUser.role} account for ${newUser.name} (${newUser.email}).`
+      t('admin.users.createdToast', {
+        role: translateRoleLabel(t, newUser.role),
+        name: newUser.name,
+        email: newUser.email,
+      })
     );
     appendAuditLog({
       actorName: currentUser?.name || 'System Admin',
@@ -244,7 +247,7 @@ export const UserManagementPage: React.FC = () => {
 
     const isSelf = currentUser?.email?.toLowerCase() === editingUser.email.toLowerCase();
     if (isSelf && editStatus === 'Suspended') {
-      showToast('You cannot suspend your own currently active Admin session.', 'error');
+      showToast(t('admin.users.errSelfSuspendEdit'), 'error');
       return;
     }
 
@@ -255,7 +258,11 @@ export const UserManagementPage: React.FC = () => {
     );
     persistUsers(
       next,
-      `Updated access profile for ${editingUser.name} (${editRole} • ${editStatus}).`
+      t('admin.users.updatedToast', {
+        name: editingUser.name,
+        role: translateRoleLabel(t, editRole),
+        status: translateUserStatus(t, editStatus),
+      })
     );
     appendAuditLog({
       actorName: currentUser?.name || 'System Admin',
@@ -272,7 +279,7 @@ export const UserManagementPage: React.FC = () => {
   const handleToggleStatus = (user: SystemUser) => {
     const isSelf = currentUser?.email?.toLowerCase() === user.email.toLowerCase();
     if (isSelf && user.status === 'Active') {
-      showToast('You cannot suspend your own active Admin account.', 'error');
+      showToast(t('admin.users.errSelfSuspendToggle'), 'error');
       return;
     }
 
@@ -282,7 +289,7 @@ export const UserManagementPage: React.FC = () => {
     }
 
     const next = users.map((u) => (u.id === user.id ? { ...u, status: 'Active' as const } : u));
-    persistUsers(next, `Reactivated account for ${user.name}.`);
+    persistUsers(next, t('admin.users.reactivatedToast', { name: user.name }));
     appendAuditLog({
       actorName: currentUser?.name || 'System Admin',
       actorRole: currentUser?.role || 'ADMIN',
@@ -299,7 +306,7 @@ export const UserManagementPage: React.FC = () => {
     const next = users.map((u) =>
       u.id === pendingSuspendUser.id ? { ...u, status: 'Suspended' as const } : u
     );
-    persistUsers(next, `Account for ${pendingSuspendUser.name} has been suspended.`);
+    persistUsers(next, t('admin.users.suspendedToast', { name: pendingSuspendUser.name }));
     appendAuditLog({
       actorName: currentUser?.name || 'System Admin',
       actorRole: currentUser?.role || 'ADMIN',
@@ -313,11 +320,11 @@ export const UserManagementPage: React.FC = () => {
   };
 
   const roleTabs: { id: RoleFilter; label: string }[] = [
-    { id: 'ALL', label: 'All Users' },
-    { id: 'ADMIN', label: 'Admins' },
-    { id: 'HR', label: 'HR Staff' },
-    { id: 'DIRECTOR', label: 'Director Board' },
-    { id: 'APPLICANT', label: 'Applicants' },
+    { id: 'ALL', label: t('admin.users.tabAll') },
+    { id: 'ADMIN', label: t('admin.users.tabAdmin') },
+    { id: 'HR', label: t('admin.users.tabHr') },
+    { id: 'DIRECTOR', label: t('admin.users.tabDirector') },
+    { id: 'APPLICANT', label: t('admin.users.tabApplicant') },
   ];
 
   return (
@@ -326,10 +333,10 @@ export const UserManagementPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            User & Role Management
+            {t('admin.users.title')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Provision internal HR & Director Board accounts, assign division scopes, and manage portal access.
+            {t('admin.users.subtitle')}
           </p>
         </div>
 
@@ -339,7 +346,7 @@ export const UserManagementPage: React.FC = () => {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer self-start sm:self-auto"
         >
           <UserPlus className="w-3.5 h-3.5" />
-          <span>Add Staff / Board User</span>
+          <span>{t('admin.users.addUserBtn')}</span>
         </button>
       </div>
 
@@ -376,8 +383,8 @@ export const UserManagementPage: React.FC = () => {
           <div className="flex items-start sm:items-center gap-2.5 text-rose-900">
             <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              Suspend portal access for <strong>{pendingSuspendUser.name}</strong> (
-              {pendingSuspendUser.email})? They will be unable to sign in until reactivated.
+              {t('admin.users.suspendConfirmPrefix')} <strong>{pendingSuspendUser.name}</strong> (
+              {pendingSuspendUser.email}){t('admin.users.suspendConfirmSuffix')}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
@@ -386,14 +393,14 @@ export const UserManagementPage: React.FC = () => {
               onClick={() => setPendingSuspendUser(null)}
               className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold cursor-pointer"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="button"
               onClick={confirmSuspend}
               className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer"
             >
-              Confirm Suspend
+              {t('admin.users.confirmSuspendBtn')}
             </button>
           </div>
         </div>
@@ -404,40 +411,40 @@ export const UserManagementPage: React.FC = () => {
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Total Users
+              {t('admin.users.cardTotalTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{counts.total}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">All registered portal accounts</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.users.cardTotalSub')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Staff & Board
+              {t('admin.users.cardStaffTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <Shield className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{counts.internalStaff}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">HR, Directors & Admins</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.users.cardStaffSub')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Applicants
+              {t('admin.users.cardApplicantsTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{counts.applicants}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">External candidate profiles</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.users.cardApplicantsSub')}</p>
         </div>
 
         <div
@@ -449,7 +456,7 @@ export const UserManagementPage: React.FC = () => {
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Suspended
+              {t('admin.users.cardSuspendedTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
               <Ban className="w-4 h-4" />
@@ -457,7 +464,9 @@ export const UserManagementPage: React.FC = () => {
           </div>
           <div className="text-2xl font-black text-rose-700">{counts.suspended}</div>
           <p className="text-[11px] text-rose-800/80 mt-0.5">
-            {counts.suspended > 0 ? 'Restricted access accounts' : 'All accounts active'}
+            {counts.suspended > 0
+              ? t('admin.users.cardSuspendedSubRestricted')
+              : t('admin.users.cardSuspendedSubActive')}
           </p>
         </div>
       </div>
@@ -471,7 +480,7 @@ export const UserManagementPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by full name, email address, or division..."
+              placeholder={t('admin.users.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
             />
           </div>
@@ -481,9 +490,9 @@ export const UserManagementPage: React.FC = () => {
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
             className="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-700 font-medium cursor-pointer"
           >
-            <option value="ALL">All Statuses</option>
-            <option value="Active">Active Only</option>
-            <option value="Suspended">Suspended Only</option>
+            <option value="ALL">{t('admin.users.statusAll')}</option>
+            <option value="Active">{t('admin.users.statusActiveOnly')}</option>
+            <option value="Suspended">{t('admin.users.statusSuspendedOnly')}</option>
           </select>
         </div>
 
@@ -521,24 +530,24 @@ export const UserManagementPage: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
-                <th className="py-3.5 px-5 font-bold">User</th>
-                <th className="py-3.5 px-4 font-bold">Role</th>
-                <th className="py-3.5 px-4 font-bold">Division / Scope</th>
-                <th className="py-3.5 px-4 font-bold">Status</th>
-                <th className="py-3.5 px-4 font-bold">Last Active</th>
-                <th className="py-3.5 px-5 font-bold text-right">Actions</th>
+                <th className="py-3.5 px-5 font-bold">{t('admin.users.colUser')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('admin.users.colRole')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('admin.users.colDivision')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('admin.users.colStatus')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('admin.users.colLastActive')}</th>
+                <th className="py-3.5 px-5 font-bold text-right">{t('admin.users.colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredUsers.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-slate-500">
-                    No user accounts match your current filters.
+                    {t('admin.users.emptyUsers')}
                   </td>
                 </tr>
               ) : (
                 filteredUsers.map((user) => {
-                  const badge = ROLE_BADGE_MAP[user.role];
+                  const badge = ROLE_BADGE_STYLE[user.role];
                   const isSelf =
                     currentUser?.email?.toLowerCase() === user.email.toLowerCase();
 
@@ -554,7 +563,7 @@ export const UserManagementPage: React.FC = () => {
                               <span className="truncate">{user.name}</span>
                               {isSelf && (
                                 <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">
-                                  You
+                                  {t('admin.users.youBadge')}
                                 </span>
                               )}
                             </p>
@@ -567,7 +576,7 @@ export const UserManagementPage: React.FC = () => {
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-md border text-[10px] font-bold ${badge.bg} ${badge.text}`}
                         >
-                          {badge.label}
+                          {translateRoleLabel(t, user.role)}
                         </span>
                       </td>
 
@@ -588,7 +597,7 @@ export const UserManagementPage: React.FC = () => {
                               user.status === 'Active' ? 'bg-emerald-500' : 'bg-rose-500'
                             }`}
                           />
-                          {user.status}
+                          {translateUserStatus(t, user.status)}
                         </span>
                       </td>
 
@@ -602,7 +611,7 @@ export const UserManagementPage: React.FC = () => {
                             type="button"
                             onClick={() => openEditModal(user)}
                             className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-sky-700 hover:border-sky-200 transition cursor-pointer"
-                            title="Edit Role & Division"
+                            title={t('admin.users.tipEdit')}
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -610,11 +619,11 @@ export const UserManagementPage: React.FC = () => {
                             type="button"
                             onClick={() =>
                               showToast(
-                                `Password reset instructions queued for ${user.email}.`
+                                t('admin.users.resetSentToast', { email: user.email })
                               )
                             }
                             className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-indigo-700 hover:border-indigo-200 transition cursor-pointer"
-                            title="Send Password Reset"
+                            title={t('admin.users.tipReset')}
                           >
                             <KeyRound className="w-3.5 h-3.5" />
                           </button>
@@ -627,7 +636,9 @@ export const UserManagementPage: React.FC = () => {
                                 : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'
                             }`}
                             title={
-                              user.status === 'Active' ? 'Suspend Account' : 'Reactivate Account'
+                              user.status === 'Active'
+                                ? t('admin.users.tipSuspend')
+                                : t('admin.users.tipReactivate')
                             }
                           >
                             {user.status === 'Active' ? (
@@ -653,10 +664,10 @@ export const UserManagementPage: React.FC = () => {
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Lock className="w-4 h-4 text-sky-600" />
-              <span>Role Permissions Matrix</span>
+              <span>{t('admin.users.matrixTitle')}</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Standard RBAC policy enforced across Electricity Distribution Lanka (EDL) recruitment workflows.
+              {t('admin.users.matrixSubtitle')}
             </p>
           </div>
         </div>
@@ -665,17 +676,19 @@ export const UserManagementPage: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
-                <th className="py-2.5 px-4 font-bold">Portal Capability</th>
-                <th className="py-2.5 px-4 font-bold text-center">Applicant</th>
-                <th className="py-2.5 px-4 font-bold text-center">HR Staff</th>
-                <th className="py-2.5 px-4 font-bold text-center">Director Board</th>
-                <th className="py-2.5 px-4 font-bold text-center">System Admin</th>
+                <th className="py-2.5 px-4 font-bold">{t('admin.users.colCapability')}</th>
+                <th className="py-2.5 px-4 font-bold text-center">{t('admin.users.colApplicant')}</th>
+                <th className="py-2.5 px-4 font-bold text-center">{t('admin.users.colHr')}</th>
+                <th className="py-2.5 px-4 font-bold text-center">{t('admin.users.colDirector')}</th>
+                <th className="py-2.5 px-4 font-bold text-center">{t('admin.users.colAdmin')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {ROLE_PERMISSIONS_MATRIX.map((row) => (
-                <tr key={row.capability} className="hover:bg-slate-50/60">
-                  <td className="py-2.5 px-4 font-medium text-slate-800">{row.capability}</td>
+                <tr key={row.capabilityKey} className="hover:bg-slate-50/60">
+                  <td className="py-2.5 px-4 font-medium text-slate-800">
+                    {t(row.capabilityKey)}
+                  </td>
                   {(['APPLICANT', 'HR', 'DIRECTOR', 'ADMIN'] as const).map((r) => (
                     <td key={r} className="py-2.5 px-4 text-center">
                       {row[r] ? (
@@ -703,9 +716,9 @@ export const UserManagementPage: React.FC = () => {
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Add Staff / Board User</h3>
+                <h3 className="text-base font-bold text-slate-900">{t('admin.users.addModalTitle')}</h3>
                 <p className="text-[11px] text-slate-500">
-                  Provision an internal EDL portal account
+                  {t('admin.users.addModalSub')}
                 </p>
               </div>
               <button
@@ -719,33 +732,37 @@ export const UserManagementPage: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {t('admin.users.fullNameLabel')}
+                </label>
                 <input
                   type="text"
                   required
                   value={addForm.name}
                   onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
-                  placeholder="e.g. Eng. Ruwan Bandara"
+                  placeholder={t('admin.users.fullNamePlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Official EDL Email *
+                  {t('admin.users.emailLabel')}
                 </label>
                 <input
                   type="email"
                   required
                   value={addForm.email}
                   onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
-                  placeholder="e.g. ruwan.hr@edl.lk"
+                  placeholder={t('admin.users.emailPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">System Role *</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {t('admin.users.systemRoleLabel')}
+                </label>
                 <select
                   value={addForm.role}
                   onChange={(e) => {
@@ -763,15 +780,15 @@ export const UserManagementPage: React.FC = () => {
                   }}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white cursor-pointer"
                 >
-                  <option value="HR">HR Staff (Recruitment Management)</option>
-                  <option value="DIRECTOR">Director Board Member</option>
-                  <option value="ADMIN">System Administrator</option>
+                  <option value="HR">{t('admin.users.roleOptHr')}</option>
+                  <option value="DIRECTOR">{t('admin.users.roleOptDirector')}</option>
+                  <option value="ADMIN">{t('admin.users.roleOptAdmin')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Assigned Division *
+                  {t('admin.users.assignedDivisionLabel')}
                 </label>
                 <select
                   value={addForm.department}
@@ -793,13 +810,13 @@ export const UserManagementPage: React.FC = () => {
                 onClick={() => setIsAddOpen(false)}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer"
               >
-                Create Account
+                {t('admin.users.createAccountBtn')}
               </button>
             </div>
           </form>
@@ -815,7 +832,7 @@ export const UserManagementPage: React.FC = () => {
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Edit Role & Access</h3>
+                <h3 className="text-base font-bold text-slate-900">{t('admin.users.editModalTitle')}</h3>
                 <p className="text-[11px] text-slate-500">
                   {editingUser.name} ({editingUser.email})
                 </p>
@@ -831,22 +848,24 @@ export const UserManagementPage: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Role</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {t('admin.users.roleLabel')}
+                </label>
                 <select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value as UserRole)}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white cursor-pointer"
                 >
-                  <option value="APPLICANT">APPLICANT</option>
-                  <option value="HR">HR</option>
-                  <option value="DIRECTOR">DIRECTOR</option>
-                  <option value="ADMIN">ADMIN</option>
+                  <option value="APPLICANT">{translateRoleLabel(t, 'APPLICANT')}</option>
+                  <option value="HR">{translateRoleLabel(t, 'HR')}</option>
+                  <option value="DIRECTOR">{translateRoleLabel(t, 'DIRECTOR')}</option>
+                  <option value="ADMIN">{translateRoleLabel(t, 'ADMIN')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Assigned Division
+                  {t('admin.users.editDivisionLabel')}
                 </label>
                 <select
                   value={editDept}
@@ -863,15 +882,15 @@ export const UserManagementPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Account Status
+                  {t('admin.users.accountStatusLabel')}
                 </label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as 'Active' | 'Suspended')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white cursor-pointer"
                 >
-                  <option value="Active">Active</option>
-                  <option value="Suspended">Suspended</option>
+                  <option value="Active">{translateUserStatus(t, 'Active')}</option>
+                  <option value="Suspended">{translateUserStatus(t, 'Suspended')}</option>
                 </select>
               </div>
             </div>
@@ -882,13 +901,13 @@ export const UserManagementPage: React.FC = () => {
                 onClick={() => setEditingUser(null)}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer"
               >
-                Save Changes
+                {t('common.save')}
               </button>
             </div>
           </form>

@@ -134,7 +134,7 @@ export const CandidateProfilePage: React.FC = () => {
         if (message) showToast(message, 'success');
       })
       .catch(() => {
-        showToast('Saved locally, but could not sync to PostgreSQL backend.', 'error');
+        showToast(t('profile.savedSyncError'), 'error');
       });
   };
 
@@ -155,7 +155,7 @@ export const CandidateProfilePage: React.FC = () => {
   }, [profile]);
 
   const totalExperienceYears = useMemo(() => {
-    if (profile.experience.length === 0) return '0 yrs';
+    if (profile.experience.length === 0) return t('profile.yrsZero');
     let totalMonths = 0;
     const now = anchorDate;
     profile.experience.forEach((exp) => {
@@ -171,12 +171,14 @@ export const CandidateProfilePage: React.FC = () => {
       if (diff > 0) totalMonths += diff;
     });
     const years = (totalMonths / 12).toFixed(1);
-    return `${years.endsWith('.0') ? years.slice(0, -2) : years}+ yrs`;
-  }, [profile.experience, anchorDate]);
+    return t('profile.yrsValue', {
+      years: years.endsWith('.0') ? years.slice(0, -2) : years,
+    });
+  }, [profile.experience, anchorDate, t]);
 
   const handleSavePersonal = (e: React.FormEvent) => {
     e.preventDefault();
-    persistProfile(profile, 'Personal and contact details saved successfully.');
+    persistProfile(profile, t('profile.personalSavedToast'));
   };
 
   const handleConfirmMapLocation = (loc: SelectedMapLocation) => {
@@ -188,7 +190,7 @@ export const CandidateProfilePage: React.FC = () => {
       latitude: loc.latitude,
       longitude: loc.longitude,
     };
-    persistProfile(next, 'Location selected from map and saved to your profile.');
+    persistProfile(next, t('profile.mapLocationSavedToast'));
     setMapModalOpen(false);
   };
 
@@ -231,7 +233,7 @@ export const CandidateProfilePage: React.FC = () => {
 
     persistProfile(
       { ...profile, education: updatedList },
-      editingEdu ? 'Qualification updated.' : 'New qualification added to your profile.'
+      editingEdu ? t('profile.qualUpdatedToast') : t('profile.qualAddedToast')
     );
     setEduModalOpen(false);
   };
@@ -239,7 +241,7 @@ export const CandidateProfilePage: React.FC = () => {
   const handleDeleteEdu = (id: string) => {
     persistProfile(
       { ...profile, education: profile.education.filter((e) => e.id !== id) },
-      'Qualification removed.'
+      t('profile.qualRemovedToast')
     );
   };
 
@@ -287,7 +289,7 @@ export const CandidateProfilePage: React.FC = () => {
 
     persistProfile(
       { ...profile, experience: updatedList },
-      editingExp ? 'Work experience updated.' : 'Work experience added to your profile.'
+      editingExp ? t('profile.expUpdatedToast') : t('profile.expAddedToast')
     );
     setExpModalOpen(false);
   };
@@ -295,7 +297,7 @@ export const CandidateProfilePage: React.FC = () => {
   const handleDeleteExp = (id: string) => {
     persistProfile(
       { ...profile, experience: profile.experience.filter((e) => e.id !== id) },
-      'Work experience entry removed.'
+      t('profile.expRemovedToast')
     );
   };
 
@@ -305,7 +307,7 @@ export const CandidateProfilePage: React.FC = () => {
     if (!file) return;
     const maxBytes = portalSettings.maxUploadSizeMb * 1024 * 1024;
     if (file.size > maxBytes) {
-      showToast(`File size must be under ${portalSettings.maxUploadSizeMb}MB (Portal Policy).`, 'error');
+      showToast(t('profile.fileTooLargeToast', { max: portalSettings.maxUploadSizeMb }), 'error');
       return;
     }
 
@@ -325,7 +327,10 @@ export const CandidateProfilePage: React.FC = () => {
         : doc
     );
 
-    persistProfile({ ...profile, documents: updatedDocs }, `"${file.name}" uploaded to Document Vault.`);
+    persistProfile(
+      { ...profile, documents: updatedDocs },
+      t('profile.docUploadedToast', { file: file.name })
+    );
   };
 
   const handleRemoveDocument = (docId: string) => {
@@ -334,22 +339,22 @@ export const CandidateProfilePage: React.FC = () => {
         ? { ...doc, fileName: undefined, uploadedDate: undefined, fileSize: undefined }
         : doc
     );
-    persistProfile({ ...profile, documents: updatedDocs }, 'Document removed from vault.');
+    persistProfile({ ...profile, documents: updatedDocs }, t('profile.docRemovedToast'));
   };
 
   // Password Change handler
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPw || !newPw || !confirmPw) {
-      showToast('Please fill in all password fields.', 'error');
+      showToast(t('profile.pwFillAllErr'), 'error');
       return;
     }
     if (newPw.length < 6) {
-      showToast('New password must be at least 6 characters long.', 'error');
+      showToast(t('profile.pwTooShortErr'), 'error');
       return;
     }
     if (newPw !== confirmPw) {
-      showToast('New password and confirmation do not match.', 'error');
+      showToast(t('profile.pwMismatchErr'), 'error');
       return;
     }
     try {
@@ -357,29 +362,29 @@ export const CandidateProfilePage: React.FC = () => {
       setCurrentPw('');
       setNewPw('');
       setConfirmPw('');
-      showToast('Password updated in PostgreSQL successfully.', 'success');
+      showToast(t('profile.pwUpdatedToast'), 'success');
     } catch {
-      showToast('Current password is incorrect or backend could not be reached.', 'error');
+      showToast(t('profile.pwUpdateErr'), 'error');
     }
   };
 
   const tabs: { id: ProfileTab; label: string; icon: React.ReactNode; badge?: string | number }[] = [
-    { id: 'PERSONAL', label: 'Personal Details', icon: <User className="w-4 h-4" /> },
+    { id: 'PERSONAL', label: t('profile.tabs.personal'), icon: <User className="w-4 h-4" /> },
     {
       id: 'EDUCATION',
-      label: 'Education & Qualifications',
+      label: t('profile.tabs.education'),
       icon: <GraduationCap className="w-4 h-4" />,
       badge: profile.education.length,
     },
     {
       id: 'EXPERIENCE',
-      label: 'Work Experience',
+      label: t('profile.tabs.experience'),
       icon: <Briefcase className="w-4 h-4" />,
       badge: profile.experience.length,
     },
     {
       id: 'DOCUMENTS',
-      label: 'Document Vault & Security',
+      label: t('profile.tabs.documents'),
       icon: <FolderLock className="w-4 h-4" />,
       badge: `${profile.documents.filter((d) => d.fileName).length}/${profile.documents.length}`,
     },
@@ -459,7 +464,7 @@ export const CandidateProfilePage: React.FC = () => {
                 </h2>
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <ShieldCheck className="w-3 h-3" />
-                  {completeness >= 80 ? 'Profile Ready' : 'Needs Details'}
+                  {completeness >= 80 ? t('profile.profileReady') : t('profile.needsDetails')}
                 </span>
               </div>
 
@@ -470,7 +475,7 @@ export const CandidateProfilePage: React.FC = () => {
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-                  NIC: <strong className="text-slate-700">{profile.nic}</strong>
+                  {t('profile.nicLabel')} <strong className="text-slate-700">{profile.nic}</strong>
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
@@ -478,7 +483,8 @@ export const CandidateProfilePage: React.FC = () => {
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Briefcase className="w-3.5 h-3.5 text-slate-400" />
-                  Experience: <strong className="text-slate-700">{totalExperienceYears}</strong>
+                  {t('profile.experienceLabel')}{' '}
+                  <strong className="text-slate-700">{totalExperienceYears}</strong>
                 </span>
               </div>
             </div>
@@ -487,7 +493,7 @@ export const CandidateProfilePage: React.FC = () => {
           {/* Right: Live Profile Completeness Meter */}
           <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 lg:w-80 shrink-0">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-bold text-slate-700">Profile Completeness</span>
+              <span className="font-bold text-slate-700">{t('profile.profileCompleteness')}</span>
               <span
                 className={`font-black ${
                   completeness === 100
@@ -514,8 +520,11 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
             <p className="text-[11px] text-slate-500 mt-1.5">
               {completeness === 100
-                ? 'All profile sections & documents verified!'
-                : `${uploadedDocsCount}/${profile.documents.length} vault documents uploaded`}
+                ? t('profile.allVerifiedMsg')
+                : t('profile.vaultDocsProgress', {
+                    uploaded: uploadedDocsCount,
+                    total: profile.documents.length,
+                  })}
             </p>
           </div>
         </div>
@@ -559,16 +568,16 @@ export const CandidateProfilePage: React.FC = () => {
           className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-6"
         >
           <div>
-            <h3 className="text-base font-bold text-slate-900">Identity & Contact Information</h3>
+            <h3 className="text-base font-bold text-slate-900">{t('profile.identityHeading')}</h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Ensure your full name and NIC match your official certified certificates.
+              {t('profile.identitySub')}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Full Name (as per NIC) *
+                {t('profile.fullNameLabel')}
               </label>
               <input
                 type="text"
@@ -581,21 +590,21 @@ export const CandidateProfilePage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                NIC Number *
+                {t('profile.nicFieldLabel')}
               </label>
               <input
                 type="text"
                 required
                 value={profile.nic}
                 onChange={(e) => setProfile({ ...profile, nic: e.target.value })}
-                placeholder="e.g. 199724501892 or 972451892V"
+                placeholder={t('profile.nicPlaceholder')}
                 className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Date of Birth *
+                {t('profile.dobLabel')}
               </label>
               <input
                 type="date"
@@ -607,7 +616,9 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Gender</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                {t('profile.genderLabel')}
+              </label>
               <select
                 value={profile.gender}
                 onChange={(e) =>
@@ -618,15 +629,15 @@ export const CandidateProfilePage: React.FC = () => {
                 }
                 className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 cursor-pointer"
               >
-                <option value="Female">Female</option>
-                <option value="Male">Male</option>
-                <option value="Prefer not to say">Prefer not to say</option>
+                <option value="Female">{t('profile.genderFemale')}</option>
+                <option value="Male">{t('profile.genderMale')}</option>
+                <option value="Prefer not to say">{t('profile.genderPreferNot')}</option>
               </select>
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Primary Email (Registered)
+                {t('profile.primaryEmailLabel')}
               </label>
               <input
                 type="email"
@@ -638,7 +649,7 @@ export const CandidateProfilePage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Mobile Phone Number *
+                {t('profile.mobileLabel')}
               </label>
               <div className="relative">
                 <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -655,13 +666,16 @@ export const CandidateProfilePage: React.FC = () => {
             <div className="md:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label className="block text-xs font-bold text-slate-700">
-                  Permanent Residential Address *
+                  {t('profile.addressLabel')}
                 </label>
                 <div className="flex items-center gap-2">
                   {typeof profile.latitude === 'number' && typeof profile.longitude === 'number' && (
                     <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <CheckCircle2 className="w-3 h-3" />
-                      Pinned ({profile.latitude.toFixed(4)}, {profile.longitude.toFixed(4)})
+                      {t('profile.pinnedBadge', {
+                        lat: profile.latitude.toFixed(4),
+                        lng: profile.longitude.toFixed(4),
+                      })}
                     </span>
                   )}
                   <button
@@ -670,7 +684,7 @@ export const CandidateProfilePage: React.FC = () => {
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-[11px] font-semibold transition cursor-pointer"
                   >
                     <MapPin className="w-3.5 h-3.5" />
-                    <span>Select on Map</span>
+                    <span>{t('profile.selectOnMapBtn')}</span>
                   </button>
                 </div>
               </div>
@@ -684,7 +698,9 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">District *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                {t('profile.districtLabel')}
+              </label>
               <input
                 type="text"
                 required
@@ -695,7 +711,9 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Province *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                {t('profile.provinceLabel')}
+              </label>
               <select
                 value={profile.province}
                 onChange={(e) => setProfile({ ...profile, province: e.target.value })}
@@ -711,13 +729,13 @@ export const CandidateProfilePage: React.FC = () => {
 
             <div className="md:col-span-2">
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Professional Summary / Bio
+                {t('profile.bioLabel')}
               </label>
               <textarea
                 rows={3}
                 value={profile.bio}
                 onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                placeholder="Summarize your core qualifications, certifications, and engineering/professional focus..."
+                placeholder={t('profile.bioPlaceholder')}
                 className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
               />
             </div>
@@ -729,7 +747,7 @@ export const CandidateProfilePage: React.FC = () => {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
-              <span>Save Personal Details</span>
+              <span>{t('profile.savePersonalBtn')}</span>
             </button>
           </div>
         </form>
@@ -741,10 +759,10 @@ export const CandidateProfilePage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-bold text-slate-900">
-                Academic & Professional Qualifications
+                {t('profile.academicHeading')}
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Add degrees, diplomas, A/L results, and professional body memberships (e.g., IESL, CA Sri Lanka).
+                {t('profile.academicSub')}
               </p>
             </div>
             <button
@@ -753,16 +771,16 @@ export const CandidateProfilePage: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer self-start sm:self-auto"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add Qualification</span>
+              <span>{t('profile.addQualBtn')}</span>
             </button>
           </div>
 
           {profile.education.length === 0 ? (
             <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
               <GraduationCap className="w-9 h-9 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-700">No qualifications added yet</p>
+              <p className="text-sm font-bold text-slate-700">{t('profile.noQualTitle')}</p>
               <p className="text-xs text-slate-500 mt-0.5">
-                Add your degrees or diplomas to verify eligibility for EDL vacancies.
+                {t('profile.noQualSub')}
               </p>
             </div>
           ) : (
@@ -797,7 +815,7 @@ export const CandidateProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => openEditEdu(edu)}
                       className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-sky-700 hover:border-sky-200 transition cursor-pointer"
-                      title="Edit qualification"
+                      title={t('profile.editQualTooltip')}
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -805,7 +823,7 @@ export const CandidateProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteEdu(edu.id)}
                       className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
-                      title="Remove qualification"
+                      title={t('profile.removeQualTooltip')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -823,13 +841,13 @@ export const CandidateProfilePage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-slate-900">Work Experience</h3>
+                <h3 className="text-base font-bold text-slate-900">{t('profile.expHeading')}</h3>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-                  {totalExperienceYears} Total
+                  {t('profile.expTotalBadge', { total: totalExperienceYears })}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Detail your relevant engineering, technical, or administrative work history.
+                {t('profile.expSub')}
               </p>
             </div>
             <button
@@ -838,16 +856,16 @@ export const CandidateProfilePage: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer self-start sm:self-auto"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add Experience</span>
+              <span>{t('profile.addExpBtn')}</span>
             </button>
           </div>
 
           {profile.experience.length === 0 ? (
             <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
               <Briefcase className="w-9 h-9 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-700">No work experience recorded</p>
+              <p className="text-sm font-bold text-slate-700">{t('profile.noExpTitle')}</p>
               <p className="text-xs text-slate-500 mt-0.5">
-                Include full-time employment, industrial training, or contract engineering roles.
+                {t('profile.noExpSub')}
               </p>
             </div>
           ) : (
@@ -861,11 +879,14 @@ export const CandidateProfilePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-md">
                         <Calendar className="w-3 h-3 text-slate-400" />
-                        {exp.startDate} — {exp.currentlyWorking ? 'Present' : exp.endDate || 'N/A'}
+                        {exp.startDate} —{' '}
+                        {exp.currentlyWorking
+                          ? t('profile.presentLabel')
+                          : exp.endDate || t('profile.naLabel')}
                       </span>
                       {exp.currentlyWorking && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          Current Role
+                          {t('profile.currentRoleBadge')}
                         </span>
                       )}
                     </div>
@@ -883,7 +904,7 @@ export const CandidateProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => openEditExp(exp)}
                       className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-sky-700 hover:border-sky-200 transition cursor-pointer"
-                      title="Edit experience"
+                      title={t('profile.editExpTooltip')}
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -891,7 +912,7 @@ export const CandidateProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteExp(exp.id)}
                       className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
-                      title="Remove experience"
+                      title={t('profile.removeExpTooltip')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -909,9 +930,9 @@ export const CandidateProfilePage: React.FC = () => {
           {/* Document Vault */}
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-5">
             <div className="pb-4 border-b border-slate-100">
-              <h3 className="text-base font-bold text-slate-900">Saved Document Vault</h3>
+              <h3 className="text-base font-bold text-slate-900">{t('profile.vaultHeading')}</h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Keep certified copies ready here so they can be attached automatically when applying for EDL vacancies.
+                {t('profile.vaultSub')}
               </p>
             </div>
 
@@ -942,7 +963,11 @@ export const CandidateProfilePage: React.FC = () => {
                               : 'bg-slate-100 text-slate-600 border-slate-200'
                           }`}
                         >
-                          {isUploaded ? 'Uploaded' : doc.required ? 'Required' : 'Optional'}
+                          {isUploaded
+                            ? t('profile.uploadedStatus')
+                            : doc.required
+                            ? t('profile.requiredStatus')
+                            : t('profile.optionalStatus')}
                         </span>
                       </div>
 
@@ -953,15 +978,20 @@ export const CandidateProfilePage: React.FC = () => {
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-800 truncate">{doc.fileName}</p>
                             <p className="text-[10px] text-slate-400">
-                              {doc.fileSize} • Uploaded {doc.uploadedDate}
+                              {t('profile.uploadedOnMeta', {
+                                size: doc.fileSize,
+                                date: doc.uploadedDate,
+                              })}
                             </p>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
-                              onClick={() => showToast(`Downloading "${doc.fileName}"...`)}
+                              onClick={() =>
+                                showToast(t('profile.downloadingToast', { file: doc.fileName }))
+                              }
                               className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer"
-                              title="Download file"
+                              title={t('profile.downloadFileTooltip')}
                             >
                               <Download className="w-3.5 h-3.5" />
                             </button>
@@ -969,7 +999,7 @@ export const CandidateProfilePage: React.FC = () => {
                               type="button"
                               onClick={() => handleRemoveDocument(doc.id)}
                               className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                              title="Remove file"
+                              title={t('profile.removeFileTooltip')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -980,7 +1010,9 @@ export const CandidateProfilePage: React.FC = () => {
 
                     <label className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition">
                       <UploadCloud className="w-3.5 h-3.5 text-sky-600" />
-                      <span>{isUploaded ? 'Replace Document' : 'Upload PDF / Scan'}</span>
+                      <span>
+                        {isUploaded ? t('profile.replaceDocBtn') : t('profile.uploadPdfScanBtn')}
+                      </span>
                       <input
                         type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
@@ -1006,10 +1038,10 @@ export const CandidateProfilePage: React.FC = () => {
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Lock className="w-4 h-4 text-sky-600" />
-                  <span>Account Security & Password</span>
+                  <span>{t('profile.securityHeading')}</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Update your EDL Job Portal login password (minimum 8 characters).
+                  {t('profile.securitySub')}
                 </p>
               </div>
               <button
@@ -1018,14 +1050,14 @@ export const CandidateProfilePage: React.FC = () => {
                 className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
               >
                 {showPw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                <span>{showPw ? 'Hide' : 'Show'}</span>
+                <span>{showPw ? t('profile.hidePw') : t('profile.showPw')}</span>
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Current Password
+                  {t('profile.currentPwLabel')}
                 </label>
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -1037,25 +1069,25 @@ export const CandidateProfilePage: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  New Password
+                  {t('profile.newPwLabel')}
                 </label>
                 <input
                   type={showPw ? 'text' : 'password'}
                   value={newPw}
                   onChange={(e) => setNewPw(e.target.value)}
-                  placeholder="Min. 8 characters"
+                  placeholder={t('profile.newPwPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
                 />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Confirm New Password
+                  {t('profile.confirmPwLabel')}
                 </label>
                 <input
                   type={showPw ? 'text' : 'password'}
                   value={confirmPw}
                   onChange={(e) => setConfirmPw(e.target.value)}
-                  placeholder="Re-enter new password"
+                  placeholder={t('profile.confirmPwPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
                 />
               </div>
@@ -1066,7 +1098,7 @@ export const CandidateProfilePage: React.FC = () => {
                 type="submit"
                 className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
               >
-                Update Password
+                {t('profile.updatePwBtn')}
               </button>
             </div>
           </form>
@@ -1082,7 +1114,7 @@ export const CandidateProfilePage: React.FC = () => {
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
-                {editingEdu ? 'Edit Qualification' : 'Add Qualification'}
+                {editingEdu ? t('profile.editQualModalTitle') : t('profile.addQualModalTitle')}
               </h3>
               <button
                 type="button"
@@ -1096,41 +1128,41 @@ export const CandidateProfilePage: React.FC = () => {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Degree / Diploma / Certificate Title *
+                  {t('profile.degreeTitleLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={eduForm.title}
                   onChange={(e) => setEduForm({ ...eduForm, title: e.target.value })}
-                  placeholder="e.g. B.Sc. Engineering (Hons)"
+                  placeholder={t('profile.degreeTitlePlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  University / Institution *
+                  {t('profile.institutionLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={eduForm.institution}
                   onChange={(e) => setEduForm({ ...eduForm, institution: e.target.value })}
-                  placeholder="e.g. University of Peradeniya"
+                  placeholder={t('profile.institutionPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Field of Study
+                  {t('profile.fieldOfStudyLabel')}
                 </label>
                 <input
                   type="text"
                   value={eduForm.fieldOfStudy}
                   onChange={(e) => setEduForm({ ...eduForm, fieldOfStudy: e.target.value })}
-                  placeholder="e.g. Electrical & Electronic Engineering"
+                  placeholder={t('profile.fieldOfStudyPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
@@ -1138,26 +1170,26 @@ export const CandidateProfilePage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Completion Year *
+                    {t('profile.completionYearLabel')}
                   </label>
                   <input
                     type="text"
                     required
                     value={eduForm.completionYear}
                     onChange={(e) => setEduForm({ ...eduForm, completionYear: e.target.value })}
-                    placeholder="e.g. 2022"
+                    placeholder={t('profile.completionYearPlaceholder')}
                     className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Class / Grade
+                    {t('profile.classGradeLabel')}
                   </label>
                   <input
                     type="text"
                     value={eduForm.gradeOrClass}
                     onChange={(e) => setEduForm({ ...eduForm, gradeOrClass: e.target.value })}
-                    placeholder="e.g. First Class"
+                    placeholder={t('profile.classGradePlaceholder')}
                     className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                   />
                 </div>
@@ -1165,13 +1197,13 @@ export const CandidateProfilePage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Professional Membership (Optional)
+                  {t('profile.profBodyLabel')}
                 </label>
                 <input
                   type="text"
                   value={eduForm.professionalBody}
                   onChange={(e) => setEduForm({ ...eduForm, professionalBody: e.target.value })}
-                  placeholder="e.g. IESL Associate Member / CIMA Passed Finalist"
+                  placeholder={t('profile.profBodyPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
@@ -1183,13 +1215,13 @@ export const CandidateProfilePage: React.FC = () => {
                 onClick={() => setEduModalOpen(false)}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer"
               >
-                {editingEdu ? 'Update' : 'Add Qualification'}
+                {editingEdu ? t('profile.updateBtn') : t('profile.addQualBtn')}
               </button>
             </div>
           </form>
@@ -1205,7 +1237,7 @@ export const CandidateProfilePage: React.FC = () => {
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
-                {editingExp ? 'Edit Work Experience' : 'Add Work Experience'}
+                {editingExp ? t('profile.editExpModalTitle') : t('profile.addExpModalTitle')}
               </h3>
               <button
                 type="button"
@@ -1219,28 +1251,28 @@ export const CandidateProfilePage: React.FC = () => {
             <div className="space-y-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Job Title / Designation *
+                  {t('profile.jobTitleLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={expForm.role}
                   onChange={(e) => setExpForm({ ...expForm, role: e.target.value })}
-                  placeholder="e.g. Electrical Engineer"
+                  placeholder={t('profile.jobTitlePlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Organization / Company *
+                  {t('profile.orgLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={expForm.organization}
                   onChange={(e) => setExpForm({ ...expForm, organization: e.target.value })}
-                  placeholder="e.g. Lanka Grid Solutions (Pvt) Ltd"
+                  placeholder={t('profile.orgPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
@@ -1248,7 +1280,7 @@ export const CandidateProfilePage: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Start Month *
+                    {t('profile.startMonthLabel')}
                   </label>
                   <input
                     type="month"
@@ -1260,7 +1292,7 @@ export const CandidateProfilePage: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    End Month
+                    {t('profile.endMonthLabel')}
                   </label>
                   <input
                     type="month"
@@ -1281,12 +1313,12 @@ export const CandidateProfilePage: React.FC = () => {
                   }
                   className="rounded text-sky-600"
                 />
-                <span>I am currently working in this role</span>
+                <span>{t('profile.currentlyWorkingLabel')}</span>
               </label>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Key Responsibilities
+                  {t('profile.responsibilitiesLabel')}
                 </label>
                 <textarea
                   rows={3}
@@ -1294,7 +1326,7 @@ export const CandidateProfilePage: React.FC = () => {
                   onChange={(e) =>
                     setExpForm({ ...expForm, responsibilities: e.target.value })
                   }
-                  placeholder="Describe your main engineering or operational responsibilities..."
+                  placeholder={t('profile.responsibilitiesPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
@@ -1306,13 +1338,13 @@ export const CandidateProfilePage: React.FC = () => {
                 onClick={() => setExpModalOpen(false)}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer"
               >
-                {editingExp ? 'Update' : 'Add Experience'}
+                {editingExp ? t('profile.updateBtn') : t('profile.addExpBtn')}
               </button>
             </div>
           </form>

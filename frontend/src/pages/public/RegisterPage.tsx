@@ -73,7 +73,7 @@ export const RegisterPage: React.FC = () => {
     setIsLoading(false);
 
     if (!result.ok) {
-      setErrorMsg(result.error || 'Unable to complete registration.');
+      setErrorMsg(result.error || t('register.errGeneric'));
       return;
     }
     navigate('/applicant/dashboard');

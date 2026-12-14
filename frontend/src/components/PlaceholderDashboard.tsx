@@ -1,5 +1,7 @@
 import React from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import { translateRoleLabel } from '../i18n/helpers';
 import { EdlJobPortalLogo } from './common/EdlJobPortalLogo';
 import { LogOut, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +12,7 @@ export const PlaceholderDashboard: React.FC<{ title: string; subtitle: string; r
   roleTag,
 }) => {
   const { currentUser, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -46,7 +49,7 @@ export const PlaceholderDashboard: React.FC<{ title: string; subtitle: string; r
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition font-medium"
           >
             <LogOut className="w-3.5 h-3.5" />
-            Logout
+            {t('nav.logout')}
           </button>
         </div>
       </header>
@@ -58,21 +61,23 @@ export const PlaceholderDashboard: React.FC<{ title: string; subtitle: string; r
             <EdlJobPortalLogo size="sm" />
           </div>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">
-            {roleTag} Successfully Authenticated
+            {t('placeholder.authenticatedBadge', { role: roleTag })}
           </span>
           <h1 className="text-xl font-bold text-slate-900 mt-3">{title}</h1>
           <p className="text-xs text-slate-500 mt-1 leading-relaxed">{subtitle}</p>
 
           <div className="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs space-y-1.5">
             <p className="text-slate-500">
-              <strong className="text-slate-700">Logged in User:</strong> {currentUser?.name}
+              <strong className="text-slate-700">{t('placeholder.loggedInUser')}</strong>{' '}
+              {currentUser?.name}
             </p>
             <p className="text-slate-500">
-              <strong className="text-slate-700">Role:</strong> {currentUser?.role}
+              <strong className="text-slate-700">{t('placeholder.role')}</strong>{' '}
+              {translateRoleLabel(t, currentUser?.role)}
             </p>
             <p className="text-slate-500">
-              <strong className="text-slate-700">Department:</strong>{' '}
-              {currentUser?.department || 'General Public'}
+              <strong className="text-slate-700">{t('placeholder.department')}</strong>{' '}
+              {currentUser?.department || t('placeholder.generalPublic')}
             </p>
           </div>
 
@@ -81,7 +86,7 @@ export const PlaceholderDashboard: React.FC<{ title: string; subtitle: string; r
             className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Role Login Switcher
+            {t('placeholder.backToLogin')}
           </button>
         </div>
       </main>

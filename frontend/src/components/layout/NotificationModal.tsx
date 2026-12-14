@@ -17,6 +17,8 @@ import {
   BellRing,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateRoleLabel } from '../../i18n/helpers';
 import {
   FCM_STATUS_UPDATED_EVENT,
   getBrowserNotificationPermission,
@@ -46,6 +48,7 @@ interface NotificationModalProps {
 
 export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, onClose }) => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<'inbox' | 'tasks'>('inbox');
@@ -93,7 +96,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
     setFcmBusy(true);
     await unregisterBrowserFcmPush();
     setFcmToken(null);
-    setFcmMessage('Browser push notifications disabled for this device.');
+    setFcmMessage(t('notifications.fcmDisabledMsg'));
     setFcmBusy(false);
   };
 
@@ -181,12 +184,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-slate-800 leading-tight truncate">
-                Job Portal Notifications
+                {t('notifications.portalTitle')}
               </h3>
               <p className="text-[10px] text-slate-400">
-                {currentUser?.role || 'PORTAL'} Alert Center •{' '}
+                {t('notifications.alertCenter', {
+                  role: translateRoleLabel(t, currentUser?.role) || t('nav.breadcrumbs.portal'),
+                })}{' '}
+                •{' '}
                 <span className={prefs.enabled ? 'text-emerald-600 font-semibold' : 'text-slate-500 font-semibold'}>
-                  {prefs.enabled ? 'Active' : 'Muted'}
+                  {prefs.enabled ? t('notifications.activeStatus') : t('notifications.mutedStatus')}
                 </span>
               </p>
             </div>
@@ -204,9 +210,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                   : 'bg-slate-100 border-slate-200 text-slate-500'
               }`}
-              title={prefs.enabled ? 'Turn notifications OFF' : 'Turn notifications ON'}
+              title={prefs.enabled ? t('notifications.turnOffTitle') : t('notifications.turnOnTitle')}
             >
-              <span>{prefs.enabled ? 'ON' : 'OFF'}</span>
+              <span>{prefs.enabled ? t('notifications.onLabel') : t('notifications.offLabel')}</span>
               <span
                 className={`w-7 h-4 rounded-full p-0.5 flex items-center transition-colors ${
                   prefs.enabled ? 'bg-emerald-500 justify-end' : 'bg-slate-300 justify-start'
@@ -240,7 +246,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            Inbox
+            {t('notifications.inboxTab')}
             {unreadCount > 0 && (
               <span className="ml-1.5 px-1.5 py-0.5 text-[10px] bg-rose-500 text-white rounded-full">
                 {unreadCount}
@@ -259,7 +265,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
-            Tasks (Action Required)
+            {t('notifications.tasksTab')}
             {actionTasksCount > 0 && (
               <span className="ml-1.5 px-1.5 py-0.5 text-[10px] bg-amber-100 text-amber-800 rounded-full font-bold">
                 {actionTasksCount}
@@ -274,22 +280,22 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-sky-600" />
-                Notification Preferences
+                {t('notifications.preferencesTitle')}
               </p>
               <button
                 type="button"
                 onClick={() => setShowPrefs(false)}
                 className="text-[11px] font-semibold text-sky-600 hover:underline cursor-pointer"
               >
-                Back to Inbox
+                {t('notifications.backToInbox')}
               </button>
             </div>
 
             <label className="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 text-xs cursor-pointer">
               <div>
-                <p className="font-bold text-slate-800">Enable All Portal Notifications</p>
+                <p className="font-bold text-slate-800">{t('notifications.enableAllLabel')}</p>
                 <p className="text-[10px] text-slate-400">
-                  Master switch for live alerts & unread bell badge
+                  {t('notifications.enableAllSub')}
                 </p>
               </div>
               <input
@@ -305,15 +311,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                 [
                   {
                     key: 'applicationUpdates',
-                    label: 'Applications, Shortlisting & Board Decisions',
+                    label: t('notifications.catApplications'),
                   },
                   {
                     key: 'vacancyAlerts',
-                    label: 'New Vacancy Publications & Closing Alerts',
+                    label: t('notifications.catVacancies'),
                   },
                   {
                     key: 'systemNotices',
-                    label: 'System Security & Governance Notices',
+                    label: t('notifications.catSystem'),
                   },
                 ] as const
               ).map((pref) => (
@@ -339,15 +345,15 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                 <div className="flex items-center gap-2 min-w-0">
                   <BellRing className={`w-4 h-4 shrink-0 ${fcmReady ? 'text-emerald-600' : 'text-sky-600'}`} />
                   <div>
-                    <p className="font-bold text-slate-800">Browser Push Alerts (FCM)</p>
+                    <p className="font-bold text-slate-800">{t('notifications.fcmTitle')}</p>
                     <p className="text-[10px] text-slate-400">
                       {!hasVapidKey()
-                        ? 'Add VITE_FIREBASE_VAPID_KEY in .env.local to activate'
+                        ? t('notifications.fcmMissingVapid')
                         : fcmReady
-                          ? 'Active on this browser (works even in background)'
+                          ? t('notifications.fcmActiveDesc')
                           : browserPermission === 'denied'
-                            ? 'Permission blocked in browser settings'
-                            : 'Receive Windows/Chrome push alerts'}
+                            ? t('notifications.fcmDeniedDesc')
+                            : t('notifications.fcmDefaultDesc')}
                     </p>
                   </div>
                 </div>
@@ -358,7 +364,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                       : 'bg-slate-100 text-slate-500 border-slate-200'
                   }`}
                 >
-                  {fcmReady ? 'Active' : 'Off'}
+                  {fcmReady ? t('notifications.fcmActive') : t('notifications.fcmOff')}
                 </span>
               </div>
 
@@ -370,7 +376,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                     onClick={() => void handleEnableFcm()}
                     className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-[11px] font-semibold transition cursor-pointer disabled:cursor-not-allowed"
                   >
-                    {fcmBusy ? 'Connecting...' : 'Enable Browser Push'}
+                    {fcmBusy ? t('notifications.fcmConnecting') : t('notifications.fcmEnableBtn')}
                   </button>
                 ) : (
                   <>
@@ -381,7 +387,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                       className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1 transition cursor-pointer"
                     >
                       <Send className="w-3 h-3" />
-                      <span>{fcmBusy ? 'Sending...' : 'Send Test Push'}</span>
+                      <span>{fcmBusy ? t('notifications.fcmSending') : t('notifications.fcmSendTestBtn')}</span>
                     </button>
                     <button
                       type="button"
@@ -389,7 +395,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                       onClick={() => void handleDisableFcm()}
                       className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-semibold transition cursor-pointer"
                     >
-                      Disable
+                      {t('notifications.fcmDisableBtn')}
                     </button>
                   </>
                 )}
@@ -408,9 +414,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
               <BellOff className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-slate-800">Notifications Are Turned Off</h4>
+              <h4 className="text-sm font-bold text-slate-800">{t('notifications.mutedTitle')}</h4>
               <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                Alert popups, incoming notifications for your account, and the unread bell badge are muted.
+                {t('notifications.mutedDesc')}
               </p>
             </div>
             <button
@@ -419,7 +425,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
             >
               <Bell className="w-3.5 h-3.5" />
-              <span>Turn Notifications ON</span>
+              <span>{t('notifications.turnOnBtn')}</span>
             </button>
           </div>
         ) : (
@@ -428,8 +434,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
               <div className="p-8 text-center text-slate-400 text-xs">
                 <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-500/60" />
                 {activeTab === 'tasks'
-                  ? 'No action-required tasks pending right now.'
-                  : 'You are all caught up! No notifications.'}
+                  ? t('notifications.emptyTasks')
+                  : t('notifications.emptyInbox')}
               </div>
             ) : (
               visibleNotifications.map((item) => (
@@ -481,7 +487,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                       <button
                         type="button"
                         onClick={() => markNotificationRead(item.id)}
-                        title="Mark as read"
+                        title={t('notifications.markReadTitle')}
                         className="p-1 rounded border border-slate-200 hover:border-slate-300 hover:bg-white text-slate-500 hover:text-emerald-600 transition cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -490,7 +496,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
                     <button
                       type="button"
                       onClick={() => removeNotificationById(item.id)}
-                      title="Remove"
+                      title={t('notifications.removeTitle')}
                       className="p-1 rounded border border-slate-200 hover:border-rose-200 hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -505,14 +511,18 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
         {/* Footer */}
         <div className="p-3 bg-slate-50/80 border-t border-slate-200 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 text-slate-600 text-[11px]">
-            <span>{prefs.enabled ? `Unread: ${unreadCount}` : 'Muted'}</span>
+            <span>
+              {prefs.enabled
+                ? t('notifications.unreadCount', { count: unreadCount })
+                : t('notifications.mutedStatus')}
+            </span>
             <span>•</span>
             <button
               type="button"
               onClick={() => setShowPrefs(!showPrefs)}
               className="text-slate-600 hover:text-slate-900 hover:underline font-medium cursor-pointer"
             >
-              {showPrefs ? 'Inbox' : 'Preferences'}
+              {showPrefs ? t('notifications.inboxTab') : t('notifications.preferencesBtn')}
             </button>
           </div>
 
@@ -526,7 +536,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
               className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-white text-slate-700 text-[11px] font-medium flex items-center gap-1 transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Check className="w-3 h-3 text-slate-500" />
-              Mark all as read
+              {t('notifications.markAllReadBtn')}
             </button>
             <button
               type="button"
@@ -537,7 +547,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
               className="px-2.5 py-1 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-[11px] font-medium flex items-center gap-1 transition shadow-2xs cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Trash2 className="w-3 h-3 text-rose-500" />
-              Remove all
+              {t('notifications.removeAllBtn')}
             </button>
           </div>
         </div>

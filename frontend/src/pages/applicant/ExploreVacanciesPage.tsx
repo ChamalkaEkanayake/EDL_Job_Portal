@@ -31,6 +31,7 @@ import {
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { translateEmploymentType } from '../../i18n/helpers';
 import type { JobVacancy } from '../../types';
 
 export const ExploreVacanciesPage: React.FC = () => {
@@ -283,10 +284,10 @@ export const ExploreVacanciesPage: React.FC = () => {
             onChange={(e) => setSelectedType(e.target.value)}
             className="px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-700 font-medium cursor-pointer"
           >
-            <option value="All">All Employment Types</option>
-            <option value="Permanent">Permanent</option>
-            <option value="Contract">Contract</option>
-            <option value="Full-time">Full-time</option>
+            <option value="All">{t('vacancies.allTypes')}</option>
+            <option value="Permanent">{translateEmploymentType(t, 'Permanent')}</option>
+            <option value="Contract">{translateEmploymentType(t, 'Contract')}</option>
+            <option value="Full-time">{translateEmploymentType(t, 'Full-time')}</option>
           </select>
         </div>
 
@@ -304,7 +305,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                   : 'bg-slate-50 text-slate-700 border border-slate-300/80 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-800'
                   }`}
               >
-                {dept}
+                {dept === 'All' ? t('vacancies.allDivisions') : dept}
               </button>
             );
           })}
@@ -402,7 +403,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                         </span>
                       )}
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
-                        {vac.employmentType}
+                        {translateEmploymentType(t, vac.employmentType)}
                       </span>
                       <button
                         type="button"
@@ -503,7 +504,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                     {activeVacancy.jobCode}
                   </span>
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">
-                    {activeVacancy.employmentType}
+                    {translateEmploymentType(t, activeVacancy.employmentType)}
                   </span>
                 </div>
                 <h2 className="text-base sm:text-lg font-bold text-slate-900">
@@ -535,7 +536,9 @@ export const ExploreVacanciesPage: React.FC = () => {
                     }`}
                   />
                   <span className="hidden sm:inline">
-                    {savedVacancyIds.includes(activeVacancy.id) ? 'Saved' : 'Save'}
+                    {savedVacancyIds.includes(activeVacancy.id)
+                      ? t('vacancies.savedShort')
+                      : t('vacancies.saveShort')}
                   </span>
                 </button>
                 <button
@@ -554,15 +557,17 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Quick Meta Strip */}
                   <div className="grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
                     <div>
-                      <span className="text-slate-400 block">Open Posts</span>
-                      <strong className="text-slate-800">{activeVacancy.vacanciesCount} Positions</strong>
+                      <span className="text-slate-400 block">{t('vacancies.openPostsLabel')}</span>
+                      <strong className="text-slate-800">
+                        {t('vacancies.positionsCount', { count: activeVacancy.vacanciesCount })}
+                      </strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Closing Date</span>
+                      <span className="text-slate-400 block">{t('vacancies.closingDateLabel')}</span>
                       <strong className="text-rose-600">{activeVacancy.closingDate}</strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Published</span>
+                      <span className="text-slate-400 block">{t('vacancies.publishedLabel')}</span>
                       <strong className="text-slate-800">{activeVacancy.createdAt}</strong>
                     </div>
                   </div>
@@ -570,7 +575,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Description */}
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-1.5">
-                      Role Overview
+                      {t('vacancies.roleOverviewTitle')}
                     </h4>
                     <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
                       {activeVacancy.description}
@@ -580,7 +585,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Qualifications */}
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">
-                      Required Qualifications
+                      {t('vacancies.requiredQualificationsTitle')}
                     </h4>
                     <ul className="space-y-1.5">
                       {activeVacancy.qualifications.map((qual, idx) => (
@@ -595,7 +600,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Additional Requirements */}
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">
-                      Key Requirements & Skills
+                      {t('vacancies.keyRequirementsTitle')}
                     </h4>
                     <ul className="space-y-1.5">
                       {activeVacancy.requirements.map((req, idx) => (
@@ -614,11 +619,11 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Candidate Auto-filled Info */}
                   <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
-                      <span className="text-slate-400 block">Applicant Name</span>
+                      <span className="text-slate-400 block">{t('vacancies.applicantNameLabel')}</span>
                       <strong className="text-slate-800">{currentUser?.name || 'Chamalka Ekanayaka'}</strong>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Registered Email</span>
+                      <span className="text-slate-400 block">{t('vacancies.registeredEmailLabel')}</span>
                       <strong className="text-slate-800">{currentUser?.email || 'applicant@edl.lk'}</strong>
                     </div>
                   </div>
@@ -627,20 +632,20 @@ export const ExploreVacanciesPage: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Highest Relevant Qualification *
+                        {t('vacancies.highestQualLabel')}
                       </label>
                       <input
                         type="text"
                         required
                         value={qualificationSummary}
                         onChange={(e) => setQualificationSummary(e.target.value)}
-                        placeholder="e.g. B.Sc. Engineering (Hons) - University of Moratuwa"
+                        placeholder={t('vacancies.highestQualPlaceholder')}
                         className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Years of Experience *
+                        {t('vacancies.yearsExpLabel')}
                       </label>
                       <input
                         type="number"
@@ -657,7 +662,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* CV Attachment */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Curriculum Vitae (PDF) *
+                      {t('vacancies.cvLabel')}
                     </label>
                     <label className="flex items-center justify-between p-3 rounded-xl border border-dashed border-sky-300 bg-sky-50/40 hover:bg-sky-50 cursor-pointer transition">
                       <div className="flex items-center gap-2.5 text-xs">
@@ -666,7 +671,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                       </div>
                       <span className="text-[11px] font-semibold text-sky-600 flex items-center gap-1">
                         <UploadCloud className="w-3.5 h-3.5" />
-                        Change File
+                        {t('vacancies.changeFileBtn')}
                       </span>
                       <input
                         type="file"
@@ -683,15 +688,15 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Supporting Certificates */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Supporting Certificates (Degree / NIC / Service Letters - PDF)
+                      {t('vacancies.supportingCertsLabel')}
                     </label>
                     <label className="flex items-center justify-between p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100/70 cursor-pointer transition">
                       <span className="text-xs text-slate-500">
-                        {extraDocName || 'Select certified documents bundle (optional)'}
+                        {extraDocName || t('vacancies.supportingCertsPlaceholder')}
                       </span>
                       <span className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
                         <UploadCloud className="w-3.5 h-3.5" />
-                        Browse
+                        {t('vacancies.browseBtn')}
                       </span>
                       <input
                         type="file"
@@ -715,7 +720,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                       className="mt-0.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                     />
                     <span className="text-[11px] text-slate-500 leading-relaxed">
-                      I hereby certify that all details and attached documents are true and accurate in accordance with the EDL Scheme of Recruitment.
+                      {t('vacancies.declaration')}
                     </span>
                   </label>
                 </form>
@@ -726,12 +731,13 @@ export const ExploreVacanciesPage: React.FC = () => {
                   <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-7 h-7" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">Application Submitted!</h3>
+                  <h3 className="text-lg font-bold text-slate-900">{t('vacancies.submittedTitle')}</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                    Your application for <strong>{activeVacancy.title}</strong> has been successfully logged in the EDL Recruitment Portal.
+                    {t('vacancies.submittedMsgPrefix')} <strong>{activeVacancy.title}</strong>{' '}
+                    {t('vacancies.submittedMsgSuffix')}
                   </p>
                   <div className="inline-block px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                    <span className="text-slate-400">Reference No: </span>
+                    <span className="text-slate-400">{t('vacancies.referenceNoLabel')} </span>
                     <strong className="text-sky-700 font-mono">{submittedRef}</strong>
                   </div>
                 </div>
@@ -746,19 +752,19 @@ export const ExploreVacanciesPage: React.FC = () => {
                     onClick={closeModal}
                     className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 cursor-pointer"
                   >
-                    Close
+                    {t('common.close')}
                   </button>
                   {appliedVacancyIds.includes(activeVacancy.id) ? (
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
                       <CheckCircle2 className="w-4 h-4" />
-                      Already Applied
+                      {t('vacancies.alreadyAppliedBadge')}
                     </span>
                   ) : (
                     <button
                       onClick={() => setModalStep('APPLY')}
                       className="px-5 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      Proceed to Apply
+                      {t('vacancies.proceedToApply')}
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   )}
@@ -773,14 +779,14 @@ export const ExploreVacanciesPage: React.FC = () => {
                     className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 inline-flex items-center gap-1 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    Back to Details
+                    {t('vacancies.backToDetails')}
                   </button>
                   <button
                     type="submit"
                     form="vacancy-apply-form"
                     className="px-5 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white shadow-xs cursor-pointer"
                   >
-                    Submit Application
+                    {t('common.submit')}
                   </button>
                 </>
               )}
@@ -791,7 +797,7 @@ export const ExploreVacanciesPage: React.FC = () => {
                     onClick={closeModal}
                     className="px-6 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white cursor-pointer"
                   >
-                    Done
+                    {t('vacancies.doneBtn')}
                   </button>
                 </div>
               )}

@@ -11,6 +11,8 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus } from '../../i18n/helpers';
 import {
   getHrVacancies,
   getApplicantApplications,
@@ -30,28 +32,36 @@ interface CalendarEvent {
   targetPath: string;
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY_KEYS = [
+  'calendar.weekdays.sun',
+  'calendar.weekdays.mon',
+  'calendar.weekdays.tue',
+  'calendar.weekdays.wed',
+  'calendar.weekdays.thu',
+  'calendar.weekdays.fri',
+  'calendar.weekdays.sat',
+];
 
 const CATEGORY_STYLES: Record<
   Exclude<EventCategory, 'ALL'>,
-  { pill: string; dot: string; label: string; iconBg: string }
+  { pill: string; dot: string; labelKey: string; iconBg: string }
 > = {
   EXAM: {
     pill: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     dot: 'bg-emerald-500',
-    label: 'Exam / Interview',
+    labelKey: 'calendar.catLabels.EXAM',
     iconBg: 'bg-emerald-50 text-emerald-600',
   },
   DEADLINE: {
     pill: 'bg-amber-50 text-amber-800 border-amber-200',
     dot: 'bg-amber-500',
-    label: 'Vacancy Closing',
+    labelKey: 'calendar.catLabels.DEADLINE',
     iconBg: 'bg-amber-50 text-amber-600',
   },
   APPLIED: {
     pill: 'bg-sky-50 text-sky-700 border-sky-200',
     dot: 'bg-sky-500',
-    label: 'Submitted',
+    labelKey: 'calendar.catLabels.APPLIED',
     iconBg: 'bg-sky-50 text-sky-600',
   },
 };
@@ -62,6 +72,7 @@ function toDateKey(year: number, monthIndex: number, day: number): string {
 
 export const RecruitmentCalendarPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t, currentMeta } = useLanguage();
   const navigate = useNavigate();
 
   const [today] = useState(() => new Date());
@@ -83,7 +94,7 @@ export const RecruitmentCalendarPage: React.FC = () => {
         list.push({
           id: `vac-${vac.id}`,
           date: vac.closingDate,
-          title: `Closing: ${vac.title}`,
+          title: t('calendar.closingPrefix', { title: vac.title }),
           subtitle: `${vac.jobCode} • ${vac.department}`,
           location: vac.location,
           category: 'DEADLINE',
@@ -97,8 +108,8 @@ export const RecruitmentCalendarPage: React.FC = () => {
         list.push({
           id: `sub-${app.id}`,
           date: app.appliedDate,
-          title: `Applied: ${app.jobTitle}`,
-          subtitle: `${app.referenceNo} • ${app.status}`,
+          title: t('calendar.appliedPrefix', { title: app.jobTitle }),
+          subtitle: `${app.referenceNo} • ${translateApplicationStatus(t, app.status)}`,
           location: app.location,
           category: 'APPLIED',
           targetPath: '/applicant/applications',
@@ -139,7 +150,7 @@ export const RecruitmentCalendarPage: React.FC = () => {
     }
 
     return list.sort((a, b) => a.date.localeCompare(b.date));
-  }, [currentUser?.email, currentUser?.role]);
+  }, [currentUser?.email, currentUser?.role, t]);
 
   const filteredEvents = useMemo(
     () =>
@@ -162,7 +173,7 @@ export const RecruitmentCalendarPage: React.FC = () => {
   // Calendar grid calculation
   const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const monthLabel = new Date(viewYear, viewMonth, 1).toLocaleString('en-US', {
+  const monthLabel = new Date(viewYear, viewMonth, 1).toLocaleString(currentMeta.locale, {
     month: 'long',
     year: 'numeric',
   });
@@ -213,10 +224,10 @@ export const RecruitmentCalendarPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Recruitment Calendar
+            {t('calendar.title')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Track scheduled examinations, interviews, vacancy closing deadlines, and submission dates.
+            {t('calendar.subtitle')}
           </p>
         </div>
 
@@ -226,7 +237,7 @@ export const RecruitmentCalendarPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition cursor-pointer self-start sm:self-auto"
         >
           <CalendarIcon className="w-3.5 h-3.5 text-sky-600" />
-          <span>Jump to Today</span>
+          <span>{t('calendar.jumpToToday')}</span>
         </button>
       </div>
 
@@ -235,11 +246,11 @@ export const RecruitmentCalendarPage: React.FC = () => {
         <div className="flex flex-wrap gap-1.5">
           {(
             [
-              { id: 'ALL', label: 'All Events' },
-              { id: 'EXAM', label: 'Exams & Interviews' },
-              { id: 'DEADLINE', label: 'Vacancy Closing Dates' },
+              { id: 'ALL', label: t('calendar.allEvents') },
+              { id: 'EXAM', label: t('calendar.examsInterviews') },
+              { id: 'DEADLINE', label: t('calendar.vacancyClosingDates') },
               ...(currentUser?.role === 'APPLICANT'
-                ? ([{ id: 'APPLIED', label: 'My Submissions' }] as const)
+                ? ([{ id: 'APPLIED', label: t('calendar.mySubmissions') }] as const)
                 : []),
             ] as const
           ).map((tab) => {
@@ -272,7 +283,7 @@ export const RecruitmentCalendarPage: React.FC = () => {
         </div>
 
         <span className="text-[11px] text-slate-400">
-          Click any highlighted date to inspect details
+          {t('calendar.clickHint')}
         </span>
       </div>
 
@@ -288,7 +299,7 @@ export const RecruitmentCalendarPage: React.FC = () => {
                 type="button"
                 onClick={handlePrevMonth}
                 className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
-                title="Previous month"
+                title={t('calendar.prevMonth')}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -296,7 +307,7 @@ export const RecruitmentCalendarPage: React.FC = () => {
                 type="button"
                 onClick={handleNextMonth}
                 className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer"
-                title="Next month"
+                title={t('calendar.nextMonth')}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -305,12 +316,12 @@ export const RecruitmentCalendarPage: React.FC = () => {
 
           {/* Weekday Headers */}
           <div className="grid grid-cols-7 gap-1.5 text-center">
-            {WEEKDAYS.map((day) => (
+            {WEEKDAY_KEYS.map((dayKey) => (
               <div
-                key={day}
+                key={dayKey}
                 className="py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"
               >
-                {day}
+                {t(dayKey)}
               </div>
             ))}
           </div>
@@ -368,12 +379,12 @@ export const RecruitmentCalendarPage: React.FC = () => {
                           CATEGORY_STYLES[ev.category].pill
                         }`}
                       >
-                        {CATEGORY_STYLES[ev.category].label}
+                        {t(CATEGORY_STYLES[ev.category].labelKey)}
                       </div>
                     ))}
                     {dayEvents.length > 2 && (
                       <span className="block text-[9px] font-semibold text-slate-500 px-1">
-                        +{dayEvents.length - 2} more
+                        {t('calendar.moreCount', { count: dayEvents.length - 2 })}
                       </span>
                     )}
                   </div>
@@ -389,14 +400,14 @@ export const RecruitmentCalendarPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
             <div className="pb-3 border-b border-slate-100">
               <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600">
-                Selected Date
+                {t('calendar.selectedDate')}
               </span>
               <h3 className="text-base font-bold text-slate-900 mt-0.5">{selectedDate}</h3>
             </div>
 
             {selectedDayEvents.length === 0 ? (
               <div className="py-6 text-center text-xs text-slate-400">
-                No scheduled events on {selectedDate}.
+                {t('calendar.noEventsOnDate', { date: selectedDate })}
               </div>
             ) : (
               <div className="space-y-3">
@@ -412,14 +423,14 @@ export const RecruitmentCalendarPage: React.FC = () => {
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${style.pill}`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
-                          {style.label}
+                          {t(style.labelKey)}
                         </span>
                         <button
                           type="button"
                           onClick={() => navigate(ev.targetPath)}
                           className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-sky-600 hover:underline cursor-pointer"
                         >
-                          <span>Open</span>
+                          <span>{t('calendar.openBtn')}</span>
                           <ArrowUpRight className="w-3 h-3" />
                         </button>
                       </div>
@@ -452,7 +463,7 @@ export const RecruitmentCalendarPage: React.FC = () => {
 
           {/* All Scheduled Timeline List */}
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">All Upcoming & Recorded Dates</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('calendar.allUpcomingTitle')}</h3>
             <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
               {filteredEvents.map((ev) => {
                 const style = CATEGORY_STYLES[ev.category];

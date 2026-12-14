@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import type { User, UserRole } from '../types';
+import i18n from '../i18n';
 import { apiClient, JWT_TOKEN_STORAGE_KEY } from '../utils/apiClient';
 import { hydratePortalFromBackend, resetPortalCache } from '../utils/portalStorage';
 
@@ -68,11 +69,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           error:
             serverMsg ||
             (err.code === 'ERR_NETWORK'
-              ? 'Cannot reach the Spring Boot backend (port 8080). Please ensure the server is running.'
-              : 'Invalid email or password.'),
+              ? i18n.t('auth.errNetwork')
+              : i18n.t('auth.errInvalidCredentials')),
         };
       }
-      return { ok: false, error: 'Unable to sign in.' };
+      return { ok: false, error: i18n.t('auth.unableSignIn') };
     }
   };
 
@@ -88,10 +89,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const serverMsg = (err.response?.data as { message?: string } | undefined)?.message;
         return {
           ok: false,
-          error: serverMsg || 'Unable to complete registration.',
+          error: serverMsg || i18n.t('register.errGeneric'),
         };
       }
-      return { ok: false, error: 'Unable to complete registration.' };
+      return { ok: false, error: i18n.t('register.errGeneric') };
     }
   };
 

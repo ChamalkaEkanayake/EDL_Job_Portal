@@ -4,6 +4,11 @@ import { Search, X, Briefcase, FileText, Users, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import {
+  translateApplicationStatus,
+  translateRoleLabel,
+  translateVacancyStatus,
+} from '../../i18n/helpers';
+import {
   getHrVacancies,
   getApplicantApplications,
   getHrApplications,
@@ -77,7 +82,10 @@ export const GlobalQuickSearch: React.FC = () => {
         group: 'vacancies',
         title: v.title,
         subtitle: `${v.jobCode} • ${v.department}`,
-        badge: v.status === 'PUBLISHED' ? `Closes ${v.closingDate}` : v.status,
+        badge:
+          v.status === 'PUBLISHED'
+            ? t('search.closesBadge', { date: v.closingDate })
+            : translateVacancyStatus(t, v.status),
         to:
           role === 'APPLICANT'
             ? `/applicant/vacancies?vacancyId=${v.id}`
@@ -105,7 +113,7 @@ export const GlobalQuickSearch: React.FC = () => {
           group: 'applications',
           title: a.jobTitle,
           subtitle: `${a.referenceNo} • ${a.department}`,
-          badge: a.status,
+          badge: translateApplicationStatus(t, a.status),
           to: `/applicant/applications?appId=${a.id}`,
         }));
     } else {
@@ -123,7 +131,7 @@ export const GlobalQuickSearch: React.FC = () => {
           group: 'applications',
           title: `${a.candidateName} — ${a.jobTitle}`,
           subtitle: `${a.referenceNo} • ${a.department}`,
-          badge: a.status,
+          badge: translateApplicationStatus(t, a.status),
           to:
             role === 'HR'
               ? '/hr/applications'
@@ -149,7 +157,7 @@ export const GlobalQuickSearch: React.FC = () => {
               group: 'users',
               title: u.name,
               subtitle: `${u.email} • ${u.department}`,
-              badge: u.role,
+              badge: translateRoleLabel(t, u.role),
               to: '/admin/users',
             }))
         : [];
@@ -159,7 +167,7 @@ export const GlobalQuickSearch: React.FC = () => {
       applications: matchingApplications,
       users: matchingUsers,
     };
-  }, [query, currentUser]);
+  }, [query, currentUser, t]);
 
   const flatResults = useMemo(
     () => [...results.vacancies, ...results.applications, ...results.users],
@@ -205,7 +213,7 @@ export const GlobalQuickSearch: React.FC = () => {
             inputRef.current?.focus();
           }}
           className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
-          title="Clear search"
+          title={t('search.clearSearch')}
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -215,7 +223,7 @@ export const GlobalQuickSearch: React.FC = () => {
         <div className="absolute left-0 right-0 mt-2 w-[380px] max-w-[90vw] bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 overflow-hidden">
           {flatResults.length === 0 ? (
             <div className="p-5 text-center text-xs text-slate-500">
-              No matching vacancies or applications for &ldquo;{query.trim()}&rdquo;.
+              {t('search.noResults', { query: query.trim() })}
             </div>
           ) : (
             <div className="max-h-96 overflow-y-auto divide-y divide-slate-100">
@@ -223,7 +231,7 @@ export const GlobalQuickSearch: React.FC = () => {
                 <div className="p-2">
                   <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                     <Briefcase className="w-3 h-3 text-sky-600" />
-                    <span>Open Vacancies ({results.vacancies.length})</span>
+                    <span>{t('search.openVacanciesGroup', { count: results.vacancies.length })}</span>
                   </div>
                   <div className="space-y-0.5">
                     {results.vacancies.map((item) => (
@@ -257,8 +265,8 @@ export const GlobalQuickSearch: React.FC = () => {
                     <FileText className="w-3 h-3 text-emerald-600" />
                     <span>
                       {currentUser?.role === 'APPLICANT'
-                        ? `My Applications (${results.applications.length})`
-                        : `Applications (${results.applications.length})`}
+                        ? t('search.myApplicationsGroup', { count: results.applications.length })
+                        : t('search.applicationsGroup', { count: results.applications.length })}
                     </span>
                   </div>
                   <div className="space-y-0.5">
@@ -291,7 +299,7 @@ export const GlobalQuickSearch: React.FC = () => {
                 <div className="p-2">
                   <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                     <Users className="w-3 h-3 text-purple-600" />
-                    <span>Users ({results.users.length})</span>
+                    <span>{t('search.usersGroup', { count: results.users.length })}</span>
                   </div>
                   <div className="space-y-0.5">
                     {results.users.map((item) => (

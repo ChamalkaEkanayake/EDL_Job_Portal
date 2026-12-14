@@ -12,7 +12,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   className = '',
   variant = 'dropdown',
 }) => {
-  const { language, setLanguage, currentMeta } = useLanguage();
+  const { language, setLanguage, currentMeta, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +66,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-xs font-bold text-slate-700 transition cursor-pointer"
-          title={`Language: ${currentMeta.name}`}
+          title={t('nav.languageSwitcherTitle', { name: currentMeta.name })}
         >
           <Globe className="w-3.5 h-3.5 text-sky-600" />
           <span>{currentMeta.nativeName}</span>
@@ -76,7 +76,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
         {isOpen && (
           <div className="absolute right-0 mt-1.5 w-48 rounded-2xl bg-white border border-slate-200 shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
             <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 mb-1">
-              Language / භාෂාව / மொழி
+              {t('nav.languageHeader')}
             </div>
             {SUPPORTED_LANGUAGES.map((lang) => {
               const isSelected = language === lang.code;
@@ -126,7 +126,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
       {isOpen && (
         <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-white border border-slate-200 shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
           <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 mb-1">
-            Language / භාෂාව / மொழி
+            {t('nav.languageHeader')}
           </div>
 
           <div className="space-y-0.5">
