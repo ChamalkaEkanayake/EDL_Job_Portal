@@ -50,16 +50,39 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [currentUser]);
 
+  const completeAuthSession = async (token: string, user: User): Promise<LoginResult> => {
+    localStorage.setItem(JWT_TOKEN_STORAGE_KEY, token);
+    setCurrentUser(user);
+    try {
+      await hydratePortalFromBackend(true);
+      return { ok: true, role: user.role };
+    } catch (bootErr) {
+      localStorage.removeItem(JWT_TOKEN_STORAGE_KEY);
+      setCurrentUser(null);
+      if (axios.isAxiosError(bootErr)) {
+        const status = bootErr.response?.status;
+        const bootMsg = (bootErr.response?.data as { message?: string } | undefined)?.message;
+        return {
+          ok: false,
+          error:
+            bootMsg ||
+            `Credentials verified, but portal data failed to load (HTTP ${status ?? 'Error'}). Please restart the Spring Boot backend.`,
+        };
+      }
+      return {
+        ok: false,
+        error: 'Credentials verified, but portal data failed to load. Please restart the Spring Boot backend.',
+      };
+    }
+  };
+
   const login = async (email: string, password: string): Promise<LoginResult> => {
     try {
       const res = await apiClient.post<{ token: string; user: User }>('/api/auth/login', {
         email: email.trim(),
         password,
       });
-      localStorage.setItem(JWT_TOKEN_STORAGE_KEY, res.data.token);
-      setCurrentUser(res.data.user);
-      await hydratePortalFromBackend(true);
-      return { ok: true, role: res.data.user.role };
+      return await completeAuthSession(res.data.token, res.data.user);
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const serverMsg = (err.response?.data as { message?: string } | undefined)?.message;
@@ -79,10 +102,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = async (payload: RegisterPayload): Promise<LoginResult> => {
     try {
       const res = await apiClient.post<{ token: string; user: User }>('/api/auth/register', payload);
-      localStorage.setItem(JWT_TOKEN_STORAGE_KEY, res.data.token);
-      setCurrentUser(res.data.user);
-      await hydratePortalFromBackend(true);
-      return { ok: true, role: res.data.user.role };
+      return await completeAuthSession(res.data.token, res.data.user);
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const serverMsg = (err.response?.data as { message?: string } | undefined)?.message;
