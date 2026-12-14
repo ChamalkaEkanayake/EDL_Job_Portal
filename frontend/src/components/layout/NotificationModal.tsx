@@ -188,11 +188,19 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({ isOpen, on
               </h3>
               <p className="text-[10px] text-slate-400">
                 {t('notifications.alertCenter', {
+<<<<<<< Updated upstream
                   role: translateRoleLabel(t, currentUser?.role) || t('nav.breadcrumbs.portal'),
                 })}{' '}
                 •{' '}
                 <span className={prefs.enabled ? 'text-emerald-600 font-semibold' : 'text-slate-500 font-semibold'}>
                   {prefs.enabled ? t('notifications.activeStatus') : t('notifications.mutedStatus')}
+=======
+                  role: currentUser?.role ? translateRoleLabel(t, currentUser.role) : t('nav.breadcrumbs.portal'),
+                })}{' '}
+                •{' '}
+                <span className={prefs.enabled ? 'text-emerald-600 font-semibold' : 'text-slate-500 font-semibold'}>
+                  {prefs.enabled ? t('common.active') : t('notifications.mutedStatus')}
+>>>>>>> Stashed changes
                 </span>
               </p>
             </div>

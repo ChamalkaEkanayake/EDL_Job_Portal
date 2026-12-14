@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { translateRoleLabel } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
@@ -60,6 +61,7 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
+<<<<<<< Updated upstream
     switch (effectiveRole) {
       case 'APPLICANT':
         navigate('/applicant/dashboard');
@@ -76,6 +78,67 @@ export const LoginPage: React.FC = () => {
       default:
         navigate('/applicant/dashboard');
     }
+=======
+      let targetRole: UserRole = 'APPLICANT';
+      let targetEmail = usernameOrEmail;
+
+      if (liveUser) {
+        targetRole = liveUser.role;
+        targetEmail = liveUser.email;
+      } else if (matched) {
+        targetRole = matched.role;
+        targetEmail = matched.email;
+      } else if (cleanInput.includes('admin')) {
+        targetRole = 'ADMIN';
+      } else if (cleanInput.includes('hr')) {
+        targetRole = 'HR';
+      } else if (cleanInput.includes('director') || cleanInput.includes('board')) {
+        targetRole = 'DIRECTOR';
+      } else {
+        targetRole = 'APPLICANT';
+      }
+
+      const result = login(targetEmail, targetRole);
+      setIsLoading(false);
+
+      if (!result.ok) {
+        setErrorMsg(result.error || t('auth.unableSignIn'));
+        return;
+      }
+
+      const effectiveRole = result.role || targetRole;
+      const savedLanding =
+        localStorage.getItem(`edl_default_landing_${effectiveRole}`) ||
+        localStorage.getItem(`ceb_default_landing_${effectiveRole}`);
+      if (savedLanding && savedLanding.startsWith(`/${effectiveRole.toLowerCase()}/`)) {
+        navigate(savedLanding);
+        return;
+      }
+
+      switch (effectiveRole) {
+        case 'APPLICANT':
+          navigate('/applicant/dashboard');
+          break;
+        case 'HR':
+          navigate('/hr/dashboard');
+          break;
+        case 'DIRECTOR':
+          navigate('/director/dashboard');
+          break;
+        case 'ADMIN':
+          navigate('/admin/dashboard');
+          break;
+        default:
+          navigate('/applicant/dashboard');
+      }
+    }, 450);
+  };
+
+  const handleQuickFill = (accEmail: string) => {
+    setUsernameOrEmail(accEmail);
+    setPassword('password123');
+    setErrorMsg('');
+>>>>>>> Stashed changes
   };
 
   return (
@@ -250,6 +313,33 @@ export const LoginPage: React.FC = () => {
               </div>
             </form>
 
+<<<<<<< Updated upstream
+=======
+            {/* Quick-Fill Helper for Testing/Reviewing All 4 Roles */}
+            <div className="mt-6 pt-4 border-t border-slate-100">
+              <p className="text-[11px] font-semibold text-slate-500 mb-2">
+                {t('auth.quickDemoLogin')}:
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {MOCK_ACCOUNTS.map((acc) => (
+                  <button
+                    key={acc.role}
+                    type="button"
+                    onClick={() => handleQuickFill(acc.email)}
+                    className="text-left p-2 rounded-lg border border-slate-200 hover:border-sky-400 bg-slate-50/60 hover:bg-sky-50/50 text-[11px] transition flex items-center justify-between cursor-pointer"
+                  >
+                    <span className="font-medium text-slate-700 truncate">
+                      {translateRoleLabel(t, acc.role)}
+                    </span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">
+                      {acc.role}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+>>>>>>> Stashed changes
           </div>
         </div>
       </main>

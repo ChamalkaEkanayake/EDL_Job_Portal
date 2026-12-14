@@ -18,6 +18,7 @@ import {
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus } from '../../i18n/helpers';
 import type { HrApplication } from '../../types';
 import { DirectorEvaluationModal } from '../../components/director/DirectorEvaluationModal';
 
@@ -35,7 +36,7 @@ export const DirectorShortlistedPage: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isBatchConfirmOpen, setIsBatchConfirmOpen] = useState(false);
   const [batchRemarks, setBatchRemarks] = useState(
-    'Ratified in merit order by EDL Board of Directors following HR Selection Committee review.'
+    t('director.shortlisted.batchRemarksDefault')
   );
   const [toast, setToast] = useState<string | null>(null);
 
@@ -54,8 +55,8 @@ export const DirectorShortlistedPage: React.FC = () => {
     applications.forEach((a) => {
       if (!map.has(a.jobCode)) map.set(a.jobCode, `${a.jobCode} — ${a.jobTitle}`);
     });
-    return [{ code: 'ALL', label: 'All Positions' }, ...Array.from(map.entries()).map(([code, label]) => ({ code, label }))];
-  }, [applications]);
+    return [{ code: 'ALL', label: t('director.shortlisted.allPositions') }, ...Array.from(map.entries()).map(([code, label]) => ({ code, label }))];
+  }, [applications, t]);
 
   const counts = useMemo(() => {
     const awaiting = applications.filter(
@@ -151,8 +152,18 @@ export const DirectorShortlistedPage: React.FC = () => {
     setSelectedIds((prev) => prev.filter((id) => id !== applicationId));
 
     if (target) {
+      const decisionLabel =
+        decision === 'Approved'
+          ? t('director.modal.decisions.approved')
+          : decision === 'Rejected'
+          ? t('director.modal.decisions.rejected')
+          : t('director.modal.decisions.returned');
       showToast(
-        `${decision} recorded for ${target.candidateName} (${target.referenceNo}).`
+        t('director.decisionToast', {
+          decision: decisionLabel,
+          name: target.candidateName,
+          ref: target.referenceNo,
+        })
       );
     }
     setSelectedApp(null);
@@ -166,14 +177,14 @@ export const DirectorShortlistedPage: React.FC = () => {
       decision: 'Approved',
       boardRemarks:
         batchRemarks.trim() ||
-        'Ratified in merit order by EDL Board of Directors.',
+        t('director.shortlisted.batchRemarksFallback'),
       actorName: currentUser?.name || 'Director Board Member',
       actorRole: currentUser?.role || 'DIRECTOR',
     });
     setApplications(updated);
     setSelectedIds([]);
     setIsBatchConfirmOpen(false);
-    showToast(`Batch Board Approval recorded for ${count} candidate docket(s).`);
+    showToast(t('director.shortlisted.batchToast', { count }));
   };
 
   return (
@@ -237,7 +248,7 @@ export const DirectorShortlistedPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by candidate name, NIC, reference no, or vacancy title..."
+              placeholder={t('director.shortlisted.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
             />
           </div>
@@ -249,7 +260,7 @@ export const DirectorShortlistedPage: React.FC = () => {
           >
             {departments.map((dept) => (
               <option key={dept} value={dept}>
-                {dept === 'ALL' ? 'All EDL Divisions' : dept}
+                {dept === 'ALL' ? t('director.shortlisted.allDivisions') : dept}
               </option>
             ))}
           </select>
@@ -270,9 +281,9 @@ export const DirectorShortlistedPage: React.FC = () => {
         <div className="flex flex-wrap gap-1.5 pt-1">
           {(
             [
-              { id: 'AWAITING_BOARD', label: 'Awaiting Board Decision', count: counts.awaiting },
-              { id: 'HR_SHORTLISTED', label: 'HR Shortlisted Pool', count: counts.hrPool },
-              { id: 'ALL_BOARD_STAGE', label: 'All Board-Stage', count: counts.allStage },
+              { id: 'AWAITING_BOARD', label: t('director.shortlisted.tabs.awaiting'), count: counts.awaiting },
+              { id: 'HR_SHORTLISTED', label: t('director.shortlisted.tabs.hrPool'), count: counts.hrPool },
+              { id: 'ALL_BOARD_STAGE', label: t('director.shortlisted.tabs.allStage'), count: counts.allStage },
             ] as const
           ).map((tab) => {
             const isActive = activeTab === tab.id;
@@ -313,7 +324,7 @@ export const DirectorShortlistedPage: React.FC = () => {
                       type="button"
                       onClick={toggleSelectAll}
                       className="text-slate-500 hover:text-slate-800 cursor-pointer"
-                      title="Select all Board-awaiting dockets"
+                      title={t('director.shortlisted.table.selectAllTitle')}
                     >
                       {allSelectableChecked ? (
                         <CheckSquare className="w-4 h-4 text-sky-600" />
@@ -323,20 +334,20 @@ export const DirectorShortlistedPage: React.FC = () => {
                     </button>
                   )}
                 </th>
-                <th className="py-3.5 px-4 font-bold">Candidate & Ref</th>
-                <th className="py-3.5 px-4 font-bold">Position & Division</th>
-                <th className="py-3.5 px-4 font-bold text-center">Exam</th>
-                <th className="py-3.5 px-4 font-bold text-center">Interview</th>
-                <th className="py-3.5 px-4 font-bold text-center">Merit Score</th>
-                <th className="py-3.5 px-4 font-bold">Status</th>
-                <th className="py-3.5 px-5 font-bold text-right">Action</th>
+                <th className="py-3.5 px-4 font-bold">{t('director.shortlisted.table.candidateRef')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('director.shortlisted.table.positionDivision')}</th>
+                <th className="py-3.5 px-4 font-bold text-center">{t('director.shortlisted.table.exam')}</th>
+                <th className="py-3.5 px-4 font-bold text-center">{t('director.shortlisted.table.interview')}</th>
+                <th className="py-3.5 px-4 font-bold text-center">{t('director.shortlisted.table.meritScore')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('director.shortlisted.table.status')}</th>
+                <th className="py-3.5 px-5 font-bold text-right">{t('director.shortlisted.table.action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredList.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-500">
-                    No shortlisted or board-forwarded candidates match your filter.
+                    {t('director.shortlisted.table.empty')}
                   </td>
                 </tr>
               ) : (
@@ -384,7 +395,10 @@ export const DirectorShortlistedPage: React.FC = () => {
                           </div>
                           <p className="font-bold text-slate-900">{app.candidateName}</p>
                           <p className="text-[11px] text-slate-500">
-                            NIC: {app.candidateNic} • {app.experienceYears} yrs exp
+                            {t('director.shortlisted.table.nicExp', {
+                              nic: app.candidateNic,
+                              years: app.experienceYears,
+                            })}
                           </p>
                         </div>
                       </td>
@@ -396,7 +410,7 @@ export const DirectorShortlistedPage: React.FC = () => {
                           <span>•</span>
                           <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                             <FileCheck2 className="w-3 h-3" />
-                            {app.documents.length} Docs
+                            {t('director.shortlisted.table.docsCount', { count: app.documents.length })}
                           </span>
                         </p>
                       </td>
@@ -439,7 +453,7 @@ export const DirectorShortlistedPage: React.FC = () => {
                               : 'bg-sky-50 text-sky-700 border-sky-200'
                           }`}
                         >
-                          {app.status}
+                          {translateApplicationStatus(t, app.status)}
                         </span>
                       </td>
 
@@ -454,7 +468,11 @@ export const DirectorShortlistedPage: React.FC = () => {
                           }`}
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span>{canDecide ? 'Review & Decide' : 'View Dossier'}</span>
+                          <span>
+                            {canDecide
+                              ? t('director.shortlisted.table.reviewDecide')
+                              : t('director.shortlisted.table.viewDossier')}
+                          </span>
                         </button>
                       </td>
                     </tr>
@@ -477,10 +495,10 @@ export const DirectorShortlistedPage: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-slate-900">
-                    Confirm Batch Board Ratification
+                    {t('director.shortlisted.batchModal.title')}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Approving {selectedIds.length} selected candidate docket(s)
+                    {t('director.shortlisted.batchModal.sub', { count: selectedIds.length })}
                   </p>
                 </div>
               </div>
@@ -495,7 +513,7 @@ export const DirectorShortlistedPage: React.FC = () => {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-bold text-slate-700">
-                Official Board Minute Remarks (Applied to All Selected)
+                {t('director.shortlisted.batchModal.remarksLabel')}
               </label>
               <textarea
                 rows={3}
@@ -511,7 +529,7 @@ export const DirectorShortlistedPage: React.FC = () => {
                 onClick={() => setIsBatchConfirmOpen(false)}
                 className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -519,7 +537,9 @@ export const DirectorShortlistedPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Ratify & Approve ({selectedIds.length})</span>
+                <span>
+                  {t('director.shortlisted.batchModal.confirm', { count: selectedIds.length })}
+                </span>
               </button>
             </div>
           </div>

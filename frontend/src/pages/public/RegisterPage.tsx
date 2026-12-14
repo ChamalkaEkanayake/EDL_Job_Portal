@@ -72,11 +72,57 @@ export const RegisterPage: React.FC = () => {
     });
     setIsLoading(false);
 
+<<<<<<< Updated upstream
     if (!result.ok) {
       setErrorMsg(result.error || t('register.errGeneric'));
       return;
     }
     navigate('/applicant/dashboard');
+=======
+    setTimeout(() => {
+      const cleanEmail = email.trim().toLowerCase();
+      const existingUsers = getSystemUsers();
+      const duplicate = existingUsers.find((u) => u.email.toLowerCase() === cleanEmail);
+      if (duplicate) {
+        setIsLoading(false);
+        setErrorMsg(t('register.errDuplicate'));
+        return;
+      }
+
+      saveSystemUsers([
+        {
+          id: `usr-app-${Date.now().toString().slice(-4)}`,
+          name: fullName.trim(),
+          email: cleanEmail,
+          role: 'APPLICANT',
+          department: 'External Candidate',
+          status: 'Active',
+          lastActive: 'Just now',
+          createdAt: '2026-11-26',
+        },
+        ...existingUsers,
+      ]);
+
+      appendAuditLog({
+        actorName: fullName.trim(),
+        actorRole: 'APPLICANT',
+        action: 'Registered New Applicant Account',
+        target: cleanEmail,
+        category: 'AUTH',
+        severity: 'INFO',
+        details: `Self-registered candidate profile (NIC: ${nic.trim()}).`,
+      });
+
+      const result = login(cleanEmail, 'APPLICANT', fullName.trim());
+      setIsLoading(false);
+
+      if (!result.ok) {
+        setErrorMsg(result.error || t('register.errGeneric'));
+        return;
+      }
+      navigate('/applicant/dashboard');
+    }, 600);
+>>>>>>> Stashed changes
   };
 
   return (

@@ -8,16 +8,27 @@ export interface LanguageMeta {
   locale: string;
 }
 
+<<<<<<< Updated upstream
 export const DEFAULT_LANGUAGE: AppLanguage = 'en';
 export const LANGUAGE_STORAGE_KEY = 'edl_language';
 
+=======
+export const LANGUAGE_STORAGE_KEY = 'edl_language';
+
+export const DEFAULT_LANGUAGE: AppLanguage = 'en';
+
+>>>>>>> Stashed changes
 export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
   {
     code: 'en',
     name: 'English',
     nativeName: 'English',
     shortName: 'EN',
+<<<<<<< Updated upstream
     locale: 'en-US',
+=======
+    locale: 'en-LK',
+>>>>>>> Stashed changes
   },
   {
     code: 'si',
@@ -35,6 +46,11 @@ export const SUPPORTED_LANGUAGES: LanguageMeta[] = [
   },
 ];
 
+<<<<<<< Updated upstream
 export function isAppLanguage(value: string | null | undefined): value is AppLanguage {
   return value === 'en' || value === 'si' || value === 'ta';
 }
+=======
+export const isAppLanguage = (value: unknown): value is AppLanguage =>
+  value === 'en' || value === 'si' || value === 'ta';
+>>>>>>> Stashed changes

@@ -25,8 +25,11 @@ import {
 } from 'recharts';
 
 import { getHrVacancies, getHrApplications } from '../../utils/portalStorage';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus } from '../../i18n/helpers';
 
 export const HrDashboardPage: React.FC = () => {
+  const { t } = useLanguage();
   const vacancies = useMemo(() => getHrVacancies(), []);
   const applications = useMemo(() => getHrApplications(), []);
 
@@ -53,42 +56,48 @@ export const HrDashboardPage: React.FC = () => {
   // Pipeline funnel stages
   const pipelineStages = [
     {
-      label: 'Submitted',
+      id: 'submitted',
+      label: t('hr.dash.stages.submitted'),
       count: applications.filter((a) => a.status === 'Submitted').length,
       color: 'bg-blue-500',
       textColor: 'text-blue-700',
       bgColor: 'bg-blue-50',
     },
     {
-      label: 'Under Review',
+      id: 'underReview',
+      label: t('hr.dash.stages.underReview'),
       count: applications.filter((a) => a.status === 'Under HR Review').length,
       color: 'bg-indigo-500',
       textColor: 'text-indigo-700',
       bgColor: 'bg-indigo-50',
     },
     {
-      label: 'Info Requested',
+      id: 'infoRequested',
+      label: t('hr.dash.stages.infoRequested'),
       count: infoRequestedCount,
       color: 'bg-amber-500',
       textColor: 'text-amber-700',
       bgColor: 'bg-amber-50',
     },
     {
-      label: 'Eligible',
+      id: 'eligible',
+      label: t('hr.dash.stages.eligible'),
       count: applications.filter((a) => a.status === 'Eligible').length,
       color: 'bg-emerald-500',
       textColor: 'text-emerald-700',
       bgColor: 'bg-emerald-50',
     },
     {
-      label: 'Shortlisted',
+      id: 'shortlisted',
+      label: t('hr.dash.stages.shortlisted'),
       count: applications.filter((a) => a.status === 'Shortlisted').length,
       color: 'bg-purple-500',
       textColor: 'text-purple-700',
       bgColor: 'bg-purple-50',
     },
     {
-      label: 'Board Forwarded',
+      id: 'boardForwarded',
+      label: t('hr.dash.stages.boardForwarded'),
       count: forwardedToBoardCount,
       color: 'bg-sky-500',
       textColor: 'text-sky-700',
@@ -156,14 +165,13 @@ export const HrDashboardPage: React.FC = () => {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-950/80 border border-sky-400/30 text-sky-300 text-xs font-semibold tracking-wide">
               <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-              <span>EDL Recruitment & Selection Directorate</span>
+              <span>{t('hr.dash.badge')}</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
-              HR Recruitment Operations Console
+              {t('hr.dash.title')}
             </h1>
             <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Supervise gazette vacancies, preliminary document scrutiny, competitive examination
-              schedules, and shortlisting for the Electricity Distribution Lanka Director Board.
+              {t('hr.dash.subtitle')}
             </p>
           </div>
 
@@ -174,21 +182,21 @@ export const HrDashboardPage: React.FC = () => {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/90 text-slate-200 border border-slate-600/60 font-semibold text-xs tracking-wide shadow-xs transition cursor-pointer"
             >
               <Download className="w-4 h-4 text-slate-300" />
-              <span>Export CSV Dossier</span>
+              <span>{t('hr.dash.exportCsvBtn')}</span>
             </button>
             <Link
               to="/hr/vacancies"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs tracking-wide shadow-xs shadow-sky-900/30 transition cursor-pointer"
             >
               <Briefcase className="w-4 h-4" />
-              <span>Manage Vacancies</span>
+              <span>{t('hr.dash.manageVacanciesBtn')}</span>
             </Link>
             <Link
               to="/hr/applications"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs tracking-wide shadow-xs shadow-amber-950/30 transition cursor-pointer"
             >
               <FileCheck2 className="w-4 h-4 text-slate-950" />
-              <span>Open Scrutiny Queue</span>
+              <span>{t('hr.dash.openScrutinyBtn')}</span>
             </Link>
           </div>
         </div>
@@ -200,7 +208,7 @@ export const HrDashboardPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Active Vacancies
+              {t('hr.dash.activeVacancies')}
             </span>
             <div className="p-2.5 rounded-xl bg-sky-50 text-sky-700">
               <Briefcase className="w-5 h-5" />
@@ -209,16 +217,16 @@ export const HrDashboardPage: React.FC = () => {
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black text-slate-900">{activeVacancies.length}</span>
             <span className="text-xs font-semibold text-emerald-600">
-              {totalPostsCount} Total Posts Open
+              {t('hr.dash.totalPostsOpen', { count: totalPostsCount })}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-2 flex items-center justify-between">
-            <span>Published gazettes</span>
+            <span>{t('hr.dash.publishedGazettes')}</span>
             <Link
               to="/hr/vacancies"
               className="text-sky-600 hover:underline font-semibold flex items-center gap-0.5"
             >
-              View All <ChevronRight className="w-3 h-3" />
+              {t('hr.dash.viewAll')} <ChevronRight className="w-3 h-3" />
             </Link>
           </p>
         </div>
@@ -227,7 +235,7 @@ export const HrDashboardPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Total Ingested Apps
+              {t('hr.dash.totalIngestedApps')}
             </span>
             <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700">
               <Users className="w-5 h-5" />
@@ -235,15 +243,15 @@ export const HrDashboardPage: React.FC = () => {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black text-slate-900">{applications.length}</span>
-            <span className="text-xs font-semibold text-blue-600">Across 5 Divisions</span>
+            <span className="text-xs font-semibold text-blue-600">{t('hr.dash.acrossDivisions')}</span>
           </div>
           <p className="text-xs text-slate-500 mt-2 flex items-center justify-between">
-            <span>All candidate dossiers</span>
+            <span>{t('hr.dash.allCandidateDossiers')}</span>
             <Link
               to="/hr/applications"
               className="text-sky-600 hover:underline font-semibold flex items-center gap-0.5"
             >
-              Inspect <ChevronRight className="w-3 h-3" />
+              {t('hr.dash.inspect')} <ChevronRight className="w-3 h-3" />
             </Link>
           </p>
         </div>
@@ -252,7 +260,7 @@ export const HrDashboardPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Pending Scrutiny
+              {t('hr.dash.pendingScrutiny')}
             </span>
             <div className="p-2.5 rounded-xl bg-amber-50 text-amber-700">
               <Clock className="w-5 h-5" />
@@ -262,17 +270,17 @@ export const HrDashboardPage: React.FC = () => {
             <span className="text-3xl font-black text-amber-600">{pendingScrutinyCount}</span>
             {infoRequestedCount > 0 && (
               <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">
-                {infoRequestedCount} Docs Requested
+                {t('hr.dash.docsRequestedCount', { count: infoRequestedCount })}
               </span>
             )}
           </div>
           <p className="text-xs text-slate-500 mt-2 flex items-center justify-between">
-            <span>Requires HR check</span>
+            <span>{t('hr.dash.requiresHrCheck')}</span>
             <Link
               to="/hr/applications"
               className="text-amber-600 hover:underline font-semibold flex items-center gap-0.5"
             >
-              Verify Docs <ChevronRight className="w-3 h-3" />
+              {t('hr.dash.verifyDocs')} <ChevronRight className="w-3 h-3" />
             </Link>
           </p>
         </div>
@@ -281,7 +289,7 @@ export const HrDashboardPage: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Director Board Stage
+              {t('hr.dash.directorBoardStage')}
             </span>
             <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700">
               <Award className="w-5 h-5" />
@@ -290,16 +298,16 @@ export const HrDashboardPage: React.FC = () => {
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black text-emerald-700">{forwardedToBoardCount}</span>
             <span className="text-xs font-semibold text-emerald-600">
-              {eligibleCount} Total Qualified
+              {t('hr.dash.totalQualified', { count: eligibleCount })}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-2 flex items-center justify-between">
-            <span>Final merit selection</span>
+            <span>{t('hr.dash.finalMeritSelection')}</span>
             <Link
               to="/hr/shortlist"
               className="text-emerald-700 hover:underline font-semibold flex items-center gap-0.5"
             >
-              Shortlist <ChevronRight className="w-3 h-3" />
+              {t('hr.dash.shortlistLink')} <ChevronRight className="w-3 h-3" />
             </Link>
           </p>
         </div>
@@ -310,20 +318,20 @@ export const HrDashboardPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
             <h2 className="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
-              <span>Recruitment Lifecycle Pipeline Funnel</span>
+              <span>{t('hr.dash.funnelTitle')}</span>
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                Cycle 2026/Q4
+                {t('hr.dash.funnelCycle')}
               </span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Live status distribution of applications from submission to final Board appointment
+              {t('hr.dash.funnelSubtitle')}
             </p>
           </div>
           <Link
             to="/hr/applications"
             className="text-xs font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1 self-start sm:self-auto"
           >
-            <span>View Full Pipeline</span>
+            <span>{t('hr.dash.viewFullPipeline')}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -332,7 +340,7 @@ export const HrDashboardPage: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {pipelineStages.map((stage) => (
             <div
-              key={stage.label}
+              key={stage.id}
               className={`p-3.5 rounded-xl border border-slate-200/80 ${stage.bgColor} flex flex-col justify-between`}
             >
               <div className="flex items-center justify-between">
@@ -343,7 +351,7 @@ export const HrDashboardPage: React.FC = () => {
               </div>
               <div className="mt-3">
                 <span className="text-2xl font-black text-slate-900">{stage.count}</span>
-                <span className="text-[11px] text-slate-500 block">Candidates</span>
+                <span className="text-[11px] text-slate-500 block">{t('hr.dash.candidatesLabel')}</span>
               </div>
             </div>
           ))}
@@ -358,18 +366,18 @@ export const HrDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-bold text-slate-900 tracking-tight">
-                  Applications & Qualifications by EDL Division
+                  {t('hr.dash.chartTitle')}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Total applications received vs. candidates meeting Scheme of Recruitment (SOR)
+                  {t('hr.dash.chartSubtitle')}
                 </p>
               </div>
               <div className="flex items-center gap-3 text-xs">
                 <span className="flex items-center gap-1.5 font-medium text-slate-600">
-                  <span className="w-3 h-3 rounded-sm bg-[#07203b]" /> Total
+                  <span className="w-3 h-3 rounded-sm bg-[#07203b]" /> {t('hr.dash.legendTotal')}
                 </span>
                 <span className="flex items-center gap-1.5 font-medium text-slate-600">
-                  <span className="w-3 h-3 rounded-sm bg-sky-500" /> Qualified
+                  <span className="w-3 h-3 rounded-sm bg-sky-500" /> {t('hr.dash.legendQualified')}
                 </span>
               </div>
             </div>
@@ -403,16 +411,16 @@ export const HrDashboardPage: React.FC = () => {
                     }}
                     cursor={{ fill: '#f8fafc' }}
                   />
-                  <Bar dataKey="Applications" fill="#07203b" radius={[4, 4, 0, 0]} barSize={28} />
-                  <Bar dataKey="Qualified" fill="#0284c7" radius={[4, 4, 0, 0]} barSize={28} />
+                  <Bar dataKey="Applications" name={t('hr.dash.seriesApplications')} fill="#07203b" radius={[4, 4, 0, 0]} barSize={28} />
+                  <Bar dataKey="Qualified" name={t('hr.dash.seriesQualified')} fill="#0284c7" radius={[4, 4, 0, 0]} barSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Data synced from EDL Central HR Database</span>
-            <span className="font-semibold text-slate-700">5 Divisions Represented</span>
+            <span>{t('hr.dash.dataSynced')}</span>
+            <span className="font-semibold text-slate-700">{t('hr.dash.divisionsRepresented')}</span>
           </div>
         </div>
 
@@ -422,10 +430,10 @@ export const HrDashboardPage: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Urgent Actions Required</span>
+                <span>{t('hr.dash.urgentTitle')}</span>
               </h3>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                Action Items
+                {t('hr.dash.actionItemsBadge')}
               </span>
             </div>
 
@@ -437,16 +445,16 @@ export const HrDashboardPage: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-amber-950">
-                      Supplementary Degree Certificate Uploaded
+                      {t('hr.dash.urgent1Title')}
                     </h4>
                     <p className="text-[11px] text-amber-800 mt-0.5">
-                      Candidate Manjula Wickramasinghe (EDL-2026-CE12) submitted JP-certified degree copy.
+                      {t('hr.dash.urgent1Desc')}
                     </p>
                     <Link
                       to="/hr/applications"
                       className="inline-block mt-2 text-[11px] font-bold text-amber-900 underline hover:text-amber-950"
                     >
-                      Review Document →
+                      {t('hr.dash.urgent1Link')}
                     </Link>
                   </div>
                 </div>
@@ -459,16 +467,16 @@ export const HrDashboardPage: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-sky-950">
-                      Director Board Shortlist Ready
+                      {t('hr.dash.urgent2Title')}
                     </h4>
                     <p className="text-[11px] text-sky-800 mt-0.5">
-                      Systems & Network Engineer candidates finalized. Awaiting HR sign-off.
+                      {t('hr.dash.urgent2Desc')}
                     </p>
                     <Link
                       to="/hr/shortlist"
                       className="inline-block mt-2 text-[11px] font-bold text-sky-900 underline hover:text-sky-950"
                     >
-                      Open Shortlist Docket →
+                      {t('hr.dash.urgent2Link')}
                     </Link>
                   </div>
                 </div>
@@ -481,10 +489,10 @@ export const HrDashboardPage: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-slate-900">
-                      Closing Date Approaching
+                      {t('hr.dash.urgent3Title')}
                     </h4>
                     <p className="text-[11px] text-slate-600 mt-0.5">
-                      Electrical Engineer (Transmission) closes on 2026-12-15. 3 applications received.
+                      {t('hr.dash.urgent3Desc')}
                     </p>
                   </div>
                 </div>
@@ -497,7 +505,7 @@ export const HrDashboardPage: React.FC = () => {
               to="/hr/applications"
               className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5"
             >
-              <span>Go to Full Applications List</span>
+              <span>{t('hr.dash.goFullListBtn')}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -509,17 +517,17 @@ export const HrDashboardPage: React.FC = () => {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-base font-bold text-slate-900 tracking-tight">
-              Recent Application Scrutiny Queue
+              {t('hr.dash.recentTitle')}
             </h3>
             <p className="text-xs text-slate-500">
-              Latest candidate submissions awaiting eligibility audit or interview marks
+              {t('hr.dash.recentSubtitle')}
             </p>
           </div>
           <Link
             to="/hr/applications"
             className="text-xs font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1"
           >
-            <span>View All Applications</span>
+            <span>{t('hr.dash.viewAllApps')}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -528,11 +536,11 @@ export const HrDashboardPage: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/60">
-                <th className="py-3 px-4">Ref No & Candidate</th>
-                <th className="py-3 px-4">Vacancy & Division</th>
-                <th className="py-3 px-4">Age & Qualifications</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Action</th>
+                <th className="py-3 px-4">{t('hr.dash.colRefCandidate')}</th>
+                <th className="py-3 px-4">{t('hr.dash.colVacancyDivision')}</th>
+                <th className="py-3 px-4">{t('hr.dash.colAgeQuals')}</th>
+                <th className="py-3 px-4">{t('hr.dash.colStatus')}</th>
+                <th className="py-3 px-4 text-right">{t('hr.dash.colAction')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
@@ -541,7 +549,7 @@ export const HrDashboardPage: React.FC = () => {
                   <td className="py-3.5 px-4">
                     <div className="font-bold text-slate-900">{app.candidateName}</div>
                     <div className="text-[11px] font-mono text-slate-500">
-                      {app.referenceNo} • NIC: {app.candidateNic}
+                      {t('hr.dash.refNicLine', { ref: app.referenceNo, nic: app.candidateNic })}
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
@@ -552,7 +560,7 @@ export const HrDashboardPage: React.FC = () => {
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
-                    <div className="font-medium text-slate-700">Age: {app.age} yrs</div>
+                    <div className="font-medium text-slate-700">{t('hr.dash.ageYrs', { age: app.age })}</div>
                     <div className="text-[11px] text-slate-500 truncate max-w-xs">
                       {app.educationSummary}
                     </div>
@@ -575,7 +583,7 @@ export const HrDashboardPage: React.FC = () => {
                           : 'bg-indigo-50 text-indigo-700 border-indigo-200'
                       }`}
                     >
-                      {app.status}
+                      {translateApplicationStatus(t, app.status)}
                     </span>
                   </td>
                   <td className="py-3.5 px-4 text-right">
@@ -583,7 +591,7 @@ export const HrDashboardPage: React.FC = () => {
                       to="/hr/applications"
                       className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-slate-700 font-semibold text-xs transition inline-flex items-center gap-1"
                     >
-                      <span>Scrutinize</span>
+                      <span>{t('hr.dash.scrutinizeBtn')}</span>
                       <ChevronRight className="w-3 h-3" />
                     </Link>
                   </td>

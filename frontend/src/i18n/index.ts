@@ -111,4 +111,7 @@ if (!i18next.isInitialized) {
 syncDocumentLanguage(initialLanguage);
 
 export default i18next;
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes

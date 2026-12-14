@@ -575,7 +575,11 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Description */}
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-1.5">
+<<<<<<< Updated upstream
                       {t('vacancies.roleOverviewTitle')}
+=======
+                      {t('vacancies.roleOverview')}
+>>>>>>> Stashed changes
                     </h4>
                     <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
                       {activeVacancy.description}
@@ -585,7 +589,11 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Qualifications */}
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">
+<<<<<<< Updated upstream
                       {t('vacancies.requiredQualificationsTitle')}
+=======
+                      {t('vacancies.requiredQuals')}
+>>>>>>> Stashed changes
                     </h4>
                     <ul className="space-y-1.5">
                       {activeVacancy.qualifications.map((qual, idx) => (
@@ -600,7 +608,11 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {/* Additional Requirements */}
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">
+<<<<<<< Updated upstream
                       {t('vacancies.keyRequirementsTitle')}
+=======
+                      {t('vacancies.keyRequirements')}
+>>>>>>> Stashed changes
                     </h4>
                     <ul className="space-y-1.5">
                       {activeVacancy.requirements.map((req, idx) => (
@@ -671,7 +683,11 @@ export const ExploreVacanciesPage: React.FC = () => {
                       </div>
                       <span className="text-[11px] font-semibold text-sky-600 flex items-center gap-1">
                         <UploadCloud className="w-3.5 h-3.5" />
+<<<<<<< Updated upstream
                         {t('vacancies.changeFileBtn')}
+=======
+                        {t('vacancies.changeFile')}
+>>>>>>> Stashed changes
                       </span>
                       <input
                         type="file"
@@ -692,7 +708,11 @@ export const ExploreVacanciesPage: React.FC = () => {
                     </label>
                     <label className="flex items-center justify-between p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100/70 cursor-pointer transition">
                       <span className="text-xs text-slate-500">
+<<<<<<< Updated upstream
                         {extraDocName || t('vacancies.supportingCertsPlaceholder')}
+=======
+                        {extraDocName || t('vacancies.optionalBundleHint')}
+>>>>>>> Stashed changes
                       </span>
                       <span className="text-[11px] font-semibold text-slate-700 flex items-center gap-1">
                         <UploadCloud className="w-3.5 h-3.5" />
@@ -733,8 +753,12 @@ export const ExploreVacanciesPage: React.FC = () => {
                   </div>
                   <h3 className="text-lg font-bold text-slate-900">{t('vacancies.submittedTitle')}</h3>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+<<<<<<< Updated upstream
                     {t('vacancies.submittedMsgPrefix')} <strong>{activeVacancy.title}</strong>{' '}
                     {t('vacancies.submittedMsgSuffix')}
+=======
+                    {t('vacancies.submittedDesc', { title: activeVacancy.title })}
+>>>>>>> Stashed changes
                   </p>
                   <div className="inline-block px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
                     <span className="text-slate-400">{t('vacancies.referenceNoLabel')} </span>
@@ -757,7 +781,11 @@ export const ExploreVacanciesPage: React.FC = () => {
                   {appliedVacancyIds.includes(activeVacancy.id) ? (
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
                       <CheckCircle2 className="w-4 h-4" />
+<<<<<<< Updated upstream
                       {t('vacancies.alreadyAppliedBadge')}
+=======
+                      {t('vacancies.alreadyApplied')}
+>>>>>>> Stashed changes
                     </span>
                   ) : (
                     <button

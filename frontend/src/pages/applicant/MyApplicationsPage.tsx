@@ -36,11 +36,19 @@ import type { ApplicationStatus } from '../../types';
 type FilterTab = 'ALL' | 'IN_REVIEW' | 'ACTION_REQUIRED' | 'SHORTLISTED_BOARD' | 'COMPLETED';
 
 const PIPELINE_STEP_KEYS = [
+<<<<<<< Updated upstream
   'applicantDash.steps.submittedLabel',
   'applicantDash.steps.hrLabel',
   'applicantDash.steps.shortlistedLabel',
   'applicantDash.steps.boardLabel',
   'applicantDash.steps.approvedLabel',
+=======
+  'applicantDash.steps.submitted.label',
+  'applicantDash.steps.screening.label',
+  'applicantDash.steps.shortlisted.label',
+  'applicantDash.steps.board.label',
+  'applicantDash.steps.approved.label',
+>>>>>>> Stashed changes
 ];
 
 const STATUS_BADGE_MAP: Record<ApplicationStatus, { bg: string; text: string; dot: string }> = {
@@ -221,7 +229,11 @@ export const MyApplicationsPage: React.FC = () => {
     closeDetailModal();
     if (target) {
       showToast(
+<<<<<<< Updated upstream
         t('applications.withdrawToast', { ref: target.referenceNo, title: target.jobTitle })
+=======
+        t('applications.withdrawnToast', { ref: target.referenceNo, title: target.jobTitle })
+>>>>>>> Stashed changes
       );
     }
   };
@@ -283,7 +295,9 @@ export const MyApplicationsPage: React.FC = () => {
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{counts.total}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">{t('applications.cycleDesc')}</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            {t('applications.cycleDesc', { cycle: portalSettings.recruitmentCycle })}
+          </p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
@@ -453,12 +467,20 @@ export const MyApplicationsPage: React.FC = () => {
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-slate-400" />
+<<<<<<< Updated upstream
                           {t('applications.appliedPrefix')}{' '}
                           <strong className="text-slate-700">{app.appliedDate}</strong>
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <FileCheck2 className="w-3.5 h-3.5 text-slate-400" />
                           {t('applications.documentsCount', { count: app.documentsSubmitted.length })}
+=======
+                          {t('applications.appliedPrefix')} <strong className="text-slate-700">{app.appliedDate}</strong>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <FileCheck2 className="w-3.5 h-3.5 text-slate-400" />
+                          {t('applications.docsCount', { count: app.documentsSubmitted.length })}
+>>>>>>> Stashed changes
                         </span>
                       </div>
                     </div>
@@ -511,8 +533,12 @@ export const MyApplicationsPage: React.FC = () => {
                             }`}
                         />
                         <p className="leading-relaxed">
+<<<<<<< Updated upstream
                           <strong className="font-semibold">{t('applications.latestRemark')}</strong>{' '}
                           {app.statusRemark}
+=======
+                          <strong className="font-semibold">{t('applications.latestRemarkLabel')}</strong> {app.statusRemark}
+>>>>>>> Stashed changes
                         </p>
                       </div>
                     )}
@@ -527,7 +553,11 @@ export const MyApplicationsPage: React.FC = () => {
                         className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-2xs transition cursor-pointer w-full sm:w-auto lg:w-48"
                       >
                         <UploadCloud className="w-3.5 h-3.5" />
+<<<<<<< Updated upstream
                         <span>{t('applications.uploadRequestedBtn')}</span>
+=======
+                        <span>{t('applications.uploadRequestedDocs')}</span>
+>>>>>>> Stashed changes
                       </button>
                     )}
 
@@ -586,7 +616,11 @@ export const MyApplicationsPage: React.FC = () => {
                   {detailApp.jobTitle}
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
+<<<<<<< Updated upstream
                   {t('applications.appliedMeta', {
+=======
+                  {t('applications.appliedSummary', {
+>>>>>>> Stashed changes
                     dept: detailApp.department,
                     loc: detailApp.location,
                     date: detailApp.appliedDate,
@@ -606,7 +640,11 @@ export const MyApplicationsPage: React.FC = () => {
               {/* Timeline */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+<<<<<<< Updated upstream
                   {t('applications.historyTitle')}
+=======
+                  {t('applications.timelineHeader')}
+>>>>>>> Stashed changes
                 </h3>
                 <div className="space-y-4 pl-2">
                   {(detailApp.timeline && detailApp.timeline.length > 0
@@ -617,8 +655,13 @@ export const MyApplicationsPage: React.FC = () => {
                         date: detailApp.appliedDate,
                         status: detailApp.status,
                         title: translateApplicationStatus(t, detailApp.status),
+<<<<<<< Updated upstream
                         note: detailApp.statusRemark || t('applications.defaultTimelineNote'),
                         actor: t('applications.defaultActor'),
+=======
+                        note: detailApp.statusRemark || t('applications.defaultPortalNote'),
+                        actor: t('applications.defaultPortalActor'),
+>>>>>>> Stashed changes
                       },
                     ]
                   ).map((event, idx, arr) => {
@@ -641,7 +684,11 @@ export const MyApplicationsPage: React.FC = () => {
                           </div>
                           <p className="text-xs text-slate-600 mt-1 leading-relaxed">{event.note}</p>
                           <p className="text-[10px] font-semibold text-slate-400 mt-1.5">
+<<<<<<< Updated upstream
                             {t('applications.updatedByPrefix', { actor: event.actor })}
+=======
+                            {t('applications.updatedBy', { actor: event.actor })}
+>>>>>>> Stashed changes
                           </p>
                         </div>
                       </div>
@@ -669,7 +716,11 @@ export const MyApplicationsPage: React.FC = () => {
                         type="button"
                         onClick={() => showToast(t('applications.previewDocToast', { doc: docName }))}
                         className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer shrink-0"
+<<<<<<< Updated upstream
                         title={t('applications.downloadDocTooltip')}
+=======
+                        title={t('applications.downloadDocTitle')}
+>>>>>>> Stashed changes
                       >
                         <Download className="w-3.5 h-3.5" />
                       </button>
@@ -684,8 +735,12 @@ export const MyApplicationsPage: React.FC = () => {
                   {confirmWithdrawId === detailApp.id ? (
                     <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <p className="text-xs text-rose-800 font-medium">
+<<<<<<< Updated upstream
                         {t('applications.withdrawPrompt')} <strong>{detailApp.referenceNo}</strong>
                         {t('applications.withdrawPromptSuffix')}
+=======
+                        {t('applications.withdrawConfirm', { ref: detailApp.referenceNo })}
+>>>>>>> Stashed changes
                       </p>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -711,7 +766,11 @@ export const MyApplicationsPage: React.FC = () => {
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
+<<<<<<< Updated upstream
                       <span>{t('applications.withdrawLink')}</span>
+=======
+                      <span>{t('applications.withdrawBtn')}</span>
+>>>>>>> Stashed changes
                     </button>
                   )}
                 </div>
@@ -729,7 +788,11 @@ export const MyApplicationsPage: React.FC = () => {
                   }}
                   className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer"
                 >
+<<<<<<< Updated upstream
                   {t('applications.uploadRequestedBtn')}
+=======
+                  {t('applications.uploadRequestedDocs')}
+>>>>>>> Stashed changes
                 </button>
               )}
               <button
@@ -754,10 +817,17 @@ export const MyApplicationsPage: React.FC = () => {
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
                 <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">
+<<<<<<< Updated upstream
                   {t('applications.resubmitBadge', { ref: resubmitApp.referenceNo })}
                 </span>
                 <h2 className="text-lg font-bold text-slate-900 mt-1.5">
                   {t('applications.resubmitModalTitle')}
+=======
+                  {t('applications.resubmitActionBadge', { ref: resubmitApp.referenceNo })}
+                </span>
+                <h2 className="text-lg font-bold text-slate-900 mt-1.5">
+                  {t('applications.resubmitTitle')}
+>>>>>>> Stashed changes
                 </h2>
                 <p className="text-xs text-slate-500">{resubmitApp.jobTitle}</p>
               </div>
@@ -771,7 +841,11 @@ export const MyApplicationsPage: React.FC = () => {
             </div>
 
             <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+<<<<<<< Updated upstream
               <p className="font-bold">{t('applications.hrClarificationHeading')}</p>
+=======
+              <p className="font-bold">{t('applications.hrClarificationLabel')}</p>
+>>>>>>> Stashed changes
               <p className="leading-relaxed">
                 {resubmitApp.requestedInfoNote || resubmitApp.statusRemark}
               </p>
@@ -779,7 +853,11 @@ export const MyApplicationsPage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
+<<<<<<< Updated upstream
                 {resubmitApp.requestedDocLabel || t('applications.uploadRequestedFieldDefault')} *
+=======
+                {resubmitApp.requestedDocLabel || t('applications.uploadRequestedFallback')} *
+>>>>>>> Stashed changes
               </label>
               <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-dashed border-sky-300 bg-sky-50/50 hover:bg-sky-50 cursor-pointer transition">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -787,16 +865,28 @@ export const MyApplicationsPage: React.FC = () => {
                   <span className="text-xs font-semibold text-slate-700 truncate">
                     {selectedDocFile ||
                       t('applications.chooseFileHint', {
+<<<<<<< Updated upstream
                         types:
                           portalSettings.allowedFileTypes === 'PDF_ONLY'
                             ? t('applications.pdfType')
                             : t('applications.pdfImageType'),
                         max: portalSettings.maxUploadSizeMb,
+=======
+                        type:
+                          portalSettings.allowedFileTypes === 'PDF_ONLY'
+                            ? t('applications.fileTypePdf')
+                            : t('applications.fileTypePdfOrImg'),
+                        maxMb: portalSettings.maxUploadSizeMb,
+>>>>>>> Stashed changes
                       })}
                   </span>
                 </div>
                 <span className="text-[11px] font-bold text-sky-700 bg-white px-2.5 py-1 rounded-lg border border-sky-200 shrink-0">
+<<<<<<< Updated upstream
                   {t('applications.browseBtn')}
+=======
+                  {t('vacancies.browseBtn')}
+>>>>>>> Stashed changes
                 </span>
                 <input
                   type="file"
@@ -811,7 +901,11 @@ export const MyApplicationsPage: React.FC = () => {
                     if (file) {
                       if (file.size > portalSettings.maxUploadSizeMb * 1024 * 1024) {
                         showToast(
+<<<<<<< Updated upstream
                           t('applications.fileExceedsLimit', { max: portalSettings.maxUploadSizeMb })
+=======
+                          t('applications.fileSizeError', { maxMb: portalSettings.maxUploadSizeMb })
+>>>>>>> Stashed changes
                         );
                         return;
                       }
@@ -861,13 +955,21 @@ export const MyApplicationsPage: React.FC = () => {
             <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-md border border-sky-200/70">
+<<<<<<< Updated upstream
                   {t('applications.callLetterOfficialBadge')}
+=======
+                  {t('applications.callLetterBadge')}
+>>>>>>> Stashed changes
                 </span>
                 <h2 className="text-lg font-bold text-slate-900 mt-1.5">
                   {callLetterApp.callLetter.type}
                 </h2>
                 <p className="text-xs text-slate-500">
+<<<<<<< Updated upstream
                   {t('applications.callLetterOrg')}
+=======
+                  {t('applications.callLetterSubtitle')}
+>>>>>>> Stashed changes
                 </p>
               </div>
               <button
@@ -882,22 +984,31 @@ export const MyApplicationsPage: React.FC = () => {
             <div className="bg-slate-50 rounded-2xl border border-slate-200/90 p-4 space-y-3 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
+<<<<<<< Updated upstream
                   <span className="text-slate-400 block text-[11px]">
                     {t('applications.candidateNameLabel')}
                   </span>
+=======
+                  <span className="text-slate-400 block text-[11px]">{t('applications.candidateName')}</span>
+>>>>>>> Stashed changes
                   <span className="font-bold text-slate-900">
                     {currentUser?.name || 'Chamalka Ekanayaka'}
                   </span>
                 </div>
                 <div>
+<<<<<<< Updated upstream
                   <span className="text-slate-400 block text-[11px]">
                     {t('applications.applicationRefLabel')}
                   </span>
+=======
+                  <span className="text-slate-400 block text-[11px]">{t('applications.appReference')}</span>
+>>>>>>> Stashed changes
                   <span className="font-mono font-bold text-sky-700">
                     {callLetterApp.referenceNo}
                   </span>
                 </div>
                 <div className="sm:col-span-2">
+<<<<<<< Updated upstream
                   <span className="text-slate-400 block text-[11px]">
                     {t('applications.appliedPositionLabel')}
                   </span>
@@ -919,6 +1030,21 @@ export const MyApplicationsPage: React.FC = () => {
                   <span className="text-slate-400 block text-[11px]">
                     {t('applications.venueLabel')}
                   </span>
+=======
+                  <span className="text-slate-400 block text-[11px]">{t('applications.appliedPosition')}</span>
+                  <span className="font-bold text-slate-900">{callLetterApp.jobTitle}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[11px]">{t('applications.scheduledDate')}</span>
+                  <span className="font-bold text-slate-900">{callLetterApp.callLetter.date}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[11px]">{t('applications.timeLabel')}</span>
+                  <span className="font-bold text-slate-900">{callLetterApp.callLetter.time}</span>
+                </div>
+                <div className="sm:col-span-2">
+                  <span className="text-slate-400 block text-[11px]">{t('applications.venueLabel')}</span>
+>>>>>>> Stashed changes
                   <span className="font-bold text-slate-900">{callLetterApp.callLetter.venue}</span>
                 </div>
               </div>
@@ -926,7 +1052,11 @@ export const MyApplicationsPage: React.FC = () => {
 
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+<<<<<<< Updated upstream
                 {t('applications.mandatoryInstructionsTitle')}
+=======
+                {t('applications.mandatoryInstructions')}
+>>>>>>> Stashed changes
               </h3>
               <ul className="space-y-1.5 list-disc pl-5 text-xs text-slate-700">
                 {callLetterApp.callLetter.instructions.map((item, idx) => (
@@ -937,7 +1067,11 @@ export const MyApplicationsPage: React.FC = () => {
 
             <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
               <span className="text-[11px] text-slate-500">
+<<<<<<< Updated upstream
                 {t('applications.callLetterQrNote')}
+=======
+                {t('applications.admissionPdfHint')}
+>>>>>>> Stashed changes
               </span>
               <div className="flex items-center gap-2">
                 <button

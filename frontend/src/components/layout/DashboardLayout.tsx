@@ -302,8 +302,9 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     );
   }
 
-  // Generate breadcrumb from path
+  // Generate localized breadcrumb from path
   const currentPathSegments = location.pathname.split('/').filter(Boolean);
+<<<<<<< Updated upstream
   const breadcrumbSection = translateBreadcrumbSegment(
     t,
     currentPathSegments[0] || 'portal'
@@ -312,6 +313,10 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     t,
     currentPathSegments[1] || 'overview'
   );
+=======
+  const breadcrumbSection = translateBreadcrumbSegment(t, currentPathSegments[0] || 'portal');
+  const breadcrumbPage = translateBreadcrumbSegment(t, currentPathSegments[1] || 'overview');
+>>>>>>> Stashed changes
 
   return (
     <div className="h-screen overflow-hidden bg-[#e5ecf4] flex flex-col selection:bg-sky-500 selection:text-white">

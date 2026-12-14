@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import type { HrApplication, HrDocumentItem } from '../../types';
 import type { BoardDecisionType } from '../../utils/portalStorage';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus } from '../../i18n/helpers';
 
 interface DirectorEvaluationModalProps {
   application: HrApplication | null;
@@ -31,13 +33,6 @@ interface DirectorEvaluationModalProps {
   ) => void;
   onToast?: (message: string) => void;
 }
-
-const REMARK_PRESETS = [
-  'Approved in strict merit order per EDL Scheme of Recruitment (SOR).',
-  'Approved subject to medical fitness and police clearance verification.',
-  'Returned to HR Panel for verification of original service certificates.',
-  'Declined due to insufficient domain-specific technical experience.',
-];
 
 export const DirectorEvaluationModal: React.FC<DirectorEvaluationModalProps> = ({
   application,
@@ -68,10 +63,24 @@ const DirectorEvaluationModalContent: React.FC<{
   ) => void;
   onToast?: (message: string) => void;
 }> = ({ application, onClose, onDecision, onToast }) => {
+  const { t } = useLanguage();
   const [boardRemarks, setBoardRemarks] = useState(application.boardRemarks || '');
   const [pendingAction, setPendingAction] = useState<BoardDecisionType | null>(null);
   const [validationError, setValidationError] = useState('');
   const [previewDoc, setPreviewDoc] = useState<HrDocumentItem | null>(null);
+
+  const remarkPresets = [
+    t('director.modal.presets.merit'),
+    t('director.modal.presets.medical'),
+    t('director.modal.presets.return'),
+    t('director.modal.presets.decline'),
+  ];
+
+  const decisionLabelMap: Record<BoardDecisionType, string> = {
+    Approved: t('director.modal.decisions.approved'),
+    Rejected: t('director.modal.decisions.rejected'),
+    'Returned to HR': t('director.modal.decisions.returned'),
+  };
 
   const canDecide = application.status === 'Forwarded to Director Board' && Boolean(onDecision);
   const examMarks = application.examMarks || 0;
@@ -84,8 +93,8 @@ const DirectorEvaluationModalContent: React.FC<{
     if ((decision === 'Rejected' || decision === 'Returned to HR') && !boardRemarks.trim()) {
       setValidationError(
         decision === 'Rejected'
-          ? 'Please provide official Board remarks explaining the rejection.'
-          : 'Please enter Board instructions explaining why this docket is returned to HR.'
+          ? t('director.modal.errRejected')
+          : t('director.modal.errReturn')
       );
       return;
     }
@@ -97,10 +106,10 @@ const DirectorEvaluationModalContent: React.FC<{
     const finalRemarks =
       boardRemarks.trim() ||
       (pendingAction === 'Approved'
-        ? 'Appointment approved by EDL Director Board following review of HR merit docket.'
+        ? t('director.modal.defaultApproved')
         : pendingAction === 'Returned to HR'
-        ? 'Returned to HR Selection Panel for re-verification.'
-        : 'Candidate not selected by Director Board.');
+        ? t('director.modal.defaultReturn')
+        : t('director.modal.defaultRejected'));
     onDecision(application.id, pendingAction, finalRemarks);
   };
 
@@ -120,7 +129,7 @@ const DirectorEvaluationModalContent: React.FC<{
               {application.meritRank && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
                   <Award className="w-3 h-3" />
-                  Merit Rank #{application.meritRank}
+                  {t('director.modal.meritRank', { rank: application.meritRank })}
                 </span>
               )}
               <span
@@ -134,7 +143,7 @@ const DirectorEvaluationModalContent: React.FC<{
                     : 'bg-sky-50 text-sky-700 border-sky-200'
                 }`}
               >
-                {application.status}
+                {translateApplicationStatus(t, application.status)}
               </span>
             </div>
 
@@ -142,7 +151,7 @@ const DirectorEvaluationModalContent: React.FC<{
               {application.candidateName}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Applied for <strong className="text-slate-700">{application.jobTitle}</strong> •{' '}
+              {t('director.modal.appliedFor')} <strong className="text-slate-700">{application.jobTitle}</strong> •{' '}
               {application.department}
             </p>
           </div>
@@ -160,19 +169,19 @@ const DirectorEvaluationModalContent: React.FC<{
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           <div className="md:col-span-7 bg-slate-50 rounded-2xl border border-slate-200/80 p-4 space-y-2.5 text-xs">
             <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Candidate Dossier
+              {t('director.modal.candidateDossier')}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <p className="flex items-center gap-1.5 text-slate-700">
                 <CreditCard className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span>
-                  NIC: <strong>{application.candidateNic}</strong>
+                  {t('director.modal.nicLabel')} <strong>{application.candidateNic}</strong>
                 </span>
               </p>
               <p className="flex items-center gap-1.5 text-slate-700">
                 <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span>
-                  Age {application.age} • {application.gender}
+                  {t('director.modal.ageGender', { age: application.age, gender: application.gender })}
                 </span>
               </p>
               <p className="flex items-center gap-1.5 text-slate-700">
@@ -185,12 +194,12 @@ const DirectorEvaluationModalContent: React.FC<{
               </p>
               <p className="flex items-center gap-1.5 text-slate-700">
                 <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span>{application.district} District</span>
+                <span>{t('director.modal.districtLabel', { district: application.district })}</span>
               </p>
               <p className="flex items-center gap-1.5 text-slate-700">
                 <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span>
-                  <strong>{application.experienceYears} yrs</strong> experience
+                  <strong>{t('director.modal.experienceYears', { years: application.experienceYears })}</strong>
                 </span>
               </p>
             </div>
@@ -204,29 +213,31 @@ const DirectorEvaluationModalContent: React.FC<{
           <div className="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200/80 p-4 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between">
               <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Evaluation Score Breakdown
+                {t('director.modal.scoreBreakdown')}
               </h3>
               {totalMarks > 0 && (
-                <span className="text-[11px] font-bold text-sky-700">{totalPercent}% Overall</span>
+                <span className="text-[11px] font-bold text-sky-700">
+                  {t('director.modal.overallPercent', { percent: totalPercent })}
+                </span>
               )}
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="bg-white rounded-xl border border-slate-200 p-2.5">
-                <span className="text-[10px] text-slate-400 block">Exam</span>
+                <span className="text-[10px] text-slate-400 block">{t('director.modal.exam')}</span>
                 <span className="text-base font-black text-slate-900">
                   {application.examMarks ?? '—'}
                 </span>
                 <span className="text-[10px] text-slate-400 block">/100</span>
               </div>
               <div className="bg-white rounded-xl border border-slate-200 p-2.5">
-                <span className="text-[10px] text-slate-400 block">Interview</span>
+                <span className="text-[10px] text-slate-400 block">{t('director.modal.interview')}</span>
                 <span className="text-base font-black text-slate-900">
                   {application.interviewMarks ?? '—'}
                 </span>
                 <span className="text-[10px] text-slate-400 block">/100</span>
               </div>
               <div className="bg-[#07203b] rounded-xl p-2.5 text-white">
-                <span className="text-[10px] text-sky-200 block">Total</span>
+                <span className="text-[10px] text-sky-200 block">{t('director.modal.total')}</span>
                 <span className="text-base font-black">
                   {totalMarks > 0 ? totalMarks : '—'}
                 </span>
@@ -240,27 +251,27 @@ const DirectorEvaluationModalContent: React.FC<{
                   <div
                     className="bg-sky-600 h-full"
                     style={{ width: `${Math.round((examMarks / 200) * 100)}%` }}
-                    title={`Exam: ${examMarks}/100`}
+                    title={`${t('director.modal.exam')}: ${examMarks}/100`}
                   />
                   <div
                     className="bg-emerald-500 h-full"
                     style={{ width: `${Math.round((interviewMarks / 200) * 100)}%` }}
-                    title={`Interview: ${interviewMarks}/100`}
+                    title={`${t('director.modal.interview')}: ${interviewMarks}/100`}
                   />
                 </div>
                 <div className="flex items-center justify-between text-[10px] text-slate-500">
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-sky-600" /> Exam ({examMarks})
+                    <span className="w-2 h-2 rounded-full bg-sky-600" /> {t('director.modal.exam')} ({examMarks})
                   </span>
                   <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> Interview ({interviewMarks})
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> {t('director.modal.interview')} ({interviewMarks})
                   </span>
                 </div>
               </div>
             )}
 
             <p className="text-[11px] text-slate-500">
-              Applied Date: <strong className="text-slate-700">{application.appliedDate}</strong>
+              {t('director.modal.appliedDate')} <strong className="text-slate-700">{application.appliedDate}</strong>
             </p>
           </div>
         </div>
@@ -269,17 +280,17 @@ const DirectorEvaluationModalContent: React.FC<{
         <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/70 text-xs space-y-1">
           <p className="font-bold text-sky-900 flex items-center gap-1.5">
             <MessageSquare className="w-3.5 h-3.5 text-sky-600" />
-            HR Selection Committee Recommendation
+            {t('director.modal.hrRecommendation')}
           </p>
           <p className="text-sky-950 leading-relaxed">
-            {application.hrRemarks || application.statusRemark || 'No additional HR committee remarks.'}
+            {application.hrRemarks || application.statusRemark || t('director.modal.noHrRemarks')}
           </p>
         </div>
 
         {/* Verified Supporting Documents + Inline Document Preview */}
         <div className="space-y-2.5">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Verified Supporting Documents ({application.documents.length})
+            {t('director.modal.verifiedDocsTitle', { count: application.documents.length })}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {application.documents.map((doc) => {
@@ -308,7 +319,7 @@ const DirectorEvaluationModalContent: React.FC<{
                     onClick={() => {
                       setPreviewDoc(isSelected ? null : doc);
                       if (!isSelected && onToast) {
-                        onToast(`Inspecting verified document "${doc.name}".`);
+                        onToast(t('director.modal.inspectDocToast', { name: doc.name }));
                       }
                     }}
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer shrink-0 ${
@@ -316,10 +327,10 @@ const DirectorEvaluationModalContent: React.FC<{
                         ? 'bg-sky-600 text-white'
                         : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50 border border-slate-200 bg-white'
                     }`}
-                    title="Inspect document metadata"
+                    title={t('director.modal.inspectDocTitle')}
                   >
                     <Eye className="w-3 h-3" />
-                    <span>{isSelected ? 'Hide' : 'Inspect'}</span>
+                    <span>{isSelected ? t('director.modal.hide') : t('director.modal.inspect')}</span>
                   </button>
                 </div>
               );
@@ -343,20 +354,21 @@ const DirectorEvaluationModalContent: React.FC<{
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
                 <p>
-                  Category: <strong className="text-white">{previewDoc.type}</strong>
+                  {t('director.modal.docCategory')} <strong className="text-white">{previewDoc.type}</strong>
                 </p>
                 <p>
-                  File Size: <strong className="text-white">{previewDoc.size}</strong>
+                  {t('director.modal.docSize')} <strong className="text-white">{previewDoc.size}</strong>
                 </p>
                 <p>
-                  HR Scrutiny: <strong className="text-emerald-400">{previewDoc.status}</strong>
+                  {t('director.modal.docHrScrutiny')} <strong className="text-emerald-400">{previewDoc.status}</strong>
                 </p>
               </div>
               <p className="text-[11px] text-slate-300 leading-relaxed pt-1">
-                Verified by EDL HR Recruitment Unit against candidate{' '}
-                <strong className="text-white">{application.candidateName}</strong> (NIC:{' '}
-                {application.candidateNic}). JP certification seal and eligibility signature matched
-                under {application.jobCode}.
+                {t('director.modal.docVerificationNote', {
+                  name: application.candidateName,
+                  nic: application.candidateNic,
+                  jobCode: application.jobCode,
+                })}
               </p>
             </div>
           )}
@@ -368,16 +380,16 @@ const DirectorEvaluationModalContent: React.FC<{
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label className="block text-xs font-bold text-slate-700">
-                  Director Board Remarks / Decision Justification
+                  {t('director.modal.remarksLabel')}
                 </label>
                 <span className="text-[10px] text-slate-400">
-                  Click a quick directive or type custom remarks
+                  {t('director.modal.remarksHint')}
                 </span>
               </div>
 
               {/* Quick Preset Chips */}
               <div className="flex flex-wrap gap-1.5 mb-2">
-                {REMARK_PRESETS.map((preset, idx) => (
+                {remarkPresets.map((preset, idx) => (
                   <button
                     key={idx}
                     type="button"
@@ -399,7 +411,7 @@ const DirectorEvaluationModalContent: React.FC<{
                   setBoardRemarks(e.target.value);
                   if (validationError) setValidationError('');
                 }}
-                placeholder="Enter official Board approval endorsement, HR return instruction, or rejection justification..."
+                placeholder={t('director.modal.remarksPlaceholder')}
                 className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
               />
               {validationError && (
@@ -420,8 +432,11 @@ const DirectorEvaluationModalContent: React.FC<{
                 <div className="flex items-center gap-2 font-medium">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>
-                    Confirm <strong>{pendingAction}</strong> decision for{' '}
-                    <strong>{application.candidateName}</strong> ({application.referenceNo})?
+                    {t('director.modal.confirmPrompt', {
+                      action: decisionLabelMap[pendingAction],
+                      name: application.candidateName,
+                      ref: application.referenceNo,
+                    })}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
@@ -430,7 +445,7 @@ const DirectorEvaluationModalContent: React.FC<{
                     onClick={() => setPendingAction(null)}
                     className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold cursor-pointer"
                   >
-                    Back
+                    {t('common.back')}
                   </button>
                   <button
                     type="button"
@@ -443,7 +458,7 @@ const DirectorEvaluationModalContent: React.FC<{
                         : 'bg-rose-600 hover:bg-rose-700'
                     }`}
                   >
-                    Confirm {pendingAction}
+                    {t('director.modal.confirmBtn', { action: decisionLabelMap[pendingAction] })}
                   </button>
                 </div>
               </div>
@@ -454,7 +469,7 @@ const DirectorEvaluationModalContent: React.FC<{
                   onClick={onClose}
                   className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
                 >
-                  Close
+                  {t('common.close')}
                 </button>
                 <button
                   type="button"
@@ -462,7 +477,7 @@ const DirectorEvaluationModalContent: React.FC<{
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Return to HR</span>
+                  <span>{t('director.modal.returnToHr')}</span>
                 </button>
                 <button
                   type="button"
@@ -470,7 +485,7 @@ const DirectorEvaluationModalContent: React.FC<{
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
                 >
                   <XCircle className="w-3.5 h-3.5" />
-                  <span>Reject Candidate</span>
+                  <span>{t('director.modal.rejectCandidate')}</span>
                 </button>
                 <button
                   type="button"
@@ -478,7 +493,7 @@ const DirectorEvaluationModalContent: React.FC<{
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Approve Appointment</span>
+                  <span>{t('director.modal.approveAppointment')}</span>
                 </button>
               </div>
             )}
@@ -487,7 +502,7 @@ const DirectorEvaluationModalContent: React.FC<{
           <div className="pt-3 border-t border-slate-100 space-y-3">
             {application.boardRemarks && (
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
-                <strong className="text-slate-900 block mb-0.5">Recorded Board Remarks:</strong>
+                <strong className="text-slate-900 block mb-0.5">{t('director.modal.recordedRemarks')}</strong>
                 {application.boardRemarks}
               </div>
             )}
@@ -497,7 +512,7 @@ const DirectorEvaluationModalContent: React.FC<{
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
               >
-                Close
+                {t('common.close')}
               </button>
             </div>
           </div>

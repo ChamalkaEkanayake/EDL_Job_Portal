@@ -41,6 +41,8 @@ import {
   appendAuditLog,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateRoleLabel, translateSeverity } from '../../i18n/helpers';
 import type { UserRole } from '../../types';
 
 const ROLE_BADGE_CLASS: Record<UserRole, string> = {
@@ -56,15 +58,16 @@ const SEVERITY_BADGE: Record<AuditSeverity, { bg: string; text: string; dot: str
   CRITICAL: { bg: 'bg-rose-50 border-rose-200', text: 'text-rose-700', dot: 'bg-rose-500' },
 };
 
-const CATEGORY_LABEL: Record<AuditCategory, string> = {
-  AUTH: 'Auth & Security',
-  RECRUITMENT: 'Recruitment',
-  USER_ADMIN: 'User Admin',
-  SYSTEM: 'System',
+const CATEGORY_KEY_MAP: Record<AuditCategory, string> = {
+  AUTH: 'admin.categories.AUTH',
+  RECRUITMENT: 'admin.categories.RECRUITMENT',
+  USER_ADMIN: 'admin.categories.USER_ADMIN',
+  SYSTEM: 'admin.categories.SYSTEM',
 };
 
 export const AdminDashboard: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | AuditCategory>('ALL');
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
@@ -131,17 +134,17 @@ export const AdminDashboard: React.FC = () => {
 
   const roleBreakdown = useMemo(() => {
     const roles: { role: UserRole; label: string; color: string }[] = [
-      { role: 'APPLICANT', label: 'Job Applicants', color: 'bg-sky-600' },
-      { role: 'HR', label: 'HR / Recruitment Staff', color: 'bg-emerald-500' },
-      { role: 'DIRECTOR', label: 'Director Board', color: 'bg-indigo-600' },
-      { role: 'ADMIN', label: 'System Admins', color: 'bg-purple-600' },
+      { role: 'APPLICANT', label: t('admin.dash.roleLabels.APPLICANT'), color: 'bg-sky-600' },
+      { role: 'HR', label: t('admin.dash.roleLabels.HR'), color: 'bg-emerald-500' },
+      { role: 'DIRECTOR', label: t('admin.dash.roleLabels.DIRECTOR'), color: 'bg-indigo-600' },
+      { role: 'ADMIN', label: t('admin.dash.roleLabels.ADMIN'), color: 'bg-purple-600' },
     ];
     return roles.map((item) => {
       const count = systemUsers.filter((u) => u.role === item.role).length;
       const pct = Math.round((count / Math.max(1, systemUsers.length)) * 100);
       return { ...item, count, pct };
     });
-  }, [systemUsers]);
+  }, [systemUsers, t]);
 
   const filteredLogs = useMemo(() => {
     return auditLogs.filter((log) => {
@@ -190,7 +193,7 @@ export const AdminDashboard: React.FC = () => {
     });
     setAuditLogs(updatedLogs);
 
-    setExportMessage(`Exported ${filteredLogs.length} audit log records to CSV.`);
+    setExportMessage(t('admin.dash.exportToast', { count: filteredLogs.length }));
     setTimeout(() => setExportMessage(null), 4000);
   };
 
@@ -201,11 +204,11 @@ export const AdminDashboard: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              System Administration & Audit Console
+              {t('admin.dash.title')}
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Monitor portal governance, user roles, EDL divisions, and real-time security audit events.
+            {t('admin.dash.subtitle')}
           </p>
         </div>
 
@@ -215,14 +218,14 @@ export const AdminDashboard: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition"
           >
             <Users className="w-3.5 h-3.5" />
-            <span>Manage Users</span>
+            <span>{t('admin.dash.manageUsersBtn')}</span>
           </Link>
           <Link
             to="/admin/departments"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition"
           >
             <Building2 className="w-3.5 h-3.5 text-slate-500" />
-            <span>Divisions</span>
+            <span>{t('admin.dash.divisionsBtn')}</span>
           </Link>
         </div>
       </div>
@@ -249,7 +252,7 @@ export const AdminDashboard: React.FC = () => {
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Portal Accounts
+              {t('admin.dash.kpiAccountsTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
               <Users className="w-4 h-4" />
@@ -257,15 +260,20 @@ export const AdminDashboard: React.FC = () => {
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.totalUsers}</div>
           <p className="text-xs text-slate-500 mt-1">
-            <span className="text-emerald-600 font-semibold">{metrics.activeUsers} Active</span> •{' '}
-            <span className="text-rose-600 font-semibold">{metrics.suspendedUsers} Suspended</span>
+            <span className="text-emerald-600 font-semibold">
+              {t('admin.dash.kpiAccountsActive', { count: metrics.activeUsers })}
+            </span>{' '}
+            •{' '}
+            <span className="text-rose-600 font-semibold">
+              {t('admin.dash.kpiAccountsSuspended', { count: metrics.suspendedUsers })}
+            </span>
           </p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              EDL Divisions
+              {t('admin.dash.kpiDivisionsTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <Building2 className="w-4 h-4" />
@@ -273,27 +281,32 @@ export const AdminDashboard: React.FC = () => {
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.activeDepts}</div>
           <p className="text-xs text-slate-500 mt-1">
-            All {metrics.totalDepts} configured divisions active
+            {t('admin.dash.kpiDivisionsSub', {
+              active: metrics.activeDepts,
+              total: metrics.totalDepts,
+            })}
           </p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Published Vacancies
+              {t('admin.dash.kpiVacanciesTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.publishedVacancies}</div>
-          <p className="text-xs text-slate-500 mt-1">{portalSettings.recruitmentCycle} Recruitment Cycle</p>
+          <p className="text-xs text-slate-500 mt-1">
+            {t('admin.dash.kpiVacanciesSub', { cycle: portalSettings.recruitmentCycle })}
+          </p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Audit & Security Events
+              {t('admin.dash.kpiAuditTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
               <ShieldAlert className="w-4 h-4" />
@@ -301,8 +314,10 @@ export const AdminDashboard: React.FC = () => {
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.totalAuditLogs}</div>
           <p className="text-xs text-slate-500 mt-1">
-            <span className="text-amber-700 font-semibold">{metrics.flaggedEvents} Flagged</span>{' '}
-            requiring attention
+            <span className="text-amber-700 font-semibold">
+              {t('admin.dash.kpiAuditFlagged', { count: metrics.flaggedEvents })}
+            </span>{' '}
+            {t('admin.dash.kpiAuditAttn')}
           </p>
         </div>
       </div>
@@ -315,14 +330,14 @@ export const AdminDashboard: React.FC = () => {
             <div>
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Activity className="w-4 h-4 text-sky-600" />
-                <span>7-Day Recruitment & Review Activity</span>
+                <span>{t('admin.dash.chartTitle')}</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Daily candidate submissions compared with HR & Board reviews
+                {t('admin.dash.chartSubtitle')}
               </p>
             </div>
             <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
-              Last 7 Days
+              {t('admin.dash.chartBadge')}
             </span>
           </div>
 
@@ -355,14 +370,14 @@ export const AdminDashboard: React.FC = () => {
                 <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
                 <Bar
                   dataKey="submissions"
-                  name="New Applications"
+                  name={t('admin.dash.chartSeriesApplications')}
                   fill="#0284c7"
                   radius={[6, 6, 0, 0]}
                   barSize={20}
                 />
                 <Bar
                   dataKey="reviews"
-                  name="HR / Board Reviews"
+                  name={t('admin.dash.chartSeriesReviews')}
                   fill="#6366f1"
                   radius={[6, 6, 0, 0]}
                   barSize={20}
@@ -376,12 +391,12 @@ export const AdminDashboard: React.FC = () => {
         <div className="lg:col-span-5 space-y-4">
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">User Distribution by Role</h2>
+              <h2 className="text-sm font-bold text-slate-900">{t('admin.dash.roleDistTitle')}</h2>
               <Link
                 to="/admin/users"
                 className="text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1"
               >
-                <span>View All</span>
+                <span>{t('admin.dash.viewAll')}</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
@@ -409,13 +424,13 @@ export const AdminDashboard: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Server className="w-4 h-4 text-sky-600" />
-              <span>Portal Services & Policy Status</span>
+              <span>{t('admin.dash.servicesTitle')}</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
                 <span className="text-slate-600 font-medium flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-emerald-600" />
-                  Portal Mode
+                  {t('admin.dash.portalModeLabel')}
                 </span>
                 <span
                   className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
@@ -424,16 +439,18 @@ export const AdminDashboard: React.FC = () => {
                       : 'text-emerald-700 bg-emerald-50 border-emerald-200'
                   }`}
                 >
-                  {portalSettings.maintenanceMode ? 'Maintenance' : 'Online'}
+                  {portalSettings.maintenanceMode
+                    ? t('admin.dash.modeMaintenance')
+                    : t('admin.dash.modeOnline')}
                 </span>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
                 <span className="text-slate-600 font-medium flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-sky-600" />
-                  Max PDF Size
+                  {t('admin.dash.maxPdfLabel')}
                 </span>
                 <span className="text-[11px] font-bold text-slate-700 bg-white px-2 py-0.5 rounded-full border border-slate-200">
-                  {portalSettings.maxUploadSizeMb} MB
+                  {t('admin.dash.mbUnit', { count: portalSettings.maxUploadSizeMb })}
                 </span>
               </div>
             </div>
@@ -445,9 +462,9 @@ export const AdminDashboard: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900">System Audit Trail</h2>
+            <h2 className="text-base font-bold text-slate-900">{t('admin.dash.auditTrailTitle')}</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Immutable record of user administration, recruitment approvals, and security events.
+              {t('admin.dash.auditTrailSubtitle')}
             </p>
           </div>
 
@@ -457,7 +474,7 @@ export const AdminDashboard: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer self-start md:self-auto"
           >
             <Download className="w-3.5 h-3.5 text-sky-600" />
-            <span>Export CSV</span>
+            <span>{t('admin.dash.exportCsvBtn')}</span>
           </button>
         </div>
 
@@ -469,7 +486,7 @@ export const AdminDashboard: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by actor, action, target, or IP..."
+              placeholder={t('admin.dash.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
             />
           </div>
@@ -488,7 +505,7 @@ export const AdminDashboard: React.FC = () => {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
                   }`}
                 >
-                  {cat === 'ALL' ? 'All Events' : CATEGORY_LABEL[cat]}
+                  {cat === 'ALL' ? t('admin.dash.allEventsTab') : t(CATEGORY_KEY_MAP[cat])}
                 </button>
               );
             })}
@@ -500,19 +517,19 @@ export const AdminDashboard: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
-                <th className="py-3 px-4 font-bold">Timestamp</th>
-                <th className="py-3 px-4 font-bold">Actor</th>
-                <th className="py-3 px-4 font-bold">Action & Target</th>
-                <th className="py-3 px-4 font-bold">Category</th>
-                <th className="py-3 px-4 font-bold">Severity</th>
-                <th className="py-3 px-4 font-bold text-right">IP Address</th>
+                <th className="py-3 px-4 font-bold">{t('admin.dash.colTimestamp')}</th>
+                <th className="py-3 px-4 font-bold">{t('admin.dash.colActor')}</th>
+                <th className="py-3 px-4 font-bold">{t('admin.dash.colActionTarget')}</th>
+                <th className="py-3 px-4 font-bold">{t('admin.dash.colCategory')}</th>
+                <th className="py-3 px-4 font-bold">{t('admin.dash.colSeverity')}</th>
+                <th className="py-3 px-4 font-bold text-right">{t('admin.dash.colIp')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredLogs.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-500">
-                    No audit log events match your search criteria.
+                    {t('admin.dash.emptyAudit')}
                   </td>
                 </tr>
               ) : (
@@ -535,7 +552,7 @@ export const AdminDashboard: React.FC = () => {
                               ROLE_BADGE_CLASS[log.actorRole]
                             }`}
                           >
-                            {log.actorRole}
+                            {translateRoleLabel(t, log.actorRole)}
                           </span>
                         </div>
                       </td>
@@ -545,7 +562,7 @@ export const AdminDashboard: React.FC = () => {
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]">
-                          {CATEGORY_LABEL[log.category]}
+                          {t(CATEGORY_KEY_MAP[log.category])}
                         </span>
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -553,7 +570,7 @@ export const AdminDashboard: React.FC = () => {
                           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${sev.bg} ${sev.text}`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${sev.dot}`} />
-                          {log.severity}
+                          {translateSeverity(t, log.severity)}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right font-mono text-[11px] text-slate-500 whitespace-nowrap">
@@ -586,7 +603,7 @@ export const AdminDashboard: React.FC = () => {
                     {selectedLog.severity === 'CRITICAL' && (
                       <AlertTriangle className="w-3 h-3" />
                     )}
-                    {selectedLog.severity}
+                    {translateSeverity(t, selectedLog.severity)}
                   </span>
                 </div>
                 <h3 className="text-base font-bold text-slate-900 mt-1.5">{selectedLog.action}</h3>
@@ -602,27 +619,27 @@ export const AdminDashboard: React.FC = () => {
 
             <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 space-y-2.5 text-xs">
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Timestamp</span>
+                <span className="text-slate-500">{t('admin.dash.modalTimestamp')}</span>
                 <span className="font-mono font-semibold text-slate-800">{selectedLog.timestamp}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Actor</span>
+                <span className="text-slate-500">{t('admin.dash.modalActor')}</span>
                 <span className="font-semibold text-slate-800">
-                  {selectedLog.actorName} ({selectedLog.actorRole})
+                  {selectedLog.actorName} ({translateRoleLabel(t, selectedLog.actorRole)})
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Target Resource</span>
+                <span className="text-slate-500">{t('admin.dash.modalTarget')}</span>
                 <span className="font-semibold text-slate-800 text-right">{selectedLog.target}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Source IP</span>
+                <span className="text-slate-500">{t('admin.dash.modalSourceIp')}</span>
                 <span className="font-mono font-semibold text-slate-800">{selectedLog.ipAddress}</span>
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/70 text-xs text-slate-700 leading-relaxed">
-              <strong className="text-sky-900 block mb-0.5">Event Details:</strong>
+              <strong className="text-sky-900 block mb-0.5">{t('admin.dash.modalDetailsTitle')}</strong>
               {selectedLog.details}
             </div>
 
@@ -632,7 +649,7 @@ export const AdminDashboard: React.FC = () => {
                 onClick={() => setSelectedLog(null)}
                 className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
               >
-                Close
+                {t('common.close')}
               </button>
             </div>
           </div>

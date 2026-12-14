@@ -69,7 +69,11 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
     };
   }, []);
 
+<<<<<<< Updated upstream
   const roleLabel = translateRoleLabel(t, currentUser?.role || 'ADMIN');
+=======
+  const roleLabel = translateRoleLabel(t, currentUser?.role);
+>>>>>>> Stashed changes
 
   const secondaryBadge =
     currentUser?.role === 'APPLICANT'

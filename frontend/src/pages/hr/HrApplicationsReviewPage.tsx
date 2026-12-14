@@ -19,8 +19,11 @@ import {
   appendAuditLog,
   pushNotification,
 } from '../../utils/portalStorage';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus } from '../../i18n/helpers';
 
 export const HrApplicationsReviewPage: React.FC = () => {
+  const { t } = useLanguage();
   const [applications, setApplications] = useState<HrApplication[]>(() => getHrApplications());
   const vacancies = useMemo(() => getHrVacancies(), []);
 
@@ -35,13 +38,21 @@ export const HrApplicationsReviewPage: React.FC = () => {
     'Over age limit as specified in Gazette / Scheme of Recruitment'
   );
   const [infoRequestDocLabel, setInfoRequestDocLabel] = useState(
-    'Certified Copy of Academic Degree Transcript'
+    t('hr.review.docReqDefault')
   );
   const [infoRequestNote, setInfoRequestNote] = useState(
-    'Please upload a certified true copy with official Justice of the Peace (JP) attestation seal.'
+    t('hr.review.docInstructionsDefault')
   );
   const [customRemark, setCustomRemark] = useState('');
   const [activeDecisionTab, setActiveDecisionTab] = useState<'ELIGIBLE' | 'INELIGIBLE' | 'REQUEST_INFO'>('ELIGIBLE');
+
+  const translateDocStatus = (docStatus: string) => {
+    if (docStatus === 'Verified') return t('hr.review.docStatuses.verified');
+    if (docStatus === 'Rejected') return t('hr.review.docStatuses.rejected');
+    if (docStatus === 'Under Review') return t('hr.review.docStatuses.underReview');
+    if (docStatus === 'Pending') return t('hr.review.docStatuses.pending');
+    return docStatus;
+  };
 
   // Filtered Applications
   const filteredApps = useMemo(() => {
@@ -181,23 +192,24 @@ export const HrApplicationsReviewPage: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-xs font-semibold mb-2">
             <FileCheck2 className="w-3.5 h-3.5" />
-            <span>Preliminary Candidate Document Scrutiny</span>
+            <span>{t('hr.review.badge')}</span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Application Review & Scrutiny Workspace
+            {t('hr.review.title')}
           </h1>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-            Evaluate candidate credentials, inspect uploaded degree and membership certificates,
-            and certify eligibility according to Electricity Distribution Lanka Schemes of Recruitment.
+            {t('hr.review.subtitle')}
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start md:self-auto">
           <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
-            {applications.length} Total Applications
+            {t('hr.review.totalAppsBadge', { count: applications.length })}
           </span>
           <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
-            {applications.filter((a) => a.status === 'Eligible').length} Certified Eligible
+            {t('hr.review.eligibleBadge', {
+              count: applications.filter((a) => a.status === 'Eligible').length,
+            })}
           </span>
         </div>
       </div>
@@ -209,7 +221,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search candidate name, NIC, Ref No..."
+            placeholder={t('hr.review.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"
@@ -224,7 +236,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
             onChange={(e) => setSelectedVacancyId(e.target.value)}
             className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
           >
-            <option value="ALL">All Vacancies</option>
+            <option value="ALL">{t('hr.review.allVacancies')}</option>
             {vacancies.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.jobCode} • {v.title.slice(0, 32)}...
@@ -235,12 +247,12 @@ export const HrApplicationsReviewPage: React.FC = () => {
           {/* Status Tabs */}
           <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-xs font-semibold overflow-x-auto">
             {[
-              { id: 'ALL', label: 'All' },
-              { id: 'PENDING', label: 'Pending Review' },
-              { id: 'ELIGIBLE', label: 'Eligible' },
-              { id: 'INELIGIBLE', label: 'Ineligible' },
-              { id: 'REQUEST_INFO', label: 'Docs Requested' },
-              { id: 'SHORTLISTED', label: 'Board / Shortlist' },
+              { id: 'ALL', label: t('hr.review.tabs.all') },
+              { id: 'PENDING', label: t('hr.review.tabs.pending') },
+              { id: 'ELIGIBLE', label: t('hr.review.tabs.eligible') },
+              { id: 'INELIGIBLE', label: t('hr.review.tabs.ineligible') },
+              { id: 'REQUEST_INFO', label: t('hr.review.tabs.docsRequested') },
+              { id: 'SHORTLISTED', label: t('hr.review.tabs.boardShortlist') },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -263,19 +275,19 @@ export const HrApplicationsReviewPage: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50/70">
-                <th className="py-3.5 px-5">Ref No & Candidate</th>
-                <th className="py-3.5 px-4">Vacancy & Division</th>
-                <th className="py-3.5 px-4">Age & Qualifications</th>
-                <th className="py-3.5 px-4">Documents</th>
-                <th className="py-3.5 px-4">Status & Remark</th>
-                <th className="py-3.5 px-5 text-right">Action</th>
+                <th className="py-3.5 px-5">{t('hr.review.colRefCandidate')}</th>
+                <th className="py-3.5 px-4">{t('hr.review.colVacancyDivision')}</th>
+                <th className="py-3.5 px-4">{t('hr.review.colAgeQuals')}</th>
+                <th className="py-3.5 px-4">{t('hr.review.colDocuments')}</th>
+                <th className="py-3.5 px-4">{t('hr.review.colStatusRemark')}</th>
+                <th className="py-3.5 px-5 text-right">{t('hr.review.colAction')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
               {filteredApps.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-400">
-                    No applications match your selected filters.
+                    {t('hr.review.empty')}
                   </td>
                 </tr>
               ) : (
@@ -286,10 +298,10 @@ export const HrApplicationsReviewPage: React.FC = () => {
                         {app.candidateName}
                       </span>
                       <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                        {app.referenceNo} • NIC: {app.candidateNic}
+                        {t('hr.review.refNicLine', { ref: app.referenceNo, nic: app.candidateNic })}
                       </div>
                       <span className="text-[10px] text-slate-400 block mt-0.5">
-                        Applied: {app.appliedDate}
+                        {t('hr.review.appliedDate', { date: app.appliedDate })}
                       </span>
                     </td>
 
@@ -303,14 +315,16 @@ export const HrApplicationsReviewPage: React.FC = () => {
 
                     <td className="py-4 px-4 max-w-xs">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900">Age: {app.age} yrs</span>
+                        <span className="font-bold text-slate-900">
+                          {t('hr.review.ageYrs', { age: app.age })}
+                        </span>
                         {app.age > 35 ? (
                           <span className="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.2 rounded">
-                            Over 35
+                            {t('hr.review.over35')}
                           </span>
                         ) : (
                           <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.2 rounded">
-                            Eligible Age
+                            {t('hr.review.eligibleAge')}
                           </span>
                         )}
                       </div>
@@ -318,20 +332,20 @@ export const HrApplicationsReviewPage: React.FC = () => {
                         {app.educationSummary}
                       </span>
                       <span className="text-[10px] text-slate-400 block mt-0.5">
-                        Experience: {app.experienceYears} Years
+                        {t('hr.review.expYears', { years: app.experienceYears })}
                       </span>
                     </td>
 
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-1.5">
                         <span className="font-semibold text-slate-700">
-                          {app.documents.length} Docs
+                          {t('hr.review.docsCount', { count: app.documents.length })}
                         </span>
                         {app.documents.some((d) => d.status === 'Verified') && (
-                          <span className="w-2 h-2 rounded-full bg-emerald-500" title="Has verified documents" />
+                          <span className="w-2 h-2 rounded-full bg-emerald-500" title={t('hr.review.hasVerifiedTitle')} />
                         )}
                         {app.documents.some((d) => d.status === 'Under Review') && (
-                          <span className="w-2 h-2 rounded-full bg-amber-500" title="Pending review" />
+                          <span className="w-2 h-2 rounded-full bg-amber-500" title={t('hr.review.pendingReviewTitle')} />
                         )}
                       </div>
                       <span className="text-[10px] text-slate-400 block mt-0.5">
@@ -356,7 +370,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                                     : 'bg-indigo-50 text-indigo-700 border-indigo-200'
                           }`}
                       >
-                        {app.status}
+                        {translateApplicationStatus(t, app.status)}
                       </span>
                       {app.statusRemark && (
                         <p className="text-[11px] text-slate-500 line-clamp-1 mt-1">
@@ -371,7 +385,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                         className="px-3.5 py-1.5 rounded-xl bg-[#07203b] hover:bg-[#0c2b4d] text-white font-bold text-xs shadow-2xs transition inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        <span>Scrutinize</span>
+                        <span>{t('hr.review.scrutinizeBtn')}</span>
                       </button>
                     </td>
                   </tr>
@@ -399,7 +413,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                   </span>
                 </div>
                 <h3 className="font-black text-lg text-white mt-0.5">
-                  Preliminary Scrutiny: {selectedApp.candidateName}
+                  {t('hr.review.modalTitle', { name: selectedApp.candidateName })}
                 </h3>
               </div>
               <button
@@ -417,37 +431,39 @@ export const HrApplicationsReviewPage: React.FC = () => {
                 <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-1.5">
                     <UserCheck className="w-4 h-4 text-sky-600" />
-                    <span>Candidate Profile & Identity Audit</span>
+                    <span>{t('hr.review.profileTitle')}</span>
                   </h4>
 
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between py-1 border-b border-slate-200/60">
-                      <span className="text-slate-500">National ID (NIC):</span>
+                      <span className="text-slate-500">{t('hr.review.nicLabel')}</span>
                       <span className="font-mono font-bold text-slate-800">{selectedApp.candidateNic}</span>
                     </div>
 
                     <div className="flex justify-between py-1 border-b border-slate-200/60">
-                      <span className="text-slate-500">Age as of Closing Date:</span>
+                      <span className="text-slate-500">{t('hr.review.ageAtClosingLabel')}</span>
                       <div className="text-right">
-                        <span className="font-bold text-slate-800">{selectedApp.age} Years</span>
-                        <span className="text-[10px] text-slate-400 block">(Gazette limit: 18 - 35)</span>
+                        <span className="font-bold text-slate-800">
+                          {t('hr.review.ageYearsVal', { age: selectedApp.age })}
+                        </span>
+                        <span className="text-[10px] text-slate-400 block">{t('hr.review.gazetteAgeLimit')}</span>
                       </div>
                     </div>
 
                     <div className="flex justify-between py-1 border-b border-slate-200/60">
-                      <span className="text-slate-500">Gender & District:</span>
+                      <span className="text-slate-500">{t('hr.review.genderDistrictLabel')}</span>
                       <span className="font-semibold text-slate-800">
                         {selectedApp.gender} • {selectedApp.district}
                       </span>
                     </div>
 
                     <div className="flex justify-between py-1 border-b border-slate-200/60">
-                      <span className="text-slate-500">Contact Email:</span>
+                      <span className="text-slate-500">{t('hr.review.emailLabel')}</span>
                       <span className="font-medium text-slate-800">{selectedApp.candidateEmail}</span>
                     </div>
 
                     <div className="flex justify-between py-1">
-                      <span className="text-slate-500">Phone Number:</span>
+                      <span className="text-slate-500">{t('hr.review.phoneLabel')}</span>
                       <span className="font-medium text-slate-800">{selectedApp.candidatePhone}</span>
                     </div>
                   </div>
@@ -456,20 +472,22 @@ export const HrApplicationsReviewPage: React.FC = () => {
                 <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center gap-1.5">
                     <Award className="w-4 h-4 text-amber-600" />
-                    <span>Academic & Experience Summary</span>
+                    <span>{t('hr.review.academicTitle')}</span>
                   </h4>
                   <p className="text-xs text-slate-700 leading-relaxed font-medium">
                     {selectedApp.educationSummary}
                   </p>
                   <div className="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
-                    <span className="text-slate-500">Post-qualifying Experience:</span>
-                    <span className="font-bold text-slate-900">{selectedApp.experienceYears} Years</span>
+                    <span className="text-slate-500">{t('hr.review.postQualExp')}</span>
+                    <span className="font-bold text-slate-900">
+                      {t('hr.review.expYearsVal', { years: selectedApp.experienceYears })}
+                    </span>
                   </div>
                 </div>
 
                 {selectedApp.statusRemark && (
                   <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs">
-                    <span className="font-bold text-sky-900 block mb-1">Current File Note / Remark:</span>
+                    <span className="font-bold text-sky-900 block mb-1">{t('hr.review.currentRemarkLabel')}</span>
                     <p className="text-sky-800 leading-relaxed">{selectedApp.statusRemark}</p>
                   </div>
                 )}
@@ -481,9 +499,9 @@ export const HrApplicationsReviewPage: React.FC = () => {
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
                       <FileText className="w-4 h-4 text-sky-600" />
-                      <span>Submitted Certificates & Vault Files</span>
+                      <span>{t('hr.review.vaultTitle')}</span>
                     </h4>
-                    <span className="text-[10px] text-slate-400">Click badge to toggle check</span>
+                    <span className="text-[10px] text-slate-400">{t('hr.review.toggleCheckHint')}</span>
                   </div>
 
                   <div className="space-y-2.5">
@@ -497,14 +515,14 @@ export const HrApplicationsReviewPage: React.FC = () => {
                             {doc.name}
                           </span>
                           <span className="text-[10px] text-slate-500 block">
-                            Type: {doc.type} • Size: {doc.size}
+                            {t('hr.review.docMeta', { type: doc.type, size: doc.size })}
                           </span>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => handleToggleDocStatus(doc.id)}
-                            title="Click to toggle status (Verified / Rejected / Review)"
+                            title={t('hr.review.toggleDocStatusTitle')}
                             className={`px-2 py-0.5 rounded-md text-[10px] font-bold border cursor-pointer transition ${doc.status === 'Verified'
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
                               : doc.status === 'Rejected'
@@ -512,12 +530,12 @@ export const HrApplicationsReviewPage: React.FC = () => {
                                 : 'bg-amber-50 text-amber-700 border-amber-300'
                               }`}
                           >
-                            {doc.status}
+                            {translateDocStatus(doc.status)}
                           </button>
 
                           <button
-                            onClick={() => alert(`Opening preview of verified certificate: ${doc.name}`)}
-                            title="Preview file"
+                            onClick={() => alert(t('hr.review.previewAlert', { name: doc.name }))}
+                            title={t('hr.review.previewFileTitle')}
                             className="p-1 rounded-md text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition cursor-pointer"
                           >
                             <Download className="w-3.5 h-3.5" />
@@ -531,7 +549,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                 {/* Scrutiny Decision Workspace Tabs */}
                 <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    HR Scrutiny Determination
+                    {t('hr.review.determinationTitle')}
                   </h4>
 
                   <div className="grid grid-cols-3 gap-2">
@@ -543,7 +561,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                         : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                     >
-                      ✓ Eligible
+                      {t('hr.review.tabEligible')}
                     </button>
                     <button
                       type="button"
@@ -553,7 +571,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                         : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                     >
-                      ✕ Ineligible
+                      {t('hr.review.tabIneligible')}
                     </button>
                     <button
                       type="button"
@@ -563,7 +581,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                         : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                         }`}
                     >
-                      + Request Docs
+                      {t('hr.review.tabRequestDocs')}
                     </button>
                   </div>
 
@@ -571,15 +589,14 @@ export const HrApplicationsReviewPage: React.FC = () => {
                   {activeDecisionTab === 'ELIGIBLE' && (
                     <div className="space-y-2 pt-1">
                       <p className="text-[11px] text-emerald-800 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 leading-relaxed">
-                        Certifying as <strong>Eligible</strong> enters this candidate into the
-                        Written Competitive Examination & Interview Shortlist pool.
+                        {t('hr.review.eligibleNotice')}
                       </p>
                       <label className="block text-[11px] font-bold text-slate-600">
-                        Optional Scrutiny Committee Notes:
+                        {t('hr.review.notesLabel')}
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. All requirements verified against Gazette No. 2381."
+                        placeholder={t('hr.review.notesPlaceholder')}
                         value={customRemark}
                         onChange={(e) => setCustomRemark(e.target.value)}
                         className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -590,7 +607,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                   {activeDecisionTab === 'INELIGIBLE' && (
                     <div className="space-y-2 pt-1">
                       <label className="block text-[11px] font-bold text-slate-600">
-                        Official Rejection Reason (SOR Clause) *:
+                        {t('hr.review.rejectionReasonLabel')}
                       </label>
                       <select
                         value={rejectionReason}
@@ -598,24 +615,24 @@ export const HrApplicationsReviewPage: React.FC = () => {
                         className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
                       >
                         <option value="Over age limit as specified in Gazette / Scheme of Recruitment">
-                          Over age limit as specified in Gazette / SOR
+                          {t('hr.review.rejectionReasons.overAge')}
                         </option>
                         <option value="Degree not recognized by IESL / UGC accredited university">
-                          Degree not recognized by IESL / UGC
+                          {t('hr.review.rejectionReasons.degree')}
                         </option>
                         <option value="Post-qualifying field experience less than minimum requirement">
-                          Post-qualifying experience less than required
+                          {t('hr.review.rejectionReasons.experience')}
                         </option>
                         <option value="Incomplete certified educational transcripts submitted">
-                          Incomplete certified transcripts submitted
+                          {t('hr.review.rejectionReasons.transcripts')}
                         </option>
                         <option value="Did not satisfy required professional membership (IESL/CA Sri Lanka)">
-                          Lack of required professional membership
+                          {t('hr.review.rejectionReasons.membership')}
                         </option>
                       </select>
                       <input
                         type="text"
-                        placeholder="Additional notes for rejection letter..."
+                        placeholder={t('hr.review.rejectionNotesPlaceholder')}
                         value={customRemark}
                         onChange={(e) => setCustomRemark(e.target.value)}
                         className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
@@ -626,7 +643,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                   {activeDecisionTab === 'REQUEST_INFO' && (
                     <div className="space-y-2 pt-1">
                       <label className="block text-[11px] font-bold text-slate-600">
-                        Document / Information Required *:
+                        {t('hr.review.docReqLabel')}
                       </label>
                       <input
                         type="text"
@@ -635,7 +652,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                         className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                       />
                       <label className="block text-[11px] font-bold text-slate-600">
-                        Instructions to Candidate:
+                        {t('hr.review.docInstructionsLabel')}
                       </label>
                       <textarea
                         rows={2}
@@ -656,7 +673,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                 onClick={() => setSelectedApp(null)}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
               >
-                Close Without Saving
+                {t('hr.review.closeWithoutSaving')}
               </button>
 
               <div className="flex items-center gap-3">
@@ -665,7 +682,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                     onClick={() => handleApplyDecision('Eligible')}
                     className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
                   >
-                    Confirm & Mark Eligible
+                    {t('hr.review.confirmEligibleBtn')}
                   </button>
                 )}
 
@@ -674,7 +691,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                     onClick={() => handleApplyDecision('Ineligible')}
                     className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
                   >
-                    Reject Application
+                    {t('hr.review.rejectAppBtn')}
                   </button>
                 )}
 
@@ -683,7 +700,7 @@ export const HrApplicationsReviewPage: React.FC = () => {
                     onClick={() => handleApplyDecision('Requires Further Information')}
                     className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-xs transition cursor-pointer"
                   >
-                    Dispatch Request to Candidate
+                    {t('hr.review.dispatchRequestBtn')}
                   </button>
                 )}
               </div>

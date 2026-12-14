@@ -13,6 +13,7 @@ import {
 import { getHrApplications } from '../../utils/portalStorage';
 import { printOfficialBoardResolution } from '../../utils/printBoardResolution';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus } from '../../i18n/helpers';
 import type { HrApplication } from '../../types';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 
@@ -94,7 +95,7 @@ export const DirectorApprovalsPage: React.FC = () => {
     link.click();
     URL.revokeObjectURL(url);
 
-    setToast(`Exported ${filteredDecisions.length} Board decision records to CSV.`);
+    setToast(t('director.approvals.exportToast', { count: filteredDecisions.length }));
     setTimeout(() => setToast(null), 4000);
   };
 
@@ -143,53 +144,53 @@ export const DirectorApprovalsPage: React.FC = () => {
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Total Decisions
+              {t('director.approvals.totalDecisions')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
               <Award className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.total}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Board resolutions recorded</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('director.approvals.totalDecisionsSub')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Approval Rate
+              {t('director.approvals.approvalRate')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.approvalRate}%</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Of evaluated dockets</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('director.approvals.approvalRateSub')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Approved
+              {t('director.approvals.approved')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-emerald-700">{metrics.approved}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Offer letters authorized</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('director.approvals.approvedSub')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Rejected
+              {t('director.approvals.rejected')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
               <XCircle className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-rose-700">{metrics.rejected}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Declined with remarks</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('director.approvals.rejectedSub')}</p>
         </div>
       </div>
 
@@ -202,7 +203,7 @@ export const DirectorApprovalsPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by candidate name, reference no, position, or Board remarks..."
+              placeholder={t('director.approvals.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
             />
           </div>
@@ -214,7 +215,7 @@ export const DirectorApprovalsPage: React.FC = () => {
           >
             {departments.map((dept) => (
               <option key={dept} value={dept}>
-                {dept === 'ALL' ? 'All Divisions' : dept}
+                {dept === 'ALL' ? t('director.approvals.allDivisions') : dept}
               </option>
             ))}
           </select>
@@ -223,9 +224,9 @@ export const DirectorApprovalsPage: React.FC = () => {
         <div className="flex flex-wrap gap-1.5 pt-1">
           {(
             [
-              { id: 'ALL', label: 'All Decisions', count: metrics.total },
-              { id: 'Approved', label: 'Approved Only', count: metrics.approved },
-              { id: 'Rejected', label: 'Rejected Only', count: metrics.rejected },
+              { id: 'ALL', label: t('director.approvals.allDecisions'), count: metrics.total },
+              { id: 'Approved', label: t('director.approvals.approvedOnly'), count: metrics.approved },
+              { id: 'Rejected', label: t('director.approvals.rejectedOnly'), count: metrics.rejected },
             ] as const
           ).map((tab) => {
             const isActive = decisionFilter === tab.id;
@@ -260,19 +261,19 @@ export const DirectorApprovalsPage: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
-                <th className="py-3.5 px-5 font-bold">Candidate & Ref</th>
-                <th className="py-3.5 px-4 font-bold">Position & Division</th>
-                <th className="py-3.5 px-4 font-bold text-center">Score</th>
-                <th className="py-3.5 px-4 font-bold">Decision</th>
-                <th className="py-3.5 px-4 font-bold">Board Remarks</th>
-                <th className="py-3.5 px-5 font-bold text-right">Resolution</th>
+                <th className="py-3.5 px-5 font-bold">{t('director.approvals.table.candidateRef')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('director.approvals.table.positionDivision')}</th>
+                <th className="py-3.5 px-4 font-bold text-center">{t('director.approvals.table.score')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('director.approvals.table.decision')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('director.approvals.table.boardRemarks')}</th>
+                <th className="py-3.5 px-5 font-bold text-right">{t('director.approvals.table.resolution')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredDecisions.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-500">
-                    No Board decision records match your search criteria.
+                    {t('director.approvals.table.empty')}
                   </td>
                 </tr>
               ) : (
@@ -286,7 +287,9 @@ export const DirectorApprovalsPage: React.FC = () => {
                           {app.referenceNo}
                         </span>
                         <p className="font-bold text-slate-900 mt-1">{app.candidateName}</p>
-                        <p className="text-[11px] text-slate-500">NIC: {app.candidateNic}</p>
+                        <p className="text-[11px] text-slate-500">
+                          {t('director.approvals.table.nicLabel', { nic: app.candidateNic })}
+                        </p>
                       </td>
 
                       <td className="py-3.5 px-4">
@@ -311,7 +314,7 @@ export const DirectorApprovalsPage: React.FC = () => {
                           ) : (
                             <XCircle className="w-3 h-3" />
                           )}
-                          {app.status}
+                          {translateApplicationStatus(t, app.status)}
                         </span>
                       </td>
 
@@ -328,7 +331,7 @@ export const DirectorApprovalsPage: React.FC = () => {
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer"
                         >
                           <FileText className="w-3.5 h-3.5 text-sky-600" />
-                          <span>Resolution</span>
+                          <span>{t('director.approvals.table.resolutionBtn')}</span>
                         </button>
                       </td>
                     </tr>
@@ -348,10 +351,10 @@ export const DirectorApprovalsPage: React.FC = () => {
               <div className="space-y-1.5">
                 <EdlJobPortalLogo size="sm" />
                 <h2 className="text-lg font-bold text-slate-900 pt-1">
-                  Official Board Recruitment Resolution
+                  {t('director.approvals.resolutionModal.title')}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Electricity Distribution Lanka (EDL) • Board of Directors Minute Record
+                  {t('director.approvals.resolutionModal.subtitle')}
                 </p>
               </div>
               <button
@@ -365,37 +368,37 @@ export const DirectorApprovalsPage: React.FC = () => {
 
             <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 space-y-2.5 text-xs">
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Application Reference</span>
+                <span className="text-slate-500">{t('director.approvals.resolutionModal.appRef')}</span>
                 <span className="font-mono font-bold text-sky-700">
                   {resolutionApp.referenceNo}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Candidate Name</span>
+                <span className="text-slate-500">{t('director.approvals.resolutionModal.candidateName')}</span>
                 <span className="font-bold text-slate-900">{resolutionApp.candidateName}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">NIC Number</span>
+                <span className="text-slate-500">{t('director.approvals.resolutionModal.nicNumber')}</span>
                 <span className="font-semibold text-slate-800">{resolutionApp.candidateNic}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Position</span>
+                <span className="text-slate-500">{t('director.approvals.resolutionModal.position')}</span>
                 <span className="font-semibold text-slate-800 text-right">
                   {resolutionApp.jobTitle}
                 </span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">EDL Division</span>
+                <span className="text-slate-500">{t('director.approvals.resolutionModal.edlDivision')}</span>
                 <span className="font-semibold text-slate-800">{resolutionApp.department}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">Combined Assessment Score</span>
+                <span className="text-slate-500">{t('director.approvals.resolutionModal.combinedScore')}</span>
                 <span className="font-bold text-slate-900">
                   {(resolutionApp.examMarks || 0) + (resolutionApp.interviewMarks || 0)} / 200
                 </span>
               </div>
               <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
-                <span className="text-slate-500">Final Board Decision</span>
+                <span className="text-slate-500">{t('director.approvals.resolutionModal.finalDecision')}</span>
                 <span
                   className={`font-bold px-2.5 py-0.5 rounded-full border ${
                     resolutionApp.status === 'Approved'
@@ -403,13 +406,13 @@ export const DirectorApprovalsPage: React.FC = () => {
                       : 'bg-rose-50 text-rose-700 border-rose-200'
                   }`}
                 >
-                  {resolutionApp.status}
+                  {translateApplicationStatus(t, resolutionApp.status)}
                 </span>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-200/70 text-xs space-y-1">
-              <p className="font-bold text-sky-900">Director Board Remarks:</p>
+              <p className="font-bold text-sky-900">{t('director.approvals.resolutionModal.boardRemarksHeading')}</p>
               <p className="text-sky-950 leading-relaxed">
                 {resolutionApp.boardRemarks || resolutionApp.statusRemark}
               </p>

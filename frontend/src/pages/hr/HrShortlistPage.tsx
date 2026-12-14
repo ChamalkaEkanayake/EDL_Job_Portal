@@ -16,8 +16,11 @@ import {
   appendAuditLog,
   pushNotification,
 } from '../../utils/portalStorage';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus } from '../../i18n/helpers';
 
 export const HrShortlistPage: React.FC = () => {
+  const { t } = useLanguage();
   const [applications, setApplications] = useState<HrApplication[]>(() => getHrApplications());
   const vacancies = useMemo(() => getHrVacancies(), []);
 
@@ -31,22 +34,22 @@ export const HrShortlistPage: React.FC = () => {
   const [editingMarksApp, setEditingMarksApp] = useState<HrApplication | null>(null);
 
   // Call letter form
-  const [clType, setClType] = useState('Written Competitive Aptitude Examination');
+  const [clType, setClType] = useState(t('hr.shortlist.clTypeDefault'));
   const [clDate, setClDate] = useState('2026-12-15');
-  const [clTime, setClTime] = useState('09:00 AM – 12:00 PM');
+  const [clTime, setClTime] = useState(t('hr.shortlist.clTimeDefault'));
   const [clVenue, setClVenue] = useState(
-    'EDL Training Centre Auditorium, Castlereagh Complex, Colombo 02'
+    t('hr.shortlist.clVenueDefault')
   );
   const [clInstructions, setClInstructions] = useState(
-    'Bring original National Identity Card (NIC) or valid Sri Lankan Passport.\nBring printed Call Letter admission slip.\nReport to exam hall 30 minutes prior to scheduled start.'
+    t('hr.shortlist.clInstructionsDefault')
   );
 
   // Board docket form
   const [boardSignOffOfficer, setBoardSignOffOfficer] = useState(
-    'Nimali Senanayake (Chief HR Recruitment Officer)'
+    t('hr.shortlist.boardOfficerDefault')
   );
   const [boardMemo, setBoardMemo] = useState(
-    'The EDL Selection Committee has scrutinized all academic credentials, conducted competitive written assessments, and interviewed qualified candidates. The attached merit list is formally recommended to the Board of Directors for final ratification and issuance of letters of appointment.'
+    t('hr.shortlist.boardMemoDefault')
   );
 
   // Marks modal form
@@ -91,7 +94,7 @@ export const HrShortlistPage: React.FC = () => {
   const handleDispatchCallLetters = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedCandidateIds.length === 0) {
-      alert('Please select at least one candidate to issue call letters.');
+      alert(t('hr.shortlist.alertSelectCallLetterSubmit'));
       return;
     }
 
@@ -155,7 +158,7 @@ export const HrShortlistPage: React.FC = () => {
   const handleSubmitToBoard = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedCandidateIds.length === 0) {
-      alert('Please select candidates to forward to the Director Board.');
+      alert(t('hr.shortlist.alertSelectBoardSubmit'));
       return;
     }
 
@@ -238,14 +241,13 @@ export const HrShortlistPage: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 text-xs font-semibold mb-2">
             <Award className="w-3.5 h-3.5" />
-            <span>Merit Evaluation & Board Approval Gateway</span>
+            <span>{t('hr.shortlist.badge')}</span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Shortlisting, Examination & Board Docket
+            {t('hr.shortlist.title')}
           </h1>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-            Schedule written exams, record competitive assessment scores, generate admissions,
-            and transmit certified recruitment recommendations to the EDL Director Board.
+            {t('hr.shortlist.subtitle')}
           </p>
         </div>
 
@@ -254,7 +256,7 @@ export const HrShortlistPage: React.FC = () => {
           <button
             onClick={() => {
               if (selectedCandidateIds.length === 0) {
-                alert('Please select candidate(s) using the checkboxes below to issue call letters.');
+                alert(t('hr.shortlist.alertSelectCallLetter'));
                 return;
               }
               setIsCallLetterModalOpen(true);
@@ -262,13 +264,13 @@ export const HrShortlistPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-2xs transition cursor-pointer"
           >
             <Calendar className="w-4 h-4" />
-            <span>Bulk Call Letters ({selectedCandidateIds.length})</span>
+            <span>{t('hr.shortlist.bulkCallLettersBtn', { count: selectedCandidateIds.length })}</span>
           </button>
 
           <button
             onClick={() => {
               if (selectedCandidateIds.length === 0) {
-                alert('Please select candidate(s) using the checkboxes below to forward to the Board.');
+                alert(t('hr.shortlist.alertSelectBoard'));
                 return;
               }
               setIsBoardModalOpen(true);
@@ -276,7 +278,7 @@ export const HrShortlistPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#07203b] hover:bg-[#0c2b4d] text-white font-bold text-xs shadow-2xs transition cursor-pointer"
           >
             <Send className="w-4 h-4 text-sky-400" />
-            <span>Forward to Board ({selectedCandidateIds.length})</span>
+            <span>{t('hr.shortlist.forwardToBoardBtn', { count: selectedCandidateIds.length })}</span>
           </button>
         </div>
       </div>
@@ -284,37 +286,37 @@ export const HrShortlistPage: React.FC = () => {
       {/* 2. Controls & Summary Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
-          <span className="text-[11px] font-bold uppercase text-slate-500 block">Qualified Pool</span>
+          <span className="text-[11px] font-bold uppercase text-slate-500 block">{t('hr.shortlist.qualifiedPool')}</span>
           <span className="text-2xl font-black text-slate-900 mt-1 block">
             {eligibleCandidates.length}
           </span>
-          <span className="text-[11px] text-slate-400">Met preliminary criteria</span>
+          <span className="text-[11px] text-slate-400">{t('hr.shortlist.metCriteria')}</span>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-purple-600 block">
-            Admissions Issued
+            {t('hr.shortlist.admissionsIssued')}
           </span>
           <span className="text-2xl font-black text-purple-700 mt-1 block">
             {applications.filter((a) => a.callLetter).length}
           </span>
-          <span className="text-[11px] text-purple-600 font-semibold">Exams / Interviews set</span>
+          <span className="text-[11px] text-purple-600 font-semibold">{t('hr.shortlist.examsInterviewsSet')}</span>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
-          <span className="text-[11px] font-bold uppercase text-sky-600 block">At Director Board</span>
+          <span className="text-[11px] font-bold uppercase text-sky-600 block">{t('hr.shortlist.atDirectorBoard')}</span>
           <span className="text-2xl font-black text-sky-700 mt-1 block">
             {applications.filter((a) => a.status === 'Forwarded to Director Board').length}
           </span>
-          <span className="text-[11px] text-sky-600">Pending ratification</span>
+          <span className="text-[11px] text-sky-600">{t('hr.shortlist.pendingRatification')}</span>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
-          <span className="text-[11px] font-bold uppercase text-emerald-600 block">Board Confirmed</span>
+          <span className="text-[11px] font-bold uppercase text-emerald-600 block">{t('hr.shortlist.boardConfirmed')}</span>
           <span className="text-2xl font-black text-emerald-700 mt-1 block">
             {applications.filter((a) => a.status === 'Approved').length}
           </span>
-          <span className="text-[11px] text-emerald-600">Appointed officers</span>
+          <span className="text-[11px] text-emerald-600">{t('hr.shortlist.appointedOfficers')}</span>
         </div>
       </div>
 
@@ -322,13 +324,13 @@ export const HrShortlistPage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <Filter className="w-4 h-4 text-slate-400 shrink-0" />
-          <span className="text-xs font-bold text-slate-700">Filter by Vacancy:</span>
+          <span className="text-xs font-bold text-slate-700">{t('hr.shortlist.filterByVacancy')}</span>
           <select
             value={selectedVacancyId}
             onChange={(e) => setSelectedVacancyId(e.target.value)}
             className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 w-full sm:w-80"
           >
-            <option value="ALL">All Vacancies (Combined Merit Pool)</option>
+            <option value="ALL">{t('hr.shortlist.allVacanciesPool')}</option>
             {vacancies.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.jobCode} • {v.title.slice(0, 36)}...
@@ -338,7 +340,7 @@ export const HrShortlistPage: React.FC = () => {
         </div>
 
         <div className="text-xs text-slate-500">
-          Showing <strong className="text-slate-800">{eligibleCandidates.length}</strong> candidates ranked by combined score
+          {t('hr.shortlist.showingCandidatesRanked', { count: eligibleCandidates.length })}
         </div>
       </div>
 
@@ -359,22 +361,22 @@ export const HrShortlistPage: React.FC = () => {
                     className="rounded text-sky-600 focus:ring-sky-500 cursor-pointer"
                   />
                 </th>
-                <th className="py-3.5 px-3">Merit Rank</th>
-                <th className="py-3.5 px-4">Candidate & Ref</th>
-                <th className="py-3.5 px-4">Vacancy & Division</th>
-                <th className="py-3.5 px-4 text-center">Exam (100)</th>
-                <th className="py-3.5 px-4 text-center">Interview (100)</th>
-                <th className="py-3.5 px-4 text-center">Total Score</th>
-                <th className="py-3.5 px-4">Call Letter</th>
-                <th className="py-3.5 px-4">Stage Status</th>
-                <th className="py-3.5 px-5 text-right">Scores</th>
+                <th className="py-3.5 px-3">{t('hr.shortlist.colRank')}</th>
+                <th className="py-3.5 px-4">{t('hr.shortlist.colCandidateRef')}</th>
+                <th className="py-3.5 px-4">{t('hr.shortlist.colVacancyDivision')}</th>
+                <th className="py-3.5 px-4 text-center">{t('hr.shortlist.colExam')}</th>
+                <th className="py-3.5 px-4 text-center">{t('hr.shortlist.colInterview')}</th>
+                <th className="py-3.5 px-4 text-center">{t('hr.shortlist.colTotalScore')}</th>
+                <th className="py-3.5 px-4">{t('hr.shortlist.colCallLetter')}</th>
+                <th className="py-3.5 px-4">{t('hr.shortlist.colStageStatus')}</th>
+                <th className="py-3.5 px-5 text-right">{t('hr.shortlist.colScores')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
               {eligibleCandidates.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-12 text-center text-slate-400">
-                    No eligible candidates found for the selected vacancy.
+                    {t('hr.shortlist.empty')}
                   </td>
                 </tr>
               ) : (
@@ -417,7 +419,7 @@ export const HrShortlistPage: React.FC = () => {
                       <td className="py-3.5 px-4">
                         <span className="font-bold text-slate-900 block">{cand.candidateName}</span>
                         <span className="text-[11px] font-mono text-slate-500">
-                          {cand.referenceNo} • NIC: {cand.candidateNic}
+                          {t('hr.shortlist.refNicLine', { ref: cand.referenceNo, nic: cand.candidateNic })}
                         </span>
                       </td>
 
@@ -436,7 +438,7 @@ export const HrShortlistPage: React.FC = () => {
 
                       <td className="py-3.5 px-4 text-center">
                         <span className="font-black text-sm text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200 font-mono">
-                          {totalScore > 0 ? `${totalScore} / 200` : 'Pending'}
+                          {totalScore > 0 ? `${totalScore} / 200` : t('hr.shortlist.pendingScore')}
                         </span>
                       </td>
 
@@ -445,7 +447,7 @@ export const HrShortlistPage: React.FC = () => {
                           <div>
                             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                              <span>Issued</span>
+                              <span>{t('hr.shortlist.issued')}</span>
                             </span>
                             <span className="text-[10px] text-slate-400 block mt-0.5">
                               {cand.callLetter.date}
@@ -453,7 +455,7 @@ export const HrShortlistPage: React.FC = () => {
                           </div>
                         ) : (
                           <span className="text-[11px] font-semibold text-slate-400">
-                            Not Generated
+                            {t('hr.shortlist.notGenerated')}
                           </span>
                         )}
                       </td>
@@ -470,7 +472,7 @@ export const HrShortlistPage: React.FC = () => {
                               : 'bg-slate-100 text-slate-600 border-slate-200'
                           }`}
                         >
-                          {cand.status}
+                          {translateApplicationStatus(t, cand.status)}
                         </span>
                       </td>
 
@@ -483,7 +485,7 @@ export const HrShortlistPage: React.FC = () => {
                           }}
                           className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-slate-700 font-semibold text-xs transition cursor-pointer"
                         >
-                          Enter Marks
+                          {t('hr.shortlist.enterMarksBtn')}
                         </button>
                       </td>
                     </tr>
@@ -501,9 +503,9 @@ export const HrShortlistPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-xl w-full my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="bg-[#07203b] px-6 py-4 text-white flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-base">Bulk Generate Call Letters (Admissions)</h3>
+                <h3 className="font-bold text-base">{t('hr.shortlist.clModalTitle')}</h3>
                 <p className="text-xs text-sky-200">
-                  Issuing official admissions to {selectedCandidateIds.length} candidate(s)
+                  {t('hr.shortlist.clModalSub', { count: selectedCandidateIds.length })}
                 </p>
               </div>
               <button
@@ -517,7 +519,7 @@ export const HrShortlistPage: React.FC = () => {
             <form onSubmit={handleDispatchCallLetters} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Examination / Evaluation Type *
+                  {t('hr.shortlist.clTypeLabel')}
                 </label>
                 <input
                   type="text"
@@ -531,7 +533,7 @@ export const HrShortlistPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Scheduled Date *
+                    {t('hr.shortlist.clDateLabel')}
                   </label>
                   <input
                     type="date"
@@ -544,7 +546,7 @@ export const HrShortlistPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Time Window *
+                    {t('hr.shortlist.clTimeLabel')}
                   </label>
                   <input
                     type="text"
@@ -558,7 +560,7 @@ export const HrShortlistPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Examination Venue *
+                  {t('hr.shortlist.clVenueLabel')}
                 </label>
                 <input
                   type="text"
@@ -571,7 +573,7 @@ export const HrShortlistPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Official Instructions to Candidates (One per line)
+                  {t('hr.shortlist.clInstructionsLabel')}
                 </label>
                 <textarea
                   rows={3}
@@ -587,13 +589,13 @@ export const HrShortlistPage: React.FC = () => {
                   onClick={() => setIsCallLetterModalOpen(false)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-2xs transition cursor-pointer"
                 >
-                  Dispatch Official Admissions
+                  {t('hr.shortlist.clSubmitBtn')}
                 </button>
               </div>
             </form>
@@ -607,9 +609,9 @@ export const HrShortlistPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-xl w-full my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="bg-[#07203b] px-6 py-4 text-white flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-base">Forward Merit List to EDL Director Board</h3>
+                <h3 className="font-bold text-base">{t('hr.shortlist.boardModalTitle')}</h3>
                 <p className="text-xs text-sky-200">
-                  Submitting {selectedCandidateIds.length} candidate(s) for final board ratification
+                  {t('hr.shortlist.boardModalSub', { count: selectedCandidateIds.length })}
                 </p>
               </div>
               <button
@@ -623,7 +625,7 @@ export const HrShortlistPage: React.FC = () => {
             <form onSubmit={handleSubmitToBoard} className="p-6 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Certifying HR Officer *
+                  {t('hr.shortlist.boardOfficerLabel')}
                 </label>
                 <input
                   type="text"
@@ -636,7 +638,7 @@ export const HrShortlistPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  HR Committee Recommendation Memo *
+                  {t('hr.shortlist.boardMemoLabel')}
                 </label>
                 <textarea
                   rows={4}
@@ -648,8 +650,7 @@ export const HrShortlistPage: React.FC = () => {
               </div>
 
               <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 leading-relaxed">
-                ⚠️ Once submitted, these candidate records will appear directly on the{' '}
-                <strong>Director Board Portal</strong> for final appointment approval or remarks.
+                ⚠️ {t('hr.shortlist.boardWarning')}
               </div>
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
@@ -658,13 +659,13 @@ export const HrShortlistPage: React.FC = () => {
                   onClick={() => setIsBoardModalOpen(false)}
                   className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-[#07203b] hover:bg-[#0c2b4d] text-white font-bold text-xs shadow-2xs transition cursor-pointer"
                 >
-                  Submit Docket to Board
+                  {t('hr.shortlist.boardSubmitBtn')}
                 </button>
               </div>
             </form>
@@ -678,7 +679,7 @@ export const HrShortlistPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="bg-[#07203b] px-5 py-4 text-white flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-sm">Record Evaluation Marks</h3>
+                <h3 className="font-bold text-sm">{t('hr.shortlist.marksModalTitle')}</h3>
                 <p className="text-[11px] text-sky-200">{editingMarksApp.candidateName}</p>
               </div>
               <button
@@ -692,7 +693,7 @@ export const HrShortlistPage: React.FC = () => {
             <form onSubmit={handleSaveMarks} className="p-5 space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Written Examination Marks (Out of 100) *
+                  {t('hr.shortlist.examMarksLabel')}
                 </label>
                 <input
                   type="number"
@@ -707,7 +708,7 @@ export const HrShortlistPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Technical Viva / Interview Marks (Out of 100) *
+                  {t('hr.shortlist.interviewMarksLabel')}
                 </label>
                 <input
                   type="number"
@@ -721,7 +722,7 @@ export const HrShortlistPage: React.FC = () => {
               </div>
 
               <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs flex justify-between font-bold">
-                <span className="text-slate-600">Combined Total:</span>
+                <span className="text-slate-600">{t('hr.shortlist.combinedTotalLabel')}</span>
                 <span className="text-sky-700 font-mono">
                   {Number(inputExamMarks) + Number(inputInterviewMarks)} / 200
                 </span>
@@ -733,13 +734,13 @@ export const HrShortlistPage: React.FC = () => {
                   onClick={() => setEditingMarksApp(null)}
                   className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-2xs transition cursor-pointer"
                 >
-                  Save Marks
+                  {t('hr.shortlist.saveMarksBtn')}
                 </button>
               </div>
             </form>

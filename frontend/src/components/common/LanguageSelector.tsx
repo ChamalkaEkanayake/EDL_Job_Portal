@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { type AppLanguage, SUPPORTED_LANGUAGES } from '../../i18n/translations';
+import type { AppLanguage } from '../../i18n/types';
 import { Globe, Check, ChevronDown } from 'lucide-react';
 
 interface LanguageSelectorProps {
@@ -12,7 +12,11 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   className = '',
   variant = 'dropdown',
 }) => {
+<<<<<<< Updated upstream
   const { language, setLanguage, currentMeta, t } = useLanguage();
+=======
+  const { language, setLanguage, currentMeta, supportedLanguages, t } = useLanguage();
+>>>>>>> Stashed changes
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +40,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
     return (
       <div className={`inline-flex items-center p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 shadow-2xs ${className}`}>
         <Globe className="w-3.5 h-3.5 text-slate-500 ml-1.5 mr-1 shrink-0" />
-        {SUPPORTED_LANGUAGES.map((lang) => {
+        {supportedLanguages.map((lang) => {
           const isActive = language === lang.code;
           return (
             <button
@@ -78,7 +82,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
             <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 mb-1">
               {t('nav.languageHeader')}
             </div>
-            {SUPPORTED_LANGUAGES.map((lang) => {
+            {supportedLanguages.map((lang) => {
               const isSelected = language === lang.code;
               return (
                 <button
@@ -130,7 +134,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
           </div>
 
           <div className="space-y-0.5">
-            {SUPPORTED_LANGUAGES.map((lang) => {
+            {supportedLanguages.map((lang) => {
               const isSelected = language === lang.code;
               return (
                 <button

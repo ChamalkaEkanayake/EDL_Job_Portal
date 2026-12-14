@@ -124,9 +124,12 @@
     "defaultPageModalSub": "Choose which page opens first when you sign in",
     "languageHeader": "Select Language",
     "languageSwitcherTitle": "Language: {{name}}",
+<<<<<<< Updated upstream
     "loadingPortalData": "Loading live portal data...",
     "clickToView": "Click to view →",
     "dismissNotification": "Dismiss notification",
+=======
+>>>>>>> Stashed changes
     "breadcrumbs": {
       "portal": "PORTAL",
       "overview": "Overview",
@@ -149,7 +152,10 @@
     "title": "Notifications",
     "portalTitle": "Job Portal Notifications",
     "alertCenter": "{{role}} Alert Center",
+<<<<<<< Updated upstream
     "activeStatus": "Active",
+=======
+>>>>>>> Stashed changes
     "subtitle": "Live portal alerts & tasks",
     "onLabel": "ON",
     "offLabel": "OFF",
@@ -176,7 +182,11 @@
     "fcmSendTestBtn": "Send Test Push",
     "fcmSending": "Sending...",
     "fcmDisableBtn": "Disable",
+<<<<<<< Updated upstream
     "fcmDisabledMsg": "Browser push notifications disabled for this device.",
+=======
+    "fcmDisabledMsg": "Browser push alerts disabled for this device.",
+>>>>>>> Stashed changes
     "mutedTitle": "Notifications Are Turned Off",
     "mutedDesc": "Alert popups, incoming notifications for your account, and the unread bell badge are muted.",
     "turnOnBtn": "Turn Notifications ON",
@@ -187,7 +197,11 @@
     "unreadCount": "Unread: {{count}}",
     "mutedStatus": "Muted",
     "preferencesBtn": "Preferences",
+<<<<<<< Updated upstream
     "markAllReadBtn": "Mark all as read",
+=======
+    "markAllReadBtn": "Mark all read",
+>>>>>>> Stashed changes
     "removeAllBtn": "Remove all"
   },
   "placeholder": {
@@ -198,6 +212,7 @@
     "generalPublic": "General Public",
     "backToLogin": "Back to Role Login Switcher"
   },
+<<<<<<< Updated upstream
   "mapPicker": {
     "title": "Select Location on Map",
     "subtitle": "Search a Sri Lankan town, use GPS, or click & drag the pin to auto-fill your address.",
@@ -219,6 +234,8 @@
     "pinLabel": "Pin: {{lat}}, {{lng}}",
     "applyBtn": "Apply Selected Location"
   },
+=======
+>>>>>>> Stashed changes
   "support": {
     "status": {
       "open": "Open",

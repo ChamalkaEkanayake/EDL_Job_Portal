@@ -32,6 +32,7 @@ interface CalendarEvent {
   targetPath: string;
 }
 
+<<<<<<< Updated upstream
 const WEEKDAY_KEYS = [
   'calendar.weekdays.sun',
   'calendar.weekdays.mon',
@@ -45,23 +46,37 @@ const WEEKDAY_KEYS = [
 const CATEGORY_STYLES: Record<
   Exclude<EventCategory, 'ALL'>,
   { pill: string; dot: string; labelKey: string; iconBg: string }
+=======
+const CATEGORY_STYLES: Record<
+  Exclude<EventCategory, 'ALL'>,
+  { pill: string; dot: string; iconBg: string }
+>>>>>>> Stashed changes
 > = {
   EXAM: {
     pill: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     dot: 'bg-emerald-500',
+<<<<<<< Updated upstream
     labelKey: 'calendar.catLabels.EXAM',
+=======
+>>>>>>> Stashed changes
     iconBg: 'bg-emerald-50 text-emerald-600',
   },
   DEADLINE: {
     pill: 'bg-amber-50 text-amber-800 border-amber-200',
     dot: 'bg-amber-500',
+<<<<<<< Updated upstream
     labelKey: 'calendar.catLabels.DEADLINE',
+=======
+>>>>>>> Stashed changes
     iconBg: 'bg-amber-50 text-amber-600',
   },
   APPLIED: {
     pill: 'bg-sky-50 text-sky-700 border-sky-200',
     dot: 'bg-sky-500',
+<<<<<<< Updated upstream
     labelKey: 'calendar.catLabels.APPLIED',
+=======
+>>>>>>> Stashed changes
     iconBg: 'bg-sky-50 text-sky-600',
   },
 };
@@ -74,6 +89,16 @@ export const RecruitmentCalendarPage: React.FC = () => {
   const { currentUser } = useAuth();
   const { t, currentMeta } = useLanguage();
   const navigate = useNavigate();
+
+  const weekdays = [
+    t('calendar.weekdays.sun'),
+    t('calendar.weekdays.mon'),
+    t('calendar.weekdays.tue'),
+    t('calendar.weekdays.wed'),
+    t('calendar.weekdays.thu'),
+    t('calendar.weekdays.fri'),
+    t('calendar.weekdays.sat'),
+  ];
 
   const [today] = useState(() => new Date());
   const [viewYear, setViewYear] = useState(today.getFullYear());
@@ -316,7 +341,11 @@ export const RecruitmentCalendarPage: React.FC = () => {
 
           {/* Weekday Headers */}
           <div className="grid grid-cols-7 gap-1.5 text-center">
+<<<<<<< Updated upstream
             {WEEKDAY_KEYS.map((dayKey) => (
+=======
+            {weekdays.map((day) => (
+>>>>>>> Stashed changes
               <div
                 key={dayKey}
                 className="py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"
@@ -379,7 +408,11 @@ export const RecruitmentCalendarPage: React.FC = () => {
                           CATEGORY_STYLES[ev.category].pill
                         }`}
                       >
+<<<<<<< Updated upstream
                         {t(CATEGORY_STYLES[ev.category].labelKey)}
+=======
+                        {t(`calendar.catLabels.${ev.category}`)}
+>>>>>>> Stashed changes
                       </div>
                     ))}
                     {dayEvents.length > 2 && (
@@ -423,7 +456,11 @@ export const RecruitmentCalendarPage: React.FC = () => {
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${style.pill}`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+<<<<<<< Updated upstream
                           {t(style.labelKey)}
+=======
+                          {t(`calendar.catLabels.${ev.category}`)}
+>>>>>>> Stashed changes
                         </span>
                         <button
                           type="button"
