@@ -2,65 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import type { User, UserRole } from '../types';
 import i18n from '../i18n';
-<<<<<<< Updated upstream
 import { apiClient, JWT_TOKEN_STORAGE_KEY } from '../utils/apiClient';
 import { hydratePortalFromBackend, resetPortalCache } from '../utils/portalStorage';
-=======
-import {
-  getSystemUsers,
-  saveSystemUsers,
-  getPortalSettings,
-  appendAuditLog,
-} from '../utils/portalStorage';
-
-export interface MockAccount {
-  name: string;
-  email: string;
-  role: UserRole;
-  roleLabel: string;
-  department?: string;
-  avatar?: string;
-  description: string;
-}
-
-export const MOCK_ACCOUNTS: MockAccount[] = [
-  {
-    name: 'Chamalka Ekanayaka',
-    email: 'applicant@edl.lk',
-    role: 'APPLICANT',
-    roleLabel: 'Job Applicant',
-    description: 'Browse vacancies, submit applications & track status',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-  },
-  {
-    name: 'Nimali Senanayake',
-    email: 'hr@edl.lk',
-    role: 'HR',
-    roleLabel: 'HR / Recruitment Staff',
-    department: 'Human Resources Division',
-    description: 'Create vacancies, screen applications & shortlist candidates',
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80',
-  },
-  {
-    name: 'Eng. Priyantha Silva',
-    email: 'director@edl.lk',
-    role: 'DIRECTOR',
-    roleLabel: 'Director Board Member',
-    department: 'Board of Directors',
-    description: 'Review shortlisted candidates & grant final approval/rejection',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
-  },
-  {
-    name: 'Chaminda Rathnayake',
-    email: 'admin@edl.lk',
-    role: 'ADMIN',
-    roleLabel: 'System Administrator',
-    department: 'IT & Digital Transformation',
-    description: 'Manage user access, role permissions & system audit logs',
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
-  },
-];
->>>>>>> Stashed changes
 
 export interface LoginResult {
   ok: boolean;
@@ -140,8 +83,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: email.trim(),
         password,
       });
+<<<<<<< Updated upstream
 <<<<<<< HEAD
 <<<<<<< Updated upstream
+=======
+>>>>>>> Stashed changes
       localStorage.setItem(JWT_TOKEN_STORAGE_KEY, res.data.token);
       setCurrentUser(res.data.user);
       await hydratePortalFromBackend(true);
@@ -162,19 +108,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
       }
       return { ok: false, error: i18n.t('auth.unableSignIn') };
-=======
-      return {
-        ok: false,
-        error: i18n.t(
-          'auth.errSuspended',
-          'Your account has been suspended by a System Administrator. Please contact EDL Helpdesk (1987).'
-        ),
-      };
->>>>>>> Stashed changes
     }
   };
 
-<<<<<<< Updated upstream
   const register = async (payload: RegisterPayload): Promise<LoginResult> => {
     try {
       const res = await apiClient.post<{ token: string; user: User }>('/api/auth/register', payload);
@@ -188,27 +124,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
       }
       return { ok: false, error: i18n.t('register.errGeneric') };
-=======
-    const matchedMock = MOCK_ACCOUNTS.find(
-      (acc) =>
-        acc.email.toLowerCase() === cleanEmail ||
-        acc.email.toLowerCase().replace('@ceb.lk', '@edl.lk') === cleanEmail.replace('@ceb.lk', '@edl.lk') ||
-        (forcedRole && acc.role === forcedRole)
-    );
-
-    const resolvedRole: UserRole =
-      matchedSystemUser?.role || matchedMock?.role || forcedRole || 'APPLICANT';
-
-    // 2. Enforce Maintenance Mode for non-Admin users
-    if (settings.maintenanceMode && resolvedRole !== 'ADMIN') {
-      return {
-        ok: false,
-        error: i18n.t(
-          'auth.errMaintenance',
-          'The EDL Job Portal is currently in Maintenance Mode. Only System Administrators can sign in right now.'
-        ),
-      };
->>>>>>> Stashed changes
     }
   };
 

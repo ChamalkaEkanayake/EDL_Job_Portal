@@ -113,7 +113,6 @@
     "scheduledMaintenance": "සැලසුම්ගත නඩත්තු කටයුතු",
     "suspendedMsg": "පද්ධති පරිපාලක විසින් ඔබගේ EDL ගිණුම තාවකාලිකව අත්හිටුවා ඇත. සහාය සඳහා EDL උපකාරක සේවය (1987) අමතන්න.",
     "maintenanceMsg": "EDL රැකියා පෝටලයේ සැලසුම්ගත නඩත්තු කටයුතු සිදුවෙමින් පවතී. කරුණාකර මද වේලාවකින් නැවත පරීක්ෂා කරන්න.",
-<<<<<<< Updated upstream
     "toggleSidebar": "පැති තීරුව හසුරුවන්න",
     "notificationsEnabled": "දැනුම්දීම් (සක්‍රීයයි)",
     "notificationsMuted": "දැනුම්දීම් නිහඬ කර ඇත — සක්‍රීය කිරීමට ක්ලික් කරන්න",
@@ -128,29 +127,12 @@
     "loadingPortalData": "සජීවී පෝටල දත්ත පූරණය වෙමින්...",
     "clickToView": "බැලීමට ක්ලික් කරන්න →",
     "dismissNotification": "දැනුම්දීම ඉවත් කරන්න",
-=======
-    "toggleSidebar": "පැති තීරුව හකුළන්න / විදහන්න",
-    "notificationsEnabled": "දැනුම්දීම් (සක්‍රීයයි)",
-    "notificationsMuted": "දැනුම්දීම් නිහඬ කර ඇත — සක්‍රීය කිරීමට ක්ලික් කරන්න",
-    "helpSupportTooltip": "උපකාර හා සහාය: 1987",
-    "accountMenu": "ගිණුම් මෙනුව",
-    "candidateBadge": "අපේක්ෂක",
-    "portalUser": "පෝටල් පරිශීලක",
-    "defaultPageModalTitle": "පිවිසීමෙන් පසු පළමු පිටුව",
-    "defaultPageModalSub": "පිවිසෙන විට පළමුවෙන්ම විවෘත විය යුතු පිටුව තෝරන්න",
-    "languageHeader": "භාෂාව තෝරන්න",
-    "languageSwitcherTitle": "භාෂාව: {{name}}",
->>>>>>> Stashed changes
     "breadcrumbs": {
       "portal": "පෝටලය",
       "overview": "දළ විශ්ලේෂණය",
       "applicant": "අපේක්ෂක",
       "hr": "HR",
-<<<<<<< Updated upstream
       "director": "අධ්‍යක්ෂ මණ්ඩලය",
-=======
-      "director": "අධ්‍යක්ෂ",
->>>>>>> Stashed changes
       "admin": "පරිපාලක"
     }
   },
@@ -165,22 +147,15 @@
   },
   "notifications": {
     "title": "දැනුම්දීම්",
-<<<<<<< Updated upstream
     "portalTitle": "රැකියා පෝටල දැනුම්දීම්",
     "alertCenter": "{{role}} දැනුම්දීම් මධ්‍යස්ථානය",
     "activeStatus": "සක්‍රීයයි",
     "subtitle": "සජීවී පෝටල දැනුම්දීම් සහ කාර්යයන්",
-=======
-    "portalTitle": "රැකියා පෝටල් දැනුම්දීම්",
-    "alertCenter": "{{role}} දැනුම්දීම් මධ්‍යස්ථානය",
-    "subtitle": "සජීවී පෝටල් දැනුම්දීම් සහ කාර්යයන්",
->>>>>>> Stashed changes
     "onLabel": "සක්‍රීය",
     "offLabel": "අක්‍රීය",
     "turnOffTitle": "දැනුම්දීම් අක්‍රීය කරන්න",
     "turnOnTitle": "දැනුම්දීම් සක්‍රීය කරන්න",
     "preferencesTitle": "දැනුම්දීම් මනාපයන්",
-<<<<<<< Updated upstream
     "backToInbox": "එන ලිපි වෙත ආපසු",
     "inboxTab": "එන ලිපි",
     "tasksTab": "කාර්යයන් (ක්‍රියාමාර්ග අවශ්‍යයි)",
@@ -190,23 +165,11 @@
     "catVacancies": "නව පුරප්පාඩු ප්‍රකාශන සහ අවසන් දින ඇඟවීම්",
     "catSystem": "පද්ධති ආරක්ෂාව සහ පාලන නිවේදන",
     "fcmTitle": "බ්‍රව්සර් තල්ලු දැනුම්දීම් (FCM)",
-=======
-    "backToInbox": "Inbox වෙත ආපසු",
-    "inboxTab": "ලැබුණු පණිවිඩ",
-    "tasksTab": "කාර්යයන් (ක්‍රියාමාර්ග අවශ්‍ය)",
-    "enableAllLabel": "සියලුම පෝටල් දැනුම්දීම් සක්‍රීය කරන්න",
-    "enableAllSub": "සජීවී දැනුම්දීම් සහ සීනුවේ ලකුණ සඳහා ප්‍රධාන ස්විචය",
-    "catApplications": "අයදුම්පත්, කෙටිලැයිස්තු සහ මණ්ඩල තීරණ",
-    "catVacancies": "නව පුරප්පාඩු ප්‍රකාශන සහ අවසන් දින ඇඟවීම්",
-    "catSystem": "පද්ධති ආරක්ෂක හා පාලන නිවේදන",
-    "fcmTitle": "බ්‍රව්සර් Push දැනුම්දීම් (FCM)",
->>>>>>> Stashed changes
     "fcmActive": "සක්‍රීයයි",
     "fcmOff": "අක්‍රීයයි",
     "fcmMissingVapid": "සක්‍රීය කිරීමට .env.local හි VITE_FIREBASE_VAPID_KEY එක් කරන්න",
     "fcmActiveDesc": "මෙම බ්‍රව්සරයේ සක්‍රීයයි (පසුබිමේදී පවා ක්‍රියා කරයි)",
     "fcmDeniedDesc": "බ්‍රව්සර් සැකසුම් තුළ අවසරය අවහිර කර ඇත",
-<<<<<<< Updated upstream
     "fcmDefaultDesc": "Windows/Chrome තල්ලු දැනුම්දීම් ලබා ගන්න",
     "fcmEnableBtn": "බ්‍රව්සර් තල්ලු දැනුම්දීම් සක්‍රීය කරන්න",
     "fcmConnecting": "සම්බන්ධ වෙමින්...",
@@ -219,43 +182,20 @@
     "turnOnBtn": "දැනුම්දීම් සක්‍රීය කරන්න",
     "emptyTasks": "දැනට ක්‍රියාමාර්ග අවශ්‍ය කාර්යයන් කිසිවක් නොමැත.",
     "emptyInbox": "සියල්ල පරීක්ෂා කර ඇත! නව දැනුම්දීම් නොමැත.",
-=======
-    "fcmDefaultDesc": "Windows/Chrome Push දැනුම්දීම් ලබාගන්න",
-    "fcmEnableBtn": "බ්‍රව්සර් Push සක්‍රීය කරන්න",
-    "fcmConnecting": "සම්බන්ධ වෙමින්...",
-    "fcmSendTestBtn": "පරීක්ෂණ Push යවන්න",
-    "fcmSending": "යවමින්...",
-    "fcmDisableBtn": "අක්‍රීය කරන්න",
-    "fcmDisabledMsg": "මෙම උපාංගය සඳහා බ්‍රව්සර් Push දැනුම්දීම් අක්‍රීය කළා.",
-    "mutedTitle": "දැනුම්දීම් ක්‍රියා විරහිත කර ඇත",
-    "mutedDesc": "ඔබගේ ගිණුම සඳහා දැනුම්දීම් සහ නොකියවූ ලකුණු නිහඬ කර ඇත.",
-    "turnOnBtn": "දැනුම්දීම් සක්‍රීය කරන්න",
-    "emptyTasks": "දැනට ක්‍රියාමාර්ග අවශ්‍ය කාර්යයන් කිසිවක් නොමැත.",
-    "emptyInbox": "ඔබ සියල්ල කියවා ඇත! නව දැනුම්දීම් නොමැත.",
->>>>>>> Stashed changes
     "markReadTitle": "කියවූ ලෙස සලකුණු කරන්න",
     "removeTitle": "ඉවත් කරන්න",
     "unreadCount": "නොකියවූ: {{count}}",
     "mutedStatus": "නිහඬයි",
-<<<<<<< Updated upstream
     "preferencesBtn": "සැකසුම්",
-=======
-    "preferencesBtn": "මනාපයන්",
->>>>>>> Stashed changes
     "markAllReadBtn": "සියල්ල කියවූ ලෙස",
     "removeAllBtn": "සියල්ල ඉවත් කරන්න"
   },
   "placeholder": {
-<<<<<<< Updated upstream
     "authenticatedBadge": "{{role}} සාර්ථකව සත්‍යාපනය කරන ලදී",
-=======
-    "authenticatedBadge": "{{role}} සාර්ථකව සත්‍යාපනය විය",
->>>>>>> Stashed changes
     "loggedInUser": "පිවිසි පරිශීලකයා:",
     "role": "භූමිකාව:",
     "department": "අංශය:",
     "generalPublic": "පොදු මහජනතාව",
-<<<<<<< Updated upstream
     "backToLogin": "භූමිකා පිවිසුම් තේරීමට ආපසු"
   },
   "mapPicker": {
@@ -278,14 +218,10 @@
     "provinceLabel": "පළාත",
     "pinLabel": "පින්: {{lat}}, {{lng}}",
     "applyBtn": "තෝරාගත් ස්ථානය යොදන්න"
-=======
-    "backToLogin": "භූමිකා පිවිසුම් පිටුවට ආපසු යන්න"
->>>>>>> Stashed changes
   },
   "support": {
     "status": {
       "open": "විවෘතයි",
-<<<<<<< Updated upstream
       "inProgress": "සකසමින් පවතී",
       "resolved": "විසඳා ඇත"
     },
@@ -301,30 +237,12 @@
       "DOCUMENT_ISSUE": {
         "label": "ලේඛන උඩුගත කිරීම සහ සහතික කිරීමේ ගැටලු",
         "description": "PDF සහතික, JP සහතික කිරීම් හෝ ලේඛන නැවත ඉදිරිපත් කිරීමේ සහාය."
-=======
-      "inProgress": "සලකා බලමින්",
-      "resolved": "විසඳා ඇත"
-    },
-    "teams": {
-      "hr": "HR බඳවා ගැනීම් කණ්ඩායම",
-      "admin": "පද්ධති පරිපාලක කණ්ඩායම"
-    },
-    "categories": {
-      "VACANCY_CLARIFICATION": {
-        "label": "පුරප්පාඩු සහ සුදුසුකම් පැහැදිලි කිරීම",
-        "description": "බඳවා ගැනීමේ පටිපාටිය, සුදුසුකම්, අවසන් දින හෝ රාජකාරි පිළිබඳ ගැටලු."
-      },
-      "DOCUMENT_ISSUE": {
-        "label": "ලේඛන උඩුගත කිරීමේ සහ සහතික කිරීමේ ගැටලු",
-        "description": "PDF සහතික, JP සහතික කිරීම හෝ ලේඛන නැවත ඉදිරිපත් කිරීමේ සහාය."
->>>>>>> Stashed changes
       },
       "APPLICATION_STATUS": {
         "label": "අයදුම්පත් තත්ත්වය සහ කැඳවුම් ලිපි විමසීම්",
         "description": "කෙටිලැයිස්තු ප්‍රගතිය, ලිඛිත විභාග හෝ සම්මුඛ පරීක්ෂණ පිළිබඳ විමසීම්."
       },
       "NIC_CORRECTION": {
-<<<<<<< Updated upstream
         "label": "NIC / ගිණුම් විස්තර නිවැරදි කිරීම",
         "description": "අගුළු දැමූ NIC අංකය, ලියාපදිංචි නම හෝ අපේක්ෂක අනන්‍යතාව යාවත්කාලීන කිරීම."
       },
@@ -335,23 +253,10 @@
     },
     "candidate": {
       "pageTitle": "අපේක්ෂක උපකාරක සේවාව සහ විමසීම්",
-=======
-        "label": "NIC / ගිණුම් තොරතුරු නිවැරදි කිරීම",
-        "description": "අගුළු දැමූ NIC අංකය, ලියාපදිංචි නම හෝ අපේක්ෂක අනන්‍යතාව යාවත්කාලීන කිරීම."
-      },
-      "TECHNICAL_ISSUE": {
-        "label": "පිවිසුම් / පෝටල් තාක්ෂණික ගැටලු",
-        "description": "ගිණුමට පිවිසීමේ දෝෂ, මුරපද යළි පිහිටුවීම හෝ පද්ධති දෝෂ වාර්තා කිරීම."
-      }
-    },
-    "candidate": {
-      "pageTitle": "අපේක්ෂක උපකාරක සේවය සහ විමසීම්",
->>>>>>> Stashed changes
       "pageSubtitle": "NIC නිවැරදි කිරීම්, ලේඛන ගැටලු හෝ පුරප්පාඩු විමසීම් ඉදිරිපත් කරන්න — HR හෝ පද්ධති පරිපාලක වෙත ස්වයංක්‍රීයව යොමු කෙරේ.",
       "openBadge": "විවෘත {{count}}",
       "resolvedBadge": "විසඳූ {{count}}",
       "formTitle": "නව විමසීමක් ඉදිරිපත් කරන්න",
-<<<<<<< Updated upstream
       "formSubtitle": "ක්ෂණික තත්ත්ව යාවත්කාලීන කිරීම් සමඟ ටිකට්පත් නිරීක්ෂණය කෙරේ.",
       "autoRoutedBadge": "ස්වයංක්‍රීයව යොමු කෙරේ",
       "submittedTitle": "විමසීම {{ticketNo}} ඉදිරිපත් කරන ලදී!",
@@ -369,30 +274,10 @@
       "messagePlaceholder": "නිශ්චිත විස්තර ඇතුළත් කරන්න (උදා: වත්මන් vs නිවැරදි NIC, ගොනු දෝෂය, හෝ පැහැදිලි කිරීම)...",
       "submitBtn": "{{team}} වෙත විමසීම යවන්න",
       "officialDesk": "නිල EDL උපකාරක කවුළුව",
-=======
-      "formSubtitle": "සියලුම විමසීම් සජීවී තත්ත්ව යාවත්කාලීන සමඟ නිරීක්ෂණය කෙරේ.",
-      "autoRoutedBadge": "ස්වයං-යොමු කිරීම",
-      "submittedTitle": "විමසීම {{ticketNo}} ඉදිරිපත් කළා!",
-      "dismiss": "ඉවත් කරන්න",
-      "assignedMsg": "{{team}} වෙත සෘජුවම යොමු කරන ලදී. ඔවුන් පිළිතුරු දුන් වහාම ඔබට දැනුම් දෙනු ඇත.",
-      "categoryLabel": "විමසීම් වර්ගය *",
-      "routesTo": "යොමු වන්නේ: {{team}} ({{role}})",
-      "relatedRecordLabel": "අදාළ අයදුම්පත / පුරප්පාඩු කේතය (විකල්ප)",
-      "generalOption": "පොදු / නිශ්චිත වාර්තාවකට සම්බන්ධ නොවේ",
-      "appOption": "අයදුම්පත: {{ref}} — {{title}}",
-      "vacOption": "පුරප්පාඩුව: {{code}} — {{title}}",
-      "subjectLabel": "මාතෘකාව *",
-      "subjectPlaceholder": "උදා: NIC නිවැරදි කිරීම හෝ සුදුසුකම් පැහැදිලි කර ගැනීම",
-      "messageLabel": "ඔබගේ ගැටලුව හෝ ප්‍රශ්නය විස්තර කරන්න *",
-      "messagePlaceholder": "විශේෂිත විස්තර ඇතුළත් කරන්න (උදා: වත්මන් හා නිවැරදි NIC, ලේඛන දෝෂය, හෝ පැහැදිලි කිරීම)...",
-      "submitBtn": "{{team}} වෙත විමසීම යවන්න",
-      "officialDesk": "EDL නිල උපකාරක කවුළුව",
->>>>>>> Stashed changes
       "hotlineLabel": "ක්ෂණික ඇමතුම්:",
       "tabAll": "සියල්ල ({{count}})",
       "tabOpen": "විවෘත ({{count}})",
       "tabResolved": "විසඳූ ({{count}})",
-<<<<<<< Updated upstream
       "searchPlaceholder": "ටිකට් අංකය හෝ විෂය සොයන්න...",
       "emptyTitle": "සහාය විමසීම් හමු නොවීය",
       "emptySub": "වම් පස ඇති පෝරමය භාවිතයෙන් විමසීමක් ඉදිරිපත් කරන්න හෝ සෙවුම් පෙරහන ඉවත් කරන්න.",
@@ -417,52 +302,19 @@
       "emptyTitle": "මෙම දසුනේ විමසීම් නොමැත",
       "emptySub": "සියලු ටිකට්පත් වෙත මාරු වීමට හෝ පෙරහන් ඉවත් කිරීමට උත්සාහ කරන්න.",
       "selectPrompt": "විස්තර බැලීමට සහ පිළිතුරු දීමට ලැයිස්තුවෙන් සහාය විමසීමක් තෝරන්න.",
-=======
-      "searchPlaceholder": "ටිකට් අංකය හෝ මාතෘකාව සොයන්න...",
-      "emptyTitle": "උපකාරක විමසීම් හමු නොවීය",
-      "emptySub": "වම් පස පෝරමය භාවිතයෙන් විමසීමක් ඉදිරිපත් කරන්න, නැතහොත් සෙවුම් පෙරහන ඉවත් කරන්න.",
-      "assignedBadge": "පවරා ඇත: {{role}}",
-      "officialResponse": "නිල ප්‍රතිචාරය ({{responder}})",
-      "awaitingResponse": "ප්‍රතිචාරය අපේක්ෂාවෙන්:",
-      "submittedOn": "ඉදිරිපත් කළේ: {{date}}"
-    },
-    "staff": {
-      "hrTitle": "HR අපේක්ෂක උපකාරක ලැබීම් පෙට්ටිය",
-      "adminTitle": "පද්ධති පරිපාලක උපකාරක ලැබීම් පෙට්ටිය",
-      "hrSubtitle": "අපේක්ෂකයින්ගේ පුරප්පාඩු විමසීම්, ලේඛන ගැටලු සහ අයදුම්පත් ගැටලුවලට පිළිතුරු දෙන්න.",
-      "adminSubtitle": "අපේක්ෂකයින්ගේ NIC නිවැරදි කිරීම්, ගිණුම් වෙනස්කම් සහ තාක්ෂණික ගැටලුවලට පිළිතුරු දෙන්න.",
-      "queueBadge": "{{role}} පෝලිමේ විවෘත {{count}}",
-      "toastSent": "{{ticketNo}} සඳහා ප්‍රතිචාරය යවන ලදී ({{status}}). අපේක්ෂකයාට දැනුම් දෙන ලදී.",
-      "myQueueTab": "මගේ පෝලිම ({{role}})",
-      "allTicketsTab": "සියලුම ටිකට්පත් ({{count}})",
-      "filterAll": "සියලු තත්ත්වයන්",
-      "filterOpen": "විවෘත / ක්‍රියාකාරී",
-      "filterResolved": "විසඳූ",
-      "searchPlaceholder": "අපේක්ෂකයා, ටිකට් අංකය හෝ මාතෘකාව සොයන්න...",
-      "emptyTitle": "මෙම දසුනේ විමසීම් නොමැත",
-      "emptySub": "සියලුම ටිකට්පත් වෙත මාරු වන්න හෝ පෙරහන් ඉවත් කරන්න.",
-      "selectPrompt": "විස්තර බැලීමට සහ පිළිතුරු දීමට ලැයිස්තුවෙන් විමසීමක් තෝරන්න.",
->>>>>>> Stashed changes
       "refLabel": "යොමුව: {{ref}}",
       "candidateInquiry": "අපේක්ෂක විමසීම",
       "officialResponseLabel": "නිල {{role}} ප්‍රතිචාරය",
       "setStatusLabel": "තත්ත්වය සකසන්න:",
       "keepOpenOption": "විවෘතව තබන්න",
-<<<<<<< Updated upstream
       "replyPlaceholder": "අපේක්ෂකයා සඳහා පැහැදිලි ප්‍රතිචාරයක් ලියන්න (මෙය ඔවුන්ගේ උපකාරක පිටුව යාවත්කාලීන කර දැනුම්දීමක් යවයි)...",
       "lastUpdatedBy": "අවසන් යාවත්කාලීනය {{name}} ({{date}})",
       "notifyHint": "ඉදිරිපත් කළ වහාම අයදුම්කරුට දැනුම් දෙනු ඇත.",
-=======
-      "replyPlaceholder": "අපේක්ෂකයාට පැහැදිලි පිළිතුරක් ලියන්න (මෙය ඔවුන්ගේ උපකාරක පිටුව යාවත්කාලීන කර දැනුම්දීමක් යවයි)...",
-      "lastUpdatedBy": "අවසන් යාවත්කාලීනය: {{name}} ({{date}})",
-      "notifyHint": "ඉදිරිපත් කළ වහාම අපේක්ෂකයාට දැනුම් දෙනු ඇත.",
->>>>>>> Stashed changes
       "sendReplyBtn": "පිළිතුර යවා යාවත්කාලීන කරන්න"
     }
   },
   "calendar": {
     "title": "බඳවා ගැනීමේ දිනදර්ශනය",
-<<<<<<< Updated upstream
     "subtitle": "නියමිත විභාග, සම්මුඛ පරීක්ෂණ, පුරප්පාඩු අවසන් දින සහ ඉදිරිපත් කිරීමේ දිනයන් නිරීක්ෂණය කරන්න.",
     "jumpToToday": "අද දිනයට යන්න",
     "allEvents": "සියලුම සිදුවීම්",
@@ -472,17 +324,6 @@
     "clickHint": "විස්තර පරීක්ෂා කිරීමට උද්දීපනය කළ ඕනෑම දිනයක් ක්ලික් කරන්න",
     "prevMonth": "පෙර මාසය",
     "nextMonth": "මීළඟ මාසය",
-=======
-    "subtitle": "නියමිත විභාග, සම්මුඛ පරීක්ෂණ, පුරප්පාඩු අවසන් දින සහ අයදුම් කළ දින නිරීක්ෂණය කරන්න.",
-    "jumpToToday": "අද දිනයට යන්න",
-    "allEvents": "සියලු සිදුවීම්",
-    "examsInterviews": "විභාග සහ සම්මුඛ පරීක්ෂණ",
-    "vacancyClosingDates": "පුරප්පාඩු අවසන් දින",
-    "mySubmissions": "මගේ ඉදිරිපත් කිරීම්",
-    "clickHint": "විස්තර බැලීමට සලකුණු කළ ඕනෑම දිනයක් ක්ලික් කරන්න",
-    "prevMonth": "පෙර මාසය",
-    "nextMonth": "ඊළඟ මාසය",
->>>>>>> Stashed changes
     "weekdays": {
       "sun": "ඉරිදා",
       "mon": "සඳුදා",
@@ -493,7 +334,6 @@
       "sat": "සෙන"
     },
     "catLabels": {
-<<<<<<< Updated upstream
       "EXAM": "විභාග / සම්මුඛ පරීක්ෂණ",
       "DEADLINE": "පුරප්පාඩු අවසන් දිනය",
       "APPLIED": "ඉදිරිපත් කළ දිනය"
@@ -505,18 +345,5 @@
     "noEventsOnDate": "{{date}} දින නියමිත සිදුවීම් නොමැත.",
     "openBtn": "විවෘත කරන්න",
     "allUpcomingTitle": "සියලුම ඉදිරි සහ වාර්තාගත දිනයන්"
-=======
-      "EXAM": "විභාග / සම්මුඛ",
-      "DEADLINE": "පුරප්පාඩු අවසන්",
-      "APPLIED": "ඉදිරිපත් කළ"
-    },
-    "closingPrefix": "අවසන් දිනය: {{title}}",
-    "appliedPrefix": "අයදුම් කළේ: {{title}}",
-    "moreCount": "+තවත් {{count}}",
-    "selectedDate": "තෝරාගත් දිනය",
-    "noEventsOnDate": "{{date}} දින නියමිත සිදුවීම් නොමැත.",
-    "openBtn": "විවෘත කරන්න",
-    "allUpcomingTitle": "ඉදිරි සහ සටහන් කළ සියලු දින"
->>>>>>> Stashed changes
   }
 }

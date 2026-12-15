@@ -12,11 +12,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
   className = '',
   variant = 'dropdown',
 }) => {
-<<<<<<< Updated upstream
-  const { language, setLanguage, currentMeta, t } = useLanguage();
-=======
   const { language, setLanguage, currentMeta, supportedLanguages, t } = useLanguage();
->>>>>>> Stashed changes
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

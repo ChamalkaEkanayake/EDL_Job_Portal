@@ -56,61 +56,34 @@ export const ApplicantDashboard: React.FC = () => {
   const edlNotices = [
     {
       id: 'not-1',
-<<<<<<< Updated upstream
       tag: t('applicantDash.notices.n1Tag'),
       tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       title: t('applicantDash.notices.n1Title'),
       date: '2026-11-25',
       division: t('applicantDash.notices.n1Div'),
       description: t('applicantDash.notices.n1Desc'),
-=======
-      tag: t('applicantDash.notices.not1.tag'),
-      tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      title: t('applicantDash.notices.not1.title'),
-      date: '2026-11-25',
-      division: t('applicantDash.notices.not1.division'),
-      description: t('applicantDash.notices.not1.description'),
->>>>>>> Stashed changes
       important: true,
       pdfRef: 'Gazette-2381-EDL.pdf',
     },
     {
       id: 'not-2',
-<<<<<<< Updated upstream
       tag: t('applicantDash.notices.n2Tag'),
       tagColor: 'bg-sky-50 text-sky-700 border-sky-200',
       title: t('applicantDash.notices.n2Title'),
       date: '2026-11-22',
       division: t('applicantDash.notices.n2Div'),
       description: t('applicantDash.notices.n2Desc'),
-=======
-      tag: t('applicantDash.notices.not2.tag'),
-      tagColor: 'bg-sky-50 text-sky-700 border-sky-200',
-      title: t('applicantDash.notices.not2.title'),
-      date: '2026-11-22',
-      division: t('applicantDash.notices.not2.division'),
-      description: t('applicantDash.notices.not2.description'),
->>>>>>> Stashed changes
       important: false,
       pdfRef: 'Exam-Centre-Guidelines.pdf',
     },
     {
       id: 'not-3',
-<<<<<<< Updated upstream
       tag: t('applicantDash.notices.n3Tag'),
       tagColor: 'bg-amber-50 text-amber-800 border-amber-200',
       title: t('applicantDash.notices.n3Title'),
       date: '2026-11-18',
       division: t('applicantDash.notices.n3Div'),
       description: t('applicantDash.notices.n3Desc'),
-=======
-      tag: t('applicantDash.notices.not3.tag'),
-      tagColor: 'bg-amber-50 text-amber-800 border-amber-200',
-      title: t('applicantDash.notices.not3.title'),
-      date: '2026-11-18',
-      division: t('applicantDash.notices.not3.division'),
-      description: t('applicantDash.notices.not3.description'),
->>>>>>> Stashed changes
       important: false,
       pdfRef: 'Anti-Fraud-Advisory.pdf',
     },
@@ -119,7 +92,6 @@ export const ApplicantDashboard: React.FC = () => {
   // Frequently Asked Questions for Candidates
   const faqItems = [
     {
-<<<<<<< Updated upstream
       q: t('applicantDash.faqs.q1'),
       a: t('applicantDash.faqs.a1'),
       category: t('applicantDash.faqs.c1'),
@@ -143,31 +115,6 @@ export const ApplicantDashboard: React.FC = () => {
       q: t('applicantDash.faqs.q5'),
       a: t('applicantDash.faqs.a5'),
       category: t('applicantDash.faqs.c5'),
-=======
-      q: t('applicantDash.faqs.q1.q'),
-      a: t('applicantDash.faqs.q1.a'),
-      category: t('applicantDash.faqs.q1.category'),
-    },
-    {
-      q: t('applicantDash.faqs.q2.q'),
-      a: t('applicantDash.faqs.q2.a'),
-      category: t('applicantDash.faqs.q2.category'),
-    },
-    {
-      q: t('applicantDash.faqs.q3.q'),
-      a: t('applicantDash.faqs.q3.a'),
-      category: t('applicantDash.faqs.q3.category'),
-    },
-    {
-      q: t('applicantDash.faqs.q4.q'),
-      a: t('applicantDash.faqs.q4.a'),
-      category: t('applicantDash.faqs.q4.category'),
-    },
-    {
-      q: t('applicantDash.faqs.q5.q'),
-      a: t('applicantDash.faqs.q5.a'),
-      category: t('applicantDash.faqs.q5.category'),
->>>>>>> Stashed changes
     },
   ];
 
@@ -181,42 +128,24 @@ export const ApplicantDashboard: React.FC = () => {
   const approvedApp = approvedApps[0];
 
   const getExamCountdownLabel = (dateStr?: string) => {
-<<<<<<< Updated upstream
     if (!dateStr) return t('applicantDash.countdownScheduled');
-=======
-    if (!dateStr) return t('applicantDash.countdown.scheduled');
->>>>>>> Stashed changes
     const target = new Date(`${dateStr}T00:00:00`);
     const now = new Date();
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const diffDays = Math.ceil((target.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24));
-<<<<<<< Updated upstream
     if (diffDays > 1) return t('applicantDash.countdownInDays', { count: diffDays });
     if (diffDays === 1) return t('applicantDash.countdownTomorrow');
     if (diffDays === 0) return t('applicantDash.countdownToday');
-=======
-    if (diffDays > 1) return t('applicantDash.countdown.inDays', { days: diffDays });
-    if (diffDays === 1) return t('applicantDash.countdown.tomorrow');
-    if (diffDays === 0) return t('applicantDash.countdown.today');
->>>>>>> Stashed changes
     return dateStr;
   };
 
   // Status step labels conforming to the official EDL recruitment workflow
   const workflowSteps = [
-<<<<<<< Updated upstream
     { label: t('applicantDash.steps.submittedLabel'), desc: t('applicantDash.steps.submittedDesc') },
     { label: t('applicantDash.steps.hrLabel'), desc: t('applicantDash.steps.hrDesc') },
     { label: t('applicantDash.steps.shortlistedLabel'), desc: t('applicantDash.steps.shortlistedDesc') },
     { label: t('applicantDash.steps.boardLabel'), desc: t('applicantDash.steps.boardDesc') },
     { label: t('applicantDash.steps.approvedLabel'), desc: t('applicantDash.steps.approvedDesc') },
-=======
-    { label: t('applicantDash.steps.submitted.label'), desc: t('applicantDash.steps.submitted.desc') },
-    { label: t('applicantDash.steps.screening.label'), desc: t('applicantDash.steps.screening.desc') },
-    { label: t('applicantDash.steps.shortlisted.label'), desc: t('applicantDash.steps.shortlisted.desc') },
-    { label: t('applicantDash.steps.board.label'), desc: t('applicantDash.steps.board.desc') },
-    { label: t('applicantDash.steps.approved.label'), desc: t('applicantDash.steps.approved.desc') },
->>>>>>> Stashed changes
   ];
 
   return (
@@ -226,12 +155,8 @@ export const ApplicantDashboard: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-<<<<<<< Updated upstream
               {t('applicantDash.welcomeBack')},{' '}
               {currentUser?.name?.trim().split(/\s+/)[0] || t('applicantDash.defaultApplicant')}!
-=======
-              {t('applicantDash.welcomeBack')}, {currentUser?.name?.trim().split(/\s+/)[0] || t('applicantDash.defaultApplicantName')}!
->>>>>>> Stashed changes
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
               {t('applicantDash.subtitle')}
@@ -329,11 +254,7 @@ export const ApplicantDashboard: React.FC = () => {
                           </span>
                         </div>
                         <h3 className="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate">
-<<<<<<< Updated upstream
                           {actionRequiredApp.requestedDocLabel || t('applicantDash.supportingDocNeeded')}
-=======
-                          {actionRequiredApp.requestedDocLabel || t('applicantDash.docClarificationFallback')}
->>>>>>> Stashed changes
                         </h3>
                         <p className="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-relaxed">
                           {actionRequiredApp.statusRemark}
@@ -418,11 +339,7 @@ export const ApplicantDashboard: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-600 text-white">
-<<<<<<< Updated upstream
                         {t('applicantDash.boardApprovedBadge', { ref: approvedApp.referenceNo })}
-=======
-                        {t('applicantDash.boardApprovedRef', { ref: approvedApp.referenceNo })}
->>>>>>> Stashed changes
                       </span>
                       <h3 className="text-xs sm:text-sm font-bold text-slate-900 mt-1">
                         {approvedApp.jobTitle}
@@ -437,13 +354,9 @@ export const ApplicantDashboard: React.FC = () => {
                 !actionRequiredApp && (
                   <div className="rounded-lg border border-slate-200 border-l-4 border-l-sky-600 bg-slate-50/70 p-4 flex items-center justify-between gap-3 h-full">
                     <div>
-<<<<<<< Updated upstream
                       <h3 className="text-sm font-bold text-slate-900">
                         {t('applicantDash.allTasksUpToDate')}
                       </h3>
-=======
-                      <h3 className="text-sm font-bold text-slate-900">{t('applicantDash.allTasksUpToDate')}</h3>
->>>>>>> Stashed changes
                       <p className="text-xs text-slate-500 mt-0.5">
                         {t('applicantDash.noUrgentUploads')}
                       </p>
@@ -468,11 +381,7 @@ export const ApplicantDashboard: React.FC = () => {
                     <Printer className="w-4 h-4" />
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200/80">
-<<<<<<< Updated upstream
                     {callLetterApp?.callLetter ? callLetterApp.callLetter.date : t('applicantDash.noneLabel')}
-=======
-                    {callLetterApp?.callLetter ? callLetterApp.callLetter.date : t('applicantDash.none')}
->>>>>>> Stashed changes
                   </span>
                 </div>
                 <div className="mt-2.5">
@@ -497,11 +406,7 @@ export const ApplicantDashboard: React.FC = () => {
                       }
                       className="text-[11px] font-bold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1 cursor-pointer"
                     >
-<<<<<<< Updated upstream
                       <span>{t('common.printPdf')}</span>
-=======
-                      <span>{t('applicantDash.printPdfShort')}</span>
->>>>>>> Stashed changes
                       <ArrowUpRight className="w-3 h-3" />
                     </button>
                   ) : (
@@ -536,11 +441,7 @@ export const ApplicantDashboard: React.FC = () => {
                   <p className="text-xs font-bold text-slate-900">{t('applicantDash.pendingUploadsTile')}</p>
                   <p className="text-[11px] text-slate-500 truncate mt-0.5">
                     {actionRequiredApps.length > 0
-<<<<<<< Updated upstream
                       ? t('applicantDash.needsPdfSuffix', { ref: actionRequiredApps[0].referenceNo })
-=======
-                      ? t('applicantDash.needsPdf', { ref: actionRequiredApps[0].referenceNo })
->>>>>>> Stashed changes
                       : t('applicantDash.allDocsClear')}
                   </p>
                 </div>
@@ -589,21 +490,13 @@ export const ApplicantDashboard: React.FC = () => {
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-<<<<<<< Updated upstream
                     {t('applicantDash.readyBadge')}
-=======
-                    {t('applicantDash.profileReadyPercent')}
->>>>>>> Stashed changes
                   </span>
                 </div>
                 <div className="mt-2.5">
                   <p className="text-xs font-bold text-slate-900">{t('applicantDash.vaultSupportTile')}</p>
                   <p className="text-[11px] text-slate-500 truncate mt-0.5">
-<<<<<<< Updated upstream
                     {t('applicantDash.vaultSub')}
-=======
-                    {t('applicantDash.vaultSupportSub')}
->>>>>>> Stashed changes
                   </p>
                 </div>
                 <div className="mt-2.5 pt-2 border-t border-slate-200/70">
@@ -635,11 +528,7 @@ export const ApplicantDashboard: React.FC = () => {
               {applications.length}
             </div>
             <p className="text-xs text-slate-500 mt-1">
-<<<<<<< Updated upstream
               {t('applicantDash.activeInCycle', { year: portalSettings.recruitmentCycle })}
-=======
-              {t('applicantDash.activeInCycle', { cycle: portalSettings.recruitmentCycle })}
->>>>>>> Stashed changes
             </p>
           </div>
 
@@ -647,11 +536,7 @@ export const ApplicantDashboard: React.FC = () => {
           <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition">
             <div className="flex items-center justify-between text-slate-500 mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-<<<<<<< Updated upstream
                 {t('applicantDash.currentStageTitle')}
-=======
-                {t('applicantDash.currentPipelineStage')}
->>>>>>> Stashed changes
               </span>
               <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Clock className="w-4 h-4" />
@@ -671,11 +556,7 @@ export const ApplicantDashboard: React.FC = () => {
           <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition">
             <div className="flex items-center justify-between text-slate-500 mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-<<<<<<< Updated upstream
                 {t('applicantDash.profileCompletenessTitle')}
-=======
-                {t('applicantDash.profileCompleteness')}
->>>>>>> Stashed changes
               </span>
               <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <FileCheck2 className="w-4 h-4" />
@@ -683,13 +564,9 @@ export const ApplicantDashboard: React.FC = () => {
             </div>
             <div className="flex items-baseline gap-2">
               <div className="text-2xl font-black text-slate-900 leading-tight">85%</div>
-<<<<<<< Updated upstream
               <span className="text-xs font-semibold text-emerald-600">
                 {t('applicantDash.verifiedLabel')}
               </span>
-=======
-              <span className="text-xs font-semibold text-emerald-600">{t('common.verified')}</span>
->>>>>>> Stashed changes
             </div>
             <div className="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
               <div className="bg-emerald-500 h-2 rounded-full w-[85%]" />
@@ -711,11 +588,7 @@ export const ApplicantDashboard: React.FC = () => {
                 </h2>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-<<<<<<< Updated upstream
                 {t('applicantDash.pipelineSubtitle')}
-=======
-                {t('applicantDash.pipelineDesc')}
->>>>>>> Stashed changes
               </p>
             </div>
 
@@ -746,11 +619,7 @@ export const ApplicantDashboard: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-mono font-bold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-md">
-<<<<<<< Updated upstream
                     {t('applicantDash.refLabel', { ref: selectedApplication.referenceNo })}
-=======
-                    {t('applicantDash.refPrefix', { ref: selectedApplication.referenceNo })}
->>>>>>> Stashed changes
                   </span>
                   <h3 className="text-lg font-bold text-slate-900 mt-1.5">
                     {selectedApplication.jobTitle}
@@ -761,14 +630,10 @@ export const ApplicantDashboard: React.FC = () => {
                       {selectedApplication.department}
                     </span>
                     <span>•</span>
-<<<<<<< Updated upstream
                     <span>
                       {t('applicantDash.appliedOn')}{' '}
                       <strong className="text-slate-700">{selectedApplication.appliedDate}</strong>
                     </span>
-=======
-                    <span>{t('applicantDash.appliedOn')} <strong className="text-slate-700">{selectedApplication.appliedDate}</strong></span>
->>>>>>> Stashed changes
                   </div>
                 </div>
 
@@ -849,11 +714,7 @@ export const ApplicantDashboard: React.FC = () => {
           {selectedApplication?.documentsSubmitted && selectedApplication.documentsSubmitted.length > 0 && (
             <div className="pt-2">
               <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
-<<<<<<< Updated upstream
                 {t('applicantDash.verifiedDocsTitle')}
-=======
-                {t('applicantDash.verifiedDocsHeader')}
->>>>>>> Stashed changes
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {selectedApplication.documentsSubmitted.map((doc) => (
@@ -866,13 +727,8 @@ export const ApplicantDashboard: React.FC = () => {
                       <span className="text-xs font-medium text-slate-800 truncate">{doc}</span>
                     </div>
                     <button
-<<<<<<< Updated upstream
                       onClick={() => alert(t('applicantDash.downloadingDocAlert', { doc }))}
                       title={t('applicantDash.downloadPdfTitle')}
-=======
-                      onClick={() => alert(t('applicantDash.downloadingCopyAlert', { doc }))}
-                      title={t('applicantDash.downloadVerifiedTitle')}
->>>>>>> Stashed changes
                       className="p-1 text-slate-400 hover:text-sky-600 hover:bg-sky-50 rounded-md transition cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -964,13 +820,9 @@ export const ApplicantDashboard: React.FC = () => {
                           <span>{notice.division}</span>
                         </span>
                         <button
-<<<<<<< Updated upstream
                           onClick={() =>
                             alert(t('applicantDash.downloadingCircular', { ref: notice.pdfRef }))
                           }
-=======
-                          onClick={() => alert(t('applicantDash.downloadingCircularAlert', { pdfRef: notice.pdfRef }))}
->>>>>>> Stashed changes
                           className="font-semibold text-sky-600 hover:text-sky-700 hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <Download className="w-3 h-3" />
@@ -985,12 +837,8 @@ export const ApplicantDashboard: React.FC = () => {
               <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/70 text-[11px] text-amber-900 flex items-start gap-2">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                 <span>
-<<<<<<< Updated upstream
                   <strong>{t('applicantDash.officialNoticeBold')}</strong>{' '}
                   {t('applicantDash.officialNoticeFooter')}
-=======
-                  <strong>{t('applicantDash.officialNoticeLabel')}</strong> {t('applicantDash.officialNoticeFooter')}
->>>>>>> Stashed changes
                 </span>
               </div>
             </div>
@@ -1013,11 +861,7 @@ export const ApplicantDashboard: React.FC = () => {
                     </div>
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
-<<<<<<< Updated upstream
                     {t('applicantDash.guidesBadge')}
-=======
-                    {t('applicantDash.guidesCountBadge', { count: faqItems.length })}
->>>>>>> Stashed changes
                   </span>
                 </div>
 
@@ -1059,11 +903,7 @@ export const ApplicantDashboard: React.FC = () => {
                           <div className="px-3.5 pb-3.5 pt-1 text-xs text-slate-600 leading-relaxed border-t border-sky-100/70 bg-white/60 animate-in fade-in duration-150">
                             <p>{item.a}</p>
                             <span className="inline-block mt-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-<<<<<<< Updated upstream
                               {t('applicantDash.categoryLabel', { cat: item.category })}
-=======
-                              {t('applicantDash.faqCategoryPrefix', { category: item.category })}
->>>>>>> Stashed changes
                             </span>
                           </div>
                         )}
@@ -1077,28 +917,19 @@ export const ApplicantDashboard: React.FC = () => {
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-slate-900 text-[11px] uppercase tracking-wider">
-<<<<<<< Updated upstream
                     {t('applicantDash.helplineHeading')}
-=======
-                    {t('applicantDash.helplineHeader')}
->>>>>>> Stashed changes
                   </span>
                   <Link
                     to="/applicant/support"
                     className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 hover:text-sky-800 hover:underline"
                   >
-<<<<<<< Updated upstream
                     <span>{t('applicantDash.submitInquiryLink')}</span>
-=======
-                    <span>{t('applicantDash.submitSupportInquiry')}</span>
->>>>>>> Stashed changes
                     <ArrowUpRight className="w-3 h-3" />
                   </Link>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                   <div className="flex items-center gap-1.5 text-slate-700">
                     <Phone className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-<<<<<<< Updated upstream
                     <span>
                       {t('applicantDash.hotlinePrefix')} <strong>1987</strong> / 011 242 2255
                     </span>
@@ -1112,17 +943,6 @@ export const ApplicantDashboard: React.FC = () => {
                 </div>
                 <p className="text-[10px] text-slate-500 pt-1 border-t border-slate-200/60">
                   {t('applicantDash.operatingHours')}
-=======
-                    <span>{t('applicantDash.hotlinePrefix')} <strong>1987</strong> / 011 242 2255</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-slate-700">
-                    <Mail className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                    <span>{t('applicantDash.emailPrefix')} <strong>recruitment@edl.lk</strong></span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-slate-500 pt-1 border-t border-slate-200/60">
-                  {t('applicantDash.deskHours')}
->>>>>>> Stashed changes
                 </p>
               </div>
             </div>
@@ -1145,13 +965,7 @@ export const ApplicantDashboard: React.FC = () => {
                   <h3 className="text-lg font-bold text-slate-900">
                     {t('applicantDash.guidelinesModal.title')}
                   </h3>
-<<<<<<< Updated upstream
                   <p className="text-xs text-slate-500">{t('applicantDash.guidelinesModal.subtitle')}</p>
-=======
-                  <p className="text-xs text-slate-500">
-                    {t('applicantDash.guidelinesModal.subtitle', { cycle: portalSettings.recruitmentCycle })}
-                  </p>
->>>>>>> Stashed changes
                 </div>
               </div>
               <button
@@ -1174,7 +988,6 @@ export const ApplicantDashboard: React.FC = () => {
 
               <div className="space-y-3">
                 <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider">
-<<<<<<< Updated upstream
                   {t('applicantDash.guidelinesModal.keyInstructionsTitle')}
                 </h4>
                 <ul className="space-y-2 list-disc pl-5 text-xs text-slate-700">
@@ -1193,22 +1006,6 @@ export const ApplicantDashboard: React.FC = () => {
                   <li>
                     <strong>{t('applicantDash.guidelinesModal.inst4Label')}</strong>{' '}
                     {t('applicantDash.guidelinesModal.inst4Text')}
-=======
-                  {t('applicantDash.guidelinesModal.keyInstructions')}
-                </h4>
-                <ul className="space-y-2 list-disc pl-5 text-xs text-slate-700">
-                  <li>
-                    <strong>{t('applicantDash.guidelinesModal.instDocTitle')}</strong> {t('applicantDash.guidelinesModal.instDocDesc')}
-                  </li>
-                  <li>
-                    <strong>{t('applicantDash.guidelinesModal.instSorTitle')}</strong> {t('applicantDash.guidelinesModal.instSorDesc')}
-                  </li>
-                  <li>
-                    <strong>{t('applicantDash.guidelinesModal.instFeeTitle')}</strong> {t('applicantDash.guidelinesModal.instFeeDesc')}
-                  </li>
-                  <li>
-                    <strong>{t('applicantDash.guidelinesModal.instCommTitle')}</strong> {t('applicantDash.guidelinesModal.instCommDesc')}
->>>>>>> Stashed changes
                   </li>
                 </ul>
               </div>
@@ -1218,17 +1015,10 @@ export const ApplicantDashboard: React.FC = () => {
                   {t('applicantDash.guidelinesModal.contactTitle')}
                 </h4>
                 <p className="text-xs text-slate-600">
-<<<<<<< Updated upstream
                   {t('applicantDash.guidelinesModal.contactSub')}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-4 text-xs font-semibold text-sky-700">
                   <span>{t('applicantDash.guidelinesModal.tel')}</span>
-=======
-                  {t('applicantDash.guidelinesModal.contactDesc')}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-4 text-xs font-semibold text-sky-700">
-                  <span>{t('applicantDash.guidelinesModal.telephone')}</span>
->>>>>>> Stashed changes
                   <span>{t('applicantDash.guidelinesModal.email')}</span>
                   <span>{t('applicantDash.guidelinesModal.location')}</span>
                 </div>

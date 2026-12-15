@@ -68,12 +68,8 @@ export const PlaceholderDashboard: React.FC<{ title: string; subtitle: string; r
 
           <div className="mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs space-y-1.5">
             <p className="text-slate-500">
-<<<<<<< Updated upstream
               <strong className="text-slate-700">{t('placeholder.loggedInUser')}</strong>{' '}
               {currentUser?.name}
-=======
-              <strong className="text-slate-700">{t('placeholder.loggedInUser')}</strong> {currentUser?.name}
->>>>>>> Stashed changes
             </p>
             <p className="text-slate-500">
               <strong className="text-slate-700">{t('placeholder.role')}</strong>{' '}

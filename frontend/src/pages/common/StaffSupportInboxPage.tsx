@@ -23,11 +23,7 @@ import {
   type SupportTicketStatus,
 } from '../../utils/portalStorage';
 
-<<<<<<< Updated upstream
 const STATUS_BADGE: Record<SupportTicketStatus, string> = {
-=======
-const STATUS_BADGE_CLASS: Record<SupportTicketStatus, string> = {
->>>>>>> Stashed changes
   OPEN: 'bg-amber-50 text-amber-700 border-amber-200',
   IN_PROGRESS: 'bg-sky-50 text-sky-700 border-sky-200',
   RESOLVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -262,11 +258,7 @@ export const StaffSupportInboxPage: React.FC = () => {
           ) : (
             filteredTickets.map((ticket) => {
               const isSelected = activeTicket?.id === ticket.id;
-<<<<<<< Updated upstream
               const badgeClassName = STATUS_BADGE[ticket.status];
-=======
-              const badgeClass = STATUS_BADGE_CLASS[ticket.status];
->>>>>>> Stashed changes
               return (
                 <button
                   key={ticket.id}
@@ -294,11 +286,7 @@ export const StaffSupportInboxPage: React.FC = () => {
                       </span>
                     </div>
                     <span
-<<<<<<< Updated upstream
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClassName}`}
-=======
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}`}
->>>>>>> Stashed changes
                     >
                       {translateSupportStatus(t, ticket.status)}
                     </span>
@@ -337,11 +325,7 @@ export const StaffSupportInboxPage: React.FC = () => {
                   </div>
                   <span
                     className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-<<<<<<< Updated upstream
                       STATUS_BADGE[activeTicket.status]
-=======
-                      STATUS_BADGE_CLASS[activeTicket.status]
->>>>>>> Stashed changes
                     }`}
                   >
                     {translateSupportStatus(t, activeTicket.status)}
@@ -387,13 +371,9 @@ export const StaffSupportInboxPage: React.FC = () => {
                     {t('support.staff.officialResponseLabel', { role: staffRole })}
                   </label>
                   <div className="flex items-center gap-2 text-xs">
-<<<<<<< Updated upstream
                     <span className="text-slate-500 font-medium">
                       {t('support.staff.setStatusLabel')}
                     </span>
-=======
-                    <span className="text-slate-500 font-medium">{t('support.staff.setStatusLabel')}</span>
->>>>>>> Stashed changes
                     <select
                       value={replyStatus}
                       onChange={(e) =>
@@ -403,13 +383,8 @@ export const StaffSupportInboxPage: React.FC = () => {
                       }
                       className="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500"
                     >
-<<<<<<< Updated upstream
                       <option value="IN_PROGRESS">{translateSupportStatus(t, 'IN_PROGRESS')}</option>
                       <option value="RESOLVED">{translateSupportStatus(t, 'RESOLVED')}</option>
-=======
-                      <option value="IN_PROGRESS">{t('support.status.inProgress')}</option>
-                      <option value="RESOLVED">{t('support.status.resolved')}</option>
->>>>>>> Stashed changes
                       <option value="OPEN">{t('support.staff.keepOpenOption')}</option>
                     </select>
                   </div>

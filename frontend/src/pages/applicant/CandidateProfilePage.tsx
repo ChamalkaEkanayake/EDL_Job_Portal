@@ -155,11 +155,7 @@ export const CandidateProfilePage: React.FC = () => {
   }, [profile]);
 
   const totalExperienceYears = useMemo(() => {
-<<<<<<< Updated upstream
     if (profile.experience.length === 0) return t('profile.yrsZero');
-=======
-    if (profile.experience.length === 0) return t('profile.zeroYrs');
->>>>>>> Stashed changes
     let totalMonths = 0;
     const now = anchorDate;
     profile.experience.forEach((exp) => {
@@ -175,7 +171,6 @@ export const CandidateProfilePage: React.FC = () => {
       if (diff > 0) totalMonths += diff;
     });
     const years = (totalMonths / 12).toFixed(1);
-<<<<<<< Updated upstream
     return t('profile.yrsValue', {
       years: years.endsWith('.0') ? years.slice(0, -2) : years,
     });
@@ -197,14 +192,6 @@ export const CandidateProfilePage: React.FC = () => {
     };
     persistProfile(next, t('profile.mapLocationSavedToast'));
     setMapModalOpen(false);
-=======
-    return `${years.endsWith('.0') ? years.slice(0, -2) : years}${t('profile.yrsSuffix')}`;
-  }, [profile.experience, t]);
-
-  const handleSavePersonal = (e: React.FormEvent) => {
-    e.preventDefault();
-    persistProfile(profile, t('profile.personalSaved'));
->>>>>>> Stashed changes
   };
 
   // Education CRUD handlers
@@ -246,11 +233,7 @@ export const CandidateProfilePage: React.FC = () => {
 
     persistProfile(
       { ...profile, education: updatedList },
-<<<<<<< Updated upstream
       editingEdu ? t('profile.qualUpdatedToast') : t('profile.qualAddedToast')
-=======
-      editingEdu ? t('profile.eduUpdated') : t('profile.eduAdded')
->>>>>>> Stashed changes
     );
     setEduModalOpen(false);
   };
@@ -258,11 +241,7 @@ export const CandidateProfilePage: React.FC = () => {
   const handleDeleteEdu = (id: string) => {
     persistProfile(
       { ...profile, education: profile.education.filter((e) => e.id !== id) },
-<<<<<<< Updated upstream
       t('profile.qualRemovedToast')
-=======
-      t('profile.eduRemoved')
->>>>>>> Stashed changes
     );
   };
 
@@ -310,11 +289,7 @@ export const CandidateProfilePage: React.FC = () => {
 
     persistProfile(
       { ...profile, experience: updatedList },
-<<<<<<< Updated upstream
       editingExp ? t('profile.expUpdatedToast') : t('profile.expAddedToast')
-=======
-      editingExp ? t('profile.expUpdated') : t('profile.expAdded')
->>>>>>> Stashed changes
     );
     setExpModalOpen(false);
   };
@@ -322,11 +297,7 @@ export const CandidateProfilePage: React.FC = () => {
   const handleDeleteExp = (id: string) => {
     persistProfile(
       { ...profile, experience: profile.experience.filter((e) => e.id !== id) },
-<<<<<<< Updated upstream
       t('profile.expRemovedToast')
-=======
-      t('profile.expRemoved')
->>>>>>> Stashed changes
     );
   };
 
@@ -336,11 +307,7 @@ export const CandidateProfilePage: React.FC = () => {
     if (!file) return;
     const maxBytes = portalSettings.maxUploadSizeMb * 1024 * 1024;
     if (file.size > maxBytes) {
-<<<<<<< Updated upstream
       showToast(t('profile.fileTooLargeToast', { max: portalSettings.maxUploadSizeMb }), 'error');
-=======
-      showToast(t('profile.fileLimitError', { maxMb: portalSettings.maxUploadSizeMb }), 'error');
->>>>>>> Stashed changes
       return;
     }
 
@@ -379,7 +346,6 @@ export const CandidateProfilePage: React.FC = () => {
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPw || !newPw || !confirmPw) {
-<<<<<<< Updated upstream
       showToast(t('profile.pwFillAllErr'), 'error');
       return;
     }
@@ -400,23 +366,6 @@ export const CandidateProfilePage: React.FC = () => {
     } catch {
       showToast(t('profile.pwUpdateErr'), 'error');
     }
-=======
-      showToast(t('profile.pwEmptyError'), 'error');
-      return;
-    }
-    if (newPw.length < 8) {
-      showToast(t('profile.pwLengthError'), 'error');
-      return;
-    }
-    if (newPw !== confirmPw) {
-      showToast(t('profile.pwMismatchError'), 'error');
-      return;
-    }
-    setCurrentPw('');
-    setNewPw('');
-    setConfirmPw('');
-    showToast(t('profile.pwUpdatedSuccess'), 'success');
->>>>>>> Stashed changes
   };
 
   const tabs: { id: ProfileTab; label: string; icon: React.ReactNode; badge?: string | number }[] = [
@@ -515,11 +464,7 @@ export const CandidateProfilePage: React.FC = () => {
                 </h2>
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <ShieldCheck className="w-3 h-3" />
-<<<<<<< Updated upstream
                   {completeness >= 80 ? t('profile.profileReady') : t('profile.needsDetails')}
-=======
-                  {completeness >= 80 ? t('profile.readyBadge') : t('profile.needsDetailsBadge')}
->>>>>>> Stashed changes
                 </span>
               </div>
 
@@ -530,11 +475,7 @@ export const CandidateProfilePage: React.FC = () => {
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <CreditCard className="w-3.5 h-3.5 text-slate-400" />
-<<<<<<< Updated upstream
                   {t('profile.nicLabel')} <strong className="text-slate-700">{profile.nic}</strong>
-=======
-                  {t('profile.nicPrefix')} <strong className="text-slate-700">{profile.nic}</strong>
->>>>>>> Stashed changes
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
@@ -542,12 +483,8 @@ export const CandidateProfilePage: React.FC = () => {
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Briefcase className="w-3.5 h-3.5 text-slate-400" />
-<<<<<<< Updated upstream
                   {t('profile.experienceLabel')}{' '}
                   <strong className="text-slate-700">{totalExperienceYears}</strong>
-=======
-                  {t('profile.expPrefix')} <strong className="text-slate-700">{totalExperienceYears}</strong>
->>>>>>> Stashed changes
                 </span>
               </div>
             </div>
@@ -556,11 +493,7 @@ export const CandidateProfilePage: React.FC = () => {
           {/* Right: Live Profile Completeness Meter */}
           <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 lg:w-80 shrink-0">
             <div className="flex items-center justify-between text-xs mb-1.5">
-<<<<<<< Updated upstream
               <span className="font-bold text-slate-700">{t('profile.profileCompleteness')}</span>
-=======
-              <span className="font-bold text-slate-700">{t('profile.completenessLabel')}</span>
->>>>>>> Stashed changes
               <span
                 className={`font-black ${
                   completeness === 100
@@ -587,13 +520,8 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
             <p className="text-[11px] text-slate-500 mt-1.5">
               {completeness === 100
-<<<<<<< Updated upstream
                 ? t('profile.allVerifiedMsg')
                 : t('profile.vaultDocsProgress', {
-=======
-                ? t('profile.allVerifiedHint')
-                : t('profile.vaultUploadedHint', {
->>>>>>> Stashed changes
                     uploaded: uploadedDocsCount,
                     total: profile.documents.length,
                   })}
@@ -662,11 +590,7 @@ export const CandidateProfilePage: React.FC = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-<<<<<<< Updated upstream
                 {t('profile.nicFieldLabel')}
-=======
-                {t('profile.nicLabel')}
->>>>>>> Stashed changes
               </label>
               <input
                 type="text"
@@ -692,13 +616,9 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
 
             <div>
-<<<<<<< Updated upstream
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 {t('profile.genderLabel')}
               </label>
-=======
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('profile.genderLabel')}</label>
->>>>>>> Stashed changes
               <select
                 value={profile.gender}
                 onChange={(e) =>
@@ -709,15 +629,9 @@ export const CandidateProfilePage: React.FC = () => {
                 }
                 className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 cursor-pointer"
               >
-<<<<<<< Updated upstream
                 <option value="Female">{t('profile.genderFemale')}</option>
                 <option value="Male">{t('profile.genderMale')}</option>
                 <option value="Prefer not to say">{t('profile.genderPreferNot')}</option>
-=======
-                <option value="Female">{t('profile.genders.Female')}</option>
-                <option value="Male">{t('profile.genders.Male')}</option>
-                <option value="Prefer not to say">{t('profile.genders.Prefer not to say')}</option>
->>>>>>> Stashed changes
               </select>
             </div>
 
@@ -750,7 +664,6 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
 
             <div className="md:col-span-2">
-<<<<<<< Updated upstream
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <label className="block text-xs font-bold text-slate-700">
                   {t('profile.addressLabel')}
@@ -775,11 +688,6 @@ export const CandidateProfilePage: React.FC = () => {
                   </button>
                 </div>
               </div>
-=======
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                {t('profile.addressLabel')}
-              </label>
->>>>>>> Stashed changes
               <input
                 type="text"
                 required
@@ -790,13 +698,9 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
 
             <div>
-<<<<<<< Updated upstream
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 {t('profile.districtLabel')}
               </label>
-=======
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('profile.districtLabel')}</label>
->>>>>>> Stashed changes
               <input
                 type="text"
                 required
@@ -807,13 +711,9 @@ export const CandidateProfilePage: React.FC = () => {
             </div>
 
             <div>
-<<<<<<< Updated upstream
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 {t('profile.provinceLabel')}
               </label>
-=======
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('profile.provinceLabel')}</label>
->>>>>>> Stashed changes
               <select
                 value={profile.province}
                 onChange={(e) => setProfile({ ...profile, province: e.target.value })}
@@ -859,17 +759,10 @@ export const CandidateProfilePage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
               <h3 className="text-base font-bold text-slate-900">
-<<<<<<< Updated upstream
                 {t('profile.academicHeading')}
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
                 {t('profile.academicSub')}
-=======
-                {t('profile.eduHeading')}
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {t('profile.eduSub')}
->>>>>>> Stashed changes
               </p>
             </div>
             <button
@@ -885,15 +778,9 @@ export const CandidateProfilePage: React.FC = () => {
           {profile.education.length === 0 ? (
             <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
               <GraduationCap className="w-9 h-9 text-slate-300 mx-auto mb-2" />
-<<<<<<< Updated upstream
               <p className="text-sm font-bold text-slate-700">{t('profile.noQualTitle')}</p>
               <p className="text-xs text-slate-500 mt-0.5">
                 {t('profile.noQualSub')}
-=======
-              <p className="text-sm font-bold text-slate-700">{t('profile.noEduTitle')}</p>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {t('profile.noEduSub')}
->>>>>>> Stashed changes
               </p>
             </div>
           ) : (
@@ -928,11 +815,7 @@ export const CandidateProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => openEditEdu(edu)}
                       className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-sky-700 hover:border-sky-200 transition cursor-pointer"
-<<<<<<< Updated upstream
                       title={t('profile.editQualTooltip')}
-=======
-                      title={t('profile.editQualTitle')}
->>>>>>> Stashed changes
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -940,11 +823,7 @@ export const CandidateProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteEdu(edu.id)}
                       className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
-<<<<<<< Updated upstream
                       title={t('profile.removeQualTooltip')}
-=======
-                      title={t('profile.removeQualTitle')}
->>>>>>> Stashed changes
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -964,11 +843,7 @@ export const CandidateProfilePage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-slate-900">{t('profile.expHeading')}</h3>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-<<<<<<< Updated upstream
                   {t('profile.expTotalBadge', { total: totalExperienceYears })}
-=======
-                  {t('profile.expTotalBadge', { years: totalExperienceYears })}
->>>>>>> Stashed changes
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -1004,14 +879,10 @@ export const CandidateProfilePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-md">
                         <Calendar className="w-3 h-3 text-slate-400" />
-<<<<<<< Updated upstream
                         {exp.startDate} —{' '}
                         {exp.currentlyWorking
                           ? t('profile.presentLabel')
                           : exp.endDate || t('profile.naLabel')}
-=======
-                        {exp.startDate} — {exp.currentlyWorking ? t('profile.presentLabel') : exp.endDate || t('profile.naLabel')}
->>>>>>> Stashed changes
                       </span>
                       {exp.currentlyWorking && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -1033,11 +904,7 @@ export const CandidateProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => openEditExp(exp)}
                       className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-sky-700 hover:border-sky-200 transition cursor-pointer"
-<<<<<<< Updated upstream
                       title={t('profile.editExpTooltip')}
-=======
-                      title={t('profile.editExpTitle')}
->>>>>>> Stashed changes
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -1045,11 +912,7 @@ export const CandidateProfilePage: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteExp(exp.id)}
                       className="p-2 rounded-xl border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
-<<<<<<< Updated upstream
                       title={t('profile.removeExpTooltip')}
-=======
-                      title={t('profile.removeExpTitle')}
->>>>>>> Stashed changes
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1103,13 +966,8 @@ export const CandidateProfilePage: React.FC = () => {
                           {isUploaded
                             ? t('profile.uploadedStatus')
                             : doc.required
-<<<<<<< Updated upstream
                             ? t('profile.requiredStatus')
                             : t('profile.optionalStatus')}
-=======
-                              ? t('common.required')
-                              : t('profile.optionalStatus')}
->>>>>>> Stashed changes
                         </span>
                       </div>
 
@@ -1120,11 +978,7 @@ export const CandidateProfilePage: React.FC = () => {
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-800 truncate">{doc.fileName}</p>
                             <p className="text-[10px] text-slate-400">
-<<<<<<< Updated upstream
                               {t('profile.uploadedOnMeta', {
-=======
-                              {t('profile.uploadedOnDate', {
->>>>>>> Stashed changes
                                 size: doc.fileSize,
                                 date: doc.uploadedDate,
                               })}
@@ -1133,17 +987,11 @@ export const CandidateProfilePage: React.FC = () => {
                           <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
-<<<<<<< Updated upstream
                               onClick={() =>
                                 showToast(t('profile.downloadingToast', { file: doc.fileName }))
                               }
                               className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer"
                               title={t('profile.downloadFileTooltip')}
-=======
-                              onClick={() => showToast(t('profile.downloadingToast', { file: doc.fileName }))}
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer"
-                              title={t('profile.downloadFileTitle')}
->>>>>>> Stashed changes
                             >
                               <Download className="w-3.5 h-3.5" />
                             </button>
@@ -1151,11 +999,7 @@ export const CandidateProfilePage: React.FC = () => {
                               type="button"
                               onClick={() => handleRemoveDocument(doc.id)}
                               className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-<<<<<<< Updated upstream
                               title={t('profile.removeFileTooltip')}
-=======
-                              title={t('profile.removeFileTitle')}
->>>>>>> Stashed changes
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1166,13 +1010,9 @@ export const CandidateProfilePage: React.FC = () => {
 
                     <label className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition">
                       <UploadCloud className="w-3.5 h-3.5 text-sky-600" />
-<<<<<<< Updated upstream
                       <span>
                         {isUploaded ? t('profile.replaceDocBtn') : t('profile.uploadPdfScanBtn')}
                       </span>
-=======
-                      <span>{isUploaded ? t('profile.replaceDocBtn') : t('profile.uploadScanBtn')}</span>
->>>>>>> Stashed changes
                       <input
                         type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
@@ -1210,11 +1050,7 @@ export const CandidateProfilePage: React.FC = () => {
                 className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
               >
                 {showPw ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-<<<<<<< Updated upstream
                 <span>{showPw ? t('profile.hidePw') : t('profile.showPw')}</span>
-=======
-                <span>{showPw ? t('profile.hideBtn') : t('profile.showBtn')}</span>
->>>>>>> Stashed changes
               </button>
             </div>
 
@@ -1278,11 +1114,7 @@ export const CandidateProfilePage: React.FC = () => {
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
-<<<<<<< Updated upstream
                 {editingEdu ? t('profile.editQualModalTitle') : t('profile.addQualModalTitle')}
-=======
-                {editingEdu ? t('profile.editQualModal') : t('profile.addQualModal')}
->>>>>>> Stashed changes
               </h3>
               <button
                 type="button"
@@ -1365,21 +1197,13 @@ export const CandidateProfilePage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-<<<<<<< Updated upstream
                   {t('profile.profBodyLabel')}
-=======
-                  {t('profile.membershipLabel')}
->>>>>>> Stashed changes
                 </label>
                 <input
                   type="text"
                   value={eduForm.professionalBody}
                   onChange={(e) => setEduForm({ ...eduForm, professionalBody: e.target.value })}
-<<<<<<< Updated upstream
                   placeholder={t('profile.profBodyPlaceholder')}
-=======
-                  placeholder={t('profile.membershipPlaceholder')}
->>>>>>> Stashed changes
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
@@ -1413,11 +1237,7 @@ export const CandidateProfilePage: React.FC = () => {
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-base font-bold text-slate-900">
-<<<<<<< Updated upstream
                 {editingExp ? t('profile.editExpModalTitle') : t('profile.addExpModalTitle')}
-=======
-                {editingExp ? t('profile.editExpModal') : t('profile.addExpModal')}
->>>>>>> Stashed changes
               </h3>
               <button
                 type="button"

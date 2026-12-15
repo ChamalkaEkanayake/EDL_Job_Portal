@@ -34,11 +34,7 @@ import {
   type SupportTicketStatus,
 } from '../../utils/portalStorage';
 
-<<<<<<< Updated upstream
 const STATUS_BADGE: Record<SupportTicketStatus, string> = {
-=======
-const STATUS_BADGE_CLASS: Record<SupportTicketStatus, string> = {
->>>>>>> Stashed changes
   OPEN: 'bg-amber-50 text-amber-700 border-amber-200',
   IN_PROGRESS: 'bg-sky-50 text-sky-700 border-sky-200',
   RESOLVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -89,11 +85,6 @@ export const CandidateSupportPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const routedRole = getAssignedRoleForCategory(category);
-<<<<<<< Updated upstream
-=======
-  const routedTeamLabel = translateSupportTeam(t, routedRole);
-  const categoryDesc = t(`support.categories.${category}.description`);
->>>>>>> Stashed changes
 
   const stats = useMemo(() => {
     const openCount = tickets.filter((t) => t.status !== 'RESOLVED').length;
@@ -243,7 +234,6 @@ export const CandidateSupportPage: React.FC = () => {
                   )}
                   <div>
                     <p className="font-bold">
-<<<<<<< Updated upstream
                       {t('support.candidate.routesTo', {
                         team: translateSupportTeam(t, routedRole),
                         role: routedRole,
@@ -252,11 +242,6 @@ export const CandidateSupportPage: React.FC = () => {
                     <p className="text-[10px] opacity-85 mt-0.5">
                       {t(`support.categories.${category}.description`)}
                     </p>
-=======
-                      {t('support.candidate.routesTo', { team: routedTeamLabel, role: routedRole })}
-                    </p>
-                    <p className="text-[10px] opacity-85 mt-0.5">{categoryDesc}</p>
->>>>>>> Stashed changes
                   </div>
                 </div>
               </div>
@@ -274,26 +259,18 @@ export const CandidateSupportPage: React.FC = () => {
                   <option value="">{t('support.candidate.generalOption')}</option>
                   {applications.map((app) => (
                     <option key={app.id} value={app.referenceNo}>
-<<<<<<< Updated upstream
                       {t('support.candidate.appOption', {
                         ref: app.referenceNo,
                         title: app.jobTitle,
                       })}
-=======
-                      {t('support.candidate.appOption', { ref: app.referenceNo, title: app.jobTitle })}
->>>>>>> Stashed changes
                     </option>
                   ))}
                   {vacancies.map((vac) => (
                     <option key={vac.id} value={vac.jobCode}>
-<<<<<<< Updated upstream
                       {t('support.candidate.vacOption', {
                         code: vac.jobCode,
                         title: vac.title,
                       })}
-=======
-                      {t('support.candidate.vacOption', { code: vac.jobCode, title: vac.title })}
->>>>>>> Stashed changes
                     </option>
                   ))}
                 </select>
@@ -334,11 +311,7 @@ export const CandidateSupportPage: React.FC = () => {
                 className="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-<<<<<<< Updated upstream
                 {t('support.candidate.submitBtn', { team: translateSupportTeam(t, routedRole) })}
-=======
-                {t('support.candidate.submitBtn', { team: routedTeamLabel })}
->>>>>>> Stashed changes
               </button>
             </form>
           </div>
@@ -412,11 +385,7 @@ export const CandidateSupportPage: React.FC = () => {
           ) : (
             <div className="space-y-3">
               {filteredTickets.map((ticket) => {
-<<<<<<< Updated upstream
                 const badgeClassName = STATUS_BADGE[ticket.status];
-=======
-                const badgeClass = STATUS_BADGE_CLASS[ticket.status];
->>>>>>> Stashed changes
                 const isHighlighted = urlTicketId === ticket.id;
 
                 return (
@@ -451,11 +420,7 @@ export const CandidateSupportPage: React.FC = () => {
                       </div>
 
                       <span
-<<<<<<< Updated upstream
                         className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${badgeClassName}`}
-=======
-                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${badgeClass}`}
->>>>>>> Stashed changes
                       >
                         {translateSupportStatus(t, ticket.status)}
                       </span>

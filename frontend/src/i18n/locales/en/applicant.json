@@ -1,23 +1,16 @@
 {
   "applicantDash": {
     "welcomeBack": "Welcome back",
-<<<<<<< Updated upstream
     "defaultApplicant": "Applicant",
     "subtitle": "Track your recruitment progress, view interview calls, and apply for open EDL vacancies.",
     "candidateId": "Candidate ID",
     "portalNotice": "Portal Notice",
     "dismissNotice": "Dismiss notice",
-=======
-    "subtitle": "Track your recruitment progress, view interview calls, and apply for open EDL vacancies.",
-    "candidateId": "Candidate ID",
-    "portalNotice": "Portal Notice",
->>>>>>> Stashed changes
     "advisoryTag": "Official EDL Recruitment Advisory",
     "sorTag": "Statutory Scheme of Recruitment (SOR)",
     "helpdeskBtn": "Helpdesk",
     "fullGazetteBtn": "Full Gazette Details",
     "totalApplications": "Total Applications",
-<<<<<<< Updated upstream
     "activeInCycle": "Active in {{year}} recruitment cycle",
     "activeReviews": "Active Under Review",
     "shortlistedCalls": "Shortlisted / Calls",
@@ -64,48 +57,17 @@
     "boardApprovedBadge": "Board Approved • {{ref}}",
     "allTasksUpToDate": "All Candidate Tasks Up to Date",
     "noUrgentUploads": "No urgent uploads pending. Browse active EDL vacancies to apply.",
-=======
-    "activeReviews": "Active Under Review",
-    "shortlistedCalls": "Shortlisted / Calls",
-    "actionRequired": "Action Required",
-    "pipelineTitle": "My Recruitment Pipeline",
-    "pipelineSubtitle": "Real-time progress across your submitted applications",
-    "noticesTitle": "Official EDL Recruitment & Exam Notices",
-    "noticesSubtitle": "Government gazettes, examination center directives & alerts",
-    "faqTitle": "Candidate Helpdesk & Frequently Asked Questions",
-    "faqSubtitle": "Common questions about eligibility, documents & call letters",
-    "actionCenterTitle": "Priority Action Center & Schedule",
-    "actionCenterSub": "Live candidate deadlines, call letters & readiness overview",
-    "uploadDocNow": "Upload Document Now",
-    "downloadCallLetter": "Download Call Letter PDF",
-    "viewCalendar": "View Calendar",
->>>>>>> Stashed changes
     "pendingUploadsTile": "Pending Uploads",
     "callLetterTile": "Exam & Call Letter",
     "boardApprovedTile": "Board Approved",
     "vaultSupportTile": "Profile & Support",
-<<<<<<< Updated upstream
     "noneLabel": "None",
     "noScheduledExam": "No scheduled exam yet",
     "needsPdfSuffix": "{{ref}} needs PDF",
-=======
-    "defaultApplicantName": "Applicant",
-    "dismissNotice": "Dismiss notice",
-    "actionRequiredBadge": "Action Required",
-    "docClarificationFallback": "Supporting Document Clarification Needed",
-    "boardApprovedRef": "Board Approved • {{ref}}",
-    "allTasksUpToDate": "All Candidate Tasks Up to Date",
-    "noUrgentUploads": "No urgent uploads pending. Browse active EDL vacancies to apply.",
-    "none": "None",
-    "noScheduledExam": "No scheduled exam yet",
-    "printPdfShort": "Print PDF",
-    "needsPdf": "{{ref}} needs PDF",
->>>>>>> Stashed changes
     "allDocsClear": "All documents clear",
     "manageUploads": "Manage Uploads",
     "awaitingBoardReview": "Awaiting Board review",
     "viewOfferStatus": "View Offer Status",
-<<<<<<< Updated upstream
     "readyBadge": "85% Ready",
     "vaultSub": "Hotline: 1987 / Certified PDFs",
     "updateVault": "Update Vault",
@@ -173,115 +135,6 @@
       "contactTitle": "Recruitment Helpdesk Contact",
       "contactSub": "For technical queries or recruitment clarifications:",
       "tel": "Telephone: (011) 232 4471",
-=======
-    "profileReadyPercent": "85% Ready",
-    "vaultSupportSub": "Hotline: 1987 / Certified PDFs",
-    "updateVault": "Update Vault",
-    "activeInCycle": "Active in {{cycle}} recruitment cycle",
-    "currentPipelineStage": "Current Pipeline Stage",
-    "noActiveSubmissions": "No Active Submissions",
-    "checkVacanciesBelow": "Check available vacancies below",
-    "profileCompleteness": "Profile Completeness",
-    "pipelineDesc": "Multi-tier recruitment review process (HR, Technical Board, Executive Approval)",
-    "refPrefix": "Ref: {{ref}}",
-    "appliedOn": "Applied on:",
-    "latestRemarks": "Latest Review Remarks:",
-    "verifiedDocsHeader": "Verified Documents on File:",
-    "downloadingCopyAlert": "Downloading verified copy of {{doc}}",
-    "downloadVerifiedTitle": "Download verified PDF",
-    "bulletinsHeading": "Official Bulletins & Applicant Helpdesk",
-    "directorateBadge": "Direct from EDL Directorate",
-    "bulletinsSub": "Statutory recruitment circulars, examination schedules, and frequently asked candidate questions",
-    "liveFeedBadge": "Live Feed",
-    "circularPdf": "Circular PDF",
-    "downloadingCircularAlert": "Downloading circular reference: {{pdfRef}}",
-    "officialNoticeLabel": "Official Notice:",
-    "officialNoticeFooter": "Gazette circulars are formally archived at Sri Lanka Department of Government Printing (documents.gov.lk).",
-    "guidesCountBadge": "{{count}} Guides",
-    "faqCategoryPrefix": "Category: {{category}}",
-    "helplineHeader": "EDL Recruitment Support Helpline:",
-    "submitSupportInquiry": "Submit Support Inquiry",
-    "hotlinePrefix": "Hotline:",
-    "emailPrefix": "Email:",
-    "deskHours": "Support desk operates Monday to Friday, 08:30 AM – 04:15 PM (excluding public holidays).",
-    "countdown": {
-      "scheduled": "Scheduled",
-      "inDays": "In {{days}} days",
-      "tomorrow": "Tomorrow",
-      "today": "Today"
-    },
-    "steps": {
-      "submitted": { "label": "Submitted", "desc": "Application received" },
-      "screening": { "label": "HR Screening", "desc": "Eligibility & documents" },
-      "shortlisted": { "label": "Shortlisted", "desc": "Passed evaluation" },
-      "board": { "label": "Director Board", "desc": "Interview & review" },
-      "approved": { "label": "Approved", "desc": "Final appointment" }
-    },
-    "notices": {
-      "not1": {
-        "tag": "GAZETTE NOTICE",
-        "title": "Gazette No. 2,381 — Competitive Examination Dates Confirmed",
-        "division": "Transmission & Generation Divisions",
-        "description": "Electricity Distribution Lanka (EDL) has officially scheduled the Written Competitive Aptitude Examination for Electrical and Civil Engineering candidates on 15th December 2026. Hall admissions are now active on eligible candidate profiles."
-      },
-      "not2": {
-        "tag": "EXAM VENUE UPDATE",
-        "title": "Colombo & Kandy Exam Centres: Reporting & Biometrics Procedure",
-        "division": "Castlereagh Complex & Regional Auditoriums",
-        "description": "All shortlisted candidates must report at least 30 minutes prior to scheduled start time. Original National Identity Card (NIC) or valid Sri Lankan passport is strictly mandatory for biometric identity clearance."
-      },
-      "not3": {
-        "tag": "PUBLIC ADVISORY",
-        "title": "Anti-Fraud & Zero Application Fee Policy Notice",
-        "division": "EDL Vigilance & Statutory Selection Directorate",
-        "description": "EDL recruitment is 100% merit-based and completely free. The Board never requests deposits, processing fees, or third-party agent appointments. Report fraudulent solicitors immediately to EDL Hotline 1987."
-      }
-    },
-    "faqs": {
-      "q1": {
-        "q": "How do I download my Official Exam Call Letter (Admission Slip)?",
-        "a": "Once your application has been verified by the HR Scrutiny Committee and certified as \"Eligible\", your examination call letter will be generated. You can download the official admission PDF directly from your Overview and print it for examination day verification.",
-        "category": "Exam & Admission"
-      },
-      "q2": {
-        "q": "What if my degree certificate is not yet JP (Justice of the Peace) attested?",
-        "a": "You can submit an initial scanned copy to meet the closing deadline. However, if your application status changes to \"Requires Further Information\", you must upload a certified true copy bearing an official Justice of the Peace (JP) or Attorney-at-Law seal before the notified deadline.",
-        "category": "Documents & Verification"
-      },
-      "q3": {
-        "q": "What documents are mandatory to bring into the Examination Hall?",
-        "a": "You must carry: 1) Your original National Identity Card (NIC) or valid Sri Lankan Passport, 2) A clear printed copy of the EDL Call Letter/Admission Slip, and 3) Standard blue or black writing pens. Calculators, smartwatches, and phones are strictly prohibited.",
-        "category": "Exam Day Guidelines"
-      },
-      "q4": {
-        "q": "Can I apply for multiple EDL vacancies simultaneously?",
-        "a": "Yes. You may apply for more than one vacancy provided you satisfy the individual Scheme of Recruitment (SOR) and age criteria specified for each post. Each application will receive a distinct tracking reference number (e.g., EDL-2026-EE04).",
-        "category": "Application Rules"
-      },
-      "q5": {
-        "q": "Does EDL charge any processing or interview fees?",
-        "a": "Absolutely not. EDL never charges application, processing, or interview fees at any phase of recruitment. All selections are strictly merit-based. Beware of any unauthorized third parties claiming to represent Electricity Distribution Lanka (EDL).",
-        "category": "Recruitment Policy"
-      }
-    },
-    "guidelinesModal": {
-      "title": "Official Recruitment Guidelines & Instructions",
-      "subtitle": "Electricity Distribution Lanka (EDL) • {{cycle}} Recruitment Cycle",
-      "eligibilityTitle": "General Applicant Eligibility",
-      "eligibilityDesc": "Applicants must be citizens of Sri Lanka, aged 18 years or above as of the closing date specified in the vacancy notification.",
-      "keyInstructions": "Key Instructions:",
-      "instDocTitle": "Document Uploads:",
-      "instDocDesc": "Certified true copies of Degree/Diploma certificates, GCE O/L and A/L certificates, and National Identity Card (NIC) must be uploaded as clear, legible PDF files under 5MB.",
-      "instSorTitle": "Scheme of Recruitment (SOR):",
-      "instSorDesc": "Shortlisting is strictly executed according to the approved EDL Scheme of Recruitment. Applications with missing or unverified documents will be rejected at the preliminary screening stage.",
-      "instFeeTitle": "Zero Fee Policy:",
-      "instFeeDesc": "Electricity Distribution Lanka (EDL) never requests cash deposits or application processing fees. Any request for payment should be reported immediately.",
-      "instCommTitle": "Communication:",
-      "instCommDesc": "Official call letters for written examinations and interviews will be published on your candidate dashboard and sent to your registered email address.",
-      "contactTitle": "Recruitment Helpdesk Contact",
-      "contactDesc": "For technical queries or recruitment clarifications:",
-      "telephone": "Telephone: (011) 232 4471",
->>>>>>> Stashed changes
       "email": "Email: hr.recruitment@edl.lk",
       "location": "Location: EDL Head Office, Sir Chittampalam A. Gardiner Mawatha, Colombo 02",
       "understandBtn": "I Understand"
@@ -296,10 +149,6 @@
     "noMatches": "No matching vacancies found",
     "noMatchesSub": "Try clearing your search filter or selecting a different division.",
     "appliedBadge": "Applied",
-<<<<<<< Updated upstream
-=======
-    "alreadyApplied": "Already Applied",
->>>>>>> Stashed changes
     "vacancySingular": "Vacancy",
     "vacancyPlural": "Vacancies",
     "closes": "Closes",
@@ -307,13 +156,8 @@
     "savedJobsTab": "Saved Jobs",
     "saveJob": "Save job for later",
     "savedJob": "Saved (click to remove)",
-<<<<<<< Updated upstream
     "savedShort": "Saved",
     "saveShort": "Save",
-=======
-    "saveShort": "Save",
-    "savedShort": "Saved",
->>>>>>> Stashed changes
     "closesToday": "Closes Today",
     "oneDayLeft": "1 day left",
     "daysLeftSuffix": "days left",
@@ -325,22 +169,15 @@
     "positionsCount": "{{count}} Positions",
     "closingDateLabel": "Closing Date",
     "publishedLabel": "Published",
-<<<<<<< Updated upstream
     "roleOverviewTitle": "Role Overview",
     "requiredQualificationsTitle": "Required Qualifications",
     "keyRequirementsTitle": "Key Requirements & Skills",
-=======
-    "roleOverview": "Role Overview",
-    "requiredQuals": "Required Qualifications",
-    "keyRequirements": "Key Requirements & Skills",
->>>>>>> Stashed changes
     "applicantNameLabel": "Applicant Name",
     "registeredEmailLabel": "Registered Email",
     "highestQualLabel": "Highest Relevant Qualification *",
     "highestQualPlaceholder": "e.g. B.Sc. Engineering (Hons) - University of Moratuwa",
     "yearsExpLabel": "Years of Experience *",
     "cvLabel": "Curriculum Vitae (PDF) *",
-<<<<<<< Updated upstream
     "changeFileBtn": "Change File",
     "supportingCertsLabel": "Supporting Certificates (Degree / NIC / Service Letters - PDF)",
     "supportingCertsPlaceholder": "Select certified documents bundle (optional)",
@@ -351,16 +188,6 @@
     "submittedMsgSuffix": "has been successfully logged in the EDL Recruitment Portal.",
     "referenceNoLabel": "Reference No:",
     "alreadyAppliedBadge": "Already Applied",
-=======
-    "changeFile": "Change File",
-    "supportingCertsLabel": "Supporting Certificates (Degree / NIC / Service Letters - PDF)",
-    "optionalBundleHint": "Select certified documents bundle (optional)",
-    "browseBtn": "Browse",
-    "declaration": "I hereby certify that all details and attached documents are true and accurate in accordance with the EDL Scheme of Recruitment.",
-    "submittedTitle": "Application Submitted!",
-    "submittedDesc": "Your application for {{title}} has been successfully logged in the EDL Recruitment Portal.",
-    "referenceNoLabel": "Reference No:",
->>>>>>> Stashed changes
     "proceedToApply": "Proceed to Apply",
     "backToDetails": "Back to Details",
     "doneBtn": "Done"
@@ -370,11 +197,7 @@
     "subtitle": "Monitor HR scrutiny progress, submit requested clarifications, and download Call Letters.",
     "exploreBtn": "Explore Vacancies",
     "totalApplied": "Total Applied",
-<<<<<<< Updated upstream
     "cycleDesc": "2026 Recruitment Cycle",
-=======
-    "cycleDesc": "{{cycle}} Recruitment Cycle",
->>>>>>> Stashed changes
     "underReview": "Under Review",
     "scrutinyDesc": "HR scrutiny & scoring",
     "actionRequired": "Action Required",
@@ -386,13 +209,10 @@
     "noMatches": "No matching applications",
     "noMatchesSub": "No applications matched your current search or filter selection. Try clearing filters or explore open EDL vacancies.",
     "browseOpenBtn": "Browse Open Vacancies",
-<<<<<<< Updated upstream
     "resubmitToast": "Document \"{{file}}\" submitted for {{ref}}. Status updated to Under HR Review.",
     "withdrawToast": "Application {{ref}} ({{title}}) has been withdrawn.",
     "previewDocToast": "Previewing/downloading \"{{doc}}\"...",
     "fileExceedsLimit": "File exceeds the {{max}}MB limit configured by Admin.",
-=======
->>>>>>> Stashed changes
     "tabs": {
       "all": "All Applications",
       "inReview": "In Review",
@@ -401,7 +221,6 @@
       "completed": "Completed"
     },
     "appliedPrefix": "Applied:",
-<<<<<<< Updated upstream
     "documentsCount": "{{count}} Documents",
     "latestRemark": "Latest Remark:",
     "uploadRequestedBtn": "Upload Requested Docs",
@@ -438,53 +257,12 @@
     "venueLabel": "Venue",
     "mandatoryInstructionsTitle": "Mandatory Instructions",
     "callLetterQrNote": "Generates high-resolution official A4 admission with security QR code"
-=======
-    "docsCount": "{{count}} Documents",
-    "latestRemarkLabel": "Latest Remark:",
-    "uploadRequestedDocs": "Upload Requested Docs",
-    "detailsTimelineBtn": "Details & Timeline",
-    "appliedSummary": "{{dept}} • {{loc}} • Applied {{date}}",
-    "timelineHeader": "Status History & Audit Timeline",
-    "defaultPortalNote": "Application registered in portal.",
-    "defaultPortalActor": "EDL Recruitment Portal",
-    "updatedBy": "Updated by: {{actor}}",
-    "submittedDocsTitle": "Submitted Documents ({{count}})",
-    "previewDocToast": "Previewing/downloading \"{{doc}}\"...",
-    "downloadDocTitle": "Download document",
-    "withdrawConfirm": "Withdraw application {{ref}}? This removes it from your active list.",
-    "confirmWithdrawBtn": "Confirm Withdraw",
-    "withdrawBtn": "Withdraw this application",
-    "withdrawnToast": "Application {{ref}} ({{title}}) has been withdrawn.",
-    "resubmitToast": "Document \"{{file}}\" submitted for {{ref}}. Status updated to Under HR Review.",
-    "resubmitActionBadge": "Action Required • {{ref}}",
-    "resubmitTitle": "Submit Requested Documents",
-    "hrClarificationLabel": "HR Clarification Request:",
-    "uploadRequestedFallback": "Upload Requested PDF Document",
-    "chooseFileHint": "Click to choose {{type}} file (max {{maxMb}}MB)",
-    "fileTypePdf": "PDF",
-    "fileTypePdfOrImg": "PDF / image",
-    "fileSizeError": "File exceeds the {{maxMb}}MB limit configured by Admin.",
-    "responseNoteLabel": "Response Note to HR Officer (Optional)",
-    "responseNotePlaceholder": "Briefly describe the newly attached certified document...",
-    "submitResumeBtn": "Submit & Resume Review",
-    "callLetterBadge": "Official EDL Call Letter",
-    "callLetterSubtitle": "Electricity Distribution Lanka (EDL) • Recruitment & Selection Directorate",
-    "candidateName": "Candidate Name",
-    "appReference": "Application Reference",
-    "appliedPosition": "Applied Position",
-    "scheduledDate": "Scheduled Date",
-    "timeLabel": "Time",
-    "venueLabel": "Venue",
-    "mandatoryInstructions": "Mandatory Instructions",
-    "admissionPdfHint": "Generates high-resolution official A4 admission with security QR code"
->>>>>>> Stashed changes
   },
   "profile": {
     "title": "My Candidate Profile & Document Vault",
     "subtitle": "Manage your personal details, academic qualifications, work history, and certified PDFs.",
     "saveBtn": "Save Profile Changes",
     "savedSuccess": "Candidate profile saved successfully.",
-<<<<<<< Updated upstream
     "savedSyncError": "Saved locally, but could not sync to PostgreSQL backend.",
     "personalSavedToast": "Personal and contact details saved successfully.",
     "mapLocationSavedToast": "Location selected from map and saved to your profile.",
@@ -505,31 +283,12 @@
     "downloadingToast": "Downloading \"{{file}}\"...",
     "yrsZero": "0 yrs",
     "yrsValue": "{{years}}+ yrs",
-=======
-    "zeroYrs": "0 yrs",
-    "yrsSuffix": "+ yrs",
-    "personalSaved": "Personal and contact details saved successfully.",
-    "eduUpdated": "Qualification updated.",
-    "eduAdded": "New qualification added to your profile.",
-    "eduRemoved": "Qualification removed.",
-    "expUpdated": "Work experience updated.",
-    "expAdded": "Work experience added to your profile.",
-    "expRemoved": "Work experience entry removed.",
-    "fileLimitError": "File size must be under {{maxMb}}MB (Portal Policy).",
-    "docUploadedToast": "\"{{file}}\" uploaded to Document Vault.",
-    "docRemovedToast": "Document removed from vault.",
-    "pwEmptyError": "Please fill in all password fields.",
-    "pwLengthError": "New password must be at least 8 characters long.",
-    "pwMismatchError": "New password and confirmation do not match.",
-    "pwUpdatedSuccess": "Account password updated successfully.",
->>>>>>> Stashed changes
     "tabs": {
       "personal": "Personal Details",
       "education": "Education & Qualifications",
       "experience": "Work Experience",
       "documents": "Document Vault & Security"
     },
-<<<<<<< Updated upstream
     "profileReady": "Profile Ready",
     "needsDetails": "Needs Details",
     "nicLabel": "NIC:",
@@ -552,36 +311,11 @@
     "addressLabel": "Permanent Residential Address *",
     "pinnedBadge": "Pinned ({{lat}}, {{lng}})",
     "selectOnMapBtn": "Select on Map",
-=======
-    "readyBadge": "Profile Ready",
-    "needsDetailsBadge": "Needs Details",
-    "nicPrefix": "NIC:",
-    "expPrefix": "Experience:",
-    "completenessLabel": "Profile Completeness",
-    "allVerifiedHint": "All profile sections & documents verified!",
-    "vaultUploadedHint": "{{uploaded}}/{{total}} vault documents uploaded",
-    "identityHeading": "Identity & Contact Information",
-    "identitySub": "Ensure your full name and NIC match your official certified certificates.",
-    "fullNameLabel": "Full Name (as per NIC) *",
-    "nicLabel": "NIC Number *",
-    "nicPlaceholder": "e.g. 199724501892 or 972451892V",
-    "dobLabel": "Date of Birth *",
-    "genderLabel": "Gender",
-    "genders": {
-      "Female": "Female",
-      "Male": "Male",
-      "Prefer not to say": "Prefer not to say"
-    },
-    "primaryEmailLabel": "Primary Email (Registered)",
-    "mobileLabel": "Mobile Phone Number *",
-    "addressLabel": "Permanent Residential Address *",
->>>>>>> Stashed changes
     "districtLabel": "District *",
     "provinceLabel": "Province *",
     "bioLabel": "Professional Summary / Bio",
     "bioPlaceholder": "Summarize your core qualifications, certifications, and engineering/professional focus...",
     "savePersonalBtn": "Save Personal Details",
-<<<<<<< Updated upstream
     "academicHeading": "Academic & Professional Qualifications",
     "academicSub": "Add degrees, diplomas, A/L results, and professional body memberships (e.g., IESL, CA Sri Lanka).",
     "addQualBtn": "Add Qualification",
@@ -591,17 +325,6 @@
     "removeQualTooltip": "Remove qualification",
     "expHeading": "Work Experience",
     "expTotalBadge": "{{total}} Total",
-=======
-    "eduHeading": "Academic & Professional Qualifications",
-    "eduSub": "Add degrees, diplomas, A/L results, and professional body memberships (e.g., IESL, CA Sri Lanka).",
-    "addQualBtn": "Add Qualification",
-    "noEduTitle": "No qualifications added yet",
-    "noEduSub": "Add your degrees or diplomas to verify eligibility for EDL vacancies.",
-    "editQualTitle": "Edit qualification",
-    "removeQualTitle": "Remove qualification",
-    "expHeading": "Work Experience",
-    "expTotalBadge": "{{years}} Total",
->>>>>>> Stashed changes
     "expSub": "Detail your relevant engineering, technical, or administrative work history.",
     "addExpBtn": "Add Experience",
     "noExpTitle": "No work experience recorded",
@@ -609,7 +332,6 @@
     "presentLabel": "Present",
     "naLabel": "N/A",
     "currentRoleBadge": "Current Role",
-<<<<<<< Updated upstream
     "editExpTooltip": "Edit experience",
     "removeExpTooltip": "Remove experience",
     "vaultHeading": "Saved Document Vault",
@@ -626,37 +348,14 @@
     "securitySub": "Update your EDL Job Portal login password (minimum 8 characters).",
     "hidePw": "Hide",
     "showPw": "Show",
-=======
-    "editExpTitle": "Edit experience",
-    "removeExpTitle": "Remove experience",
-    "vaultHeading": "Saved Document Vault",
-    "vaultSub": "Keep certified copies ready here so they can be attached automatically when applying for EDL vacancies.",
-    "uploadedStatus": "Uploaded",
-    "optionalStatus": "Optional",
-    "uploadedOnDate": "{{size}} • Uploaded {{date}}",
-    "downloadingToast": "Downloading \"{{file}}\"...",
-    "downloadFileTitle": "Download file",
-    "removeFileTitle": "Remove file",
-    "replaceDocBtn": "Replace Document",
-    "uploadScanBtn": "Upload PDF / Scan",
-    "securityHeading": "Account Security & Password",
-    "securitySub": "Update your EDL Job Portal login password (minimum 8 characters).",
-    "hideBtn": "Hide",
-    "showBtn": "Show",
->>>>>>> Stashed changes
     "currentPwLabel": "Current Password",
     "newPwLabel": "New Password",
     "newPwPlaceholder": "Min. 8 characters",
     "confirmPwLabel": "Confirm New Password",
     "confirmPwPlaceholder": "Re-enter new password",
     "updatePwBtn": "Update Password",
-<<<<<<< Updated upstream
     "editQualModalTitle": "Edit Qualification",
     "addQualModalTitle": "Add Qualification",
-=======
-    "editQualModal": "Edit Qualification",
-    "addQualModal": "Add Qualification",
->>>>>>> Stashed changes
     "degreeTitleLabel": "Degree / Diploma / Certificate Title *",
     "degreeTitlePlaceholder": "e.g. B.Sc. Engineering (Hons)",
     "institutionLabel": "University / Institution *",
@@ -667,19 +366,11 @@
     "completionYearPlaceholder": "e.g. 2022",
     "classGradeLabel": "Class / Grade",
     "classGradePlaceholder": "e.g. First Class",
-<<<<<<< Updated upstream
     "profBodyLabel": "Professional Membership (Optional)",
     "profBodyPlaceholder": "e.g. IESL Associate Member / CIMA Passed Finalist",
     "updateBtn": "Update",
     "editExpModalTitle": "Edit Work Experience",
     "addExpModalTitle": "Add Work Experience",
-=======
-    "membershipLabel": "Professional Membership (Optional)",
-    "membershipPlaceholder": "e.g. IESL Associate Member / CIMA Passed Finalist",
-    "updateBtn": "Update",
-    "editExpModal": "Edit Work Experience",
-    "addExpModal": "Add Work Experience",
->>>>>>> Stashed changes
     "jobTitleLabel": "Job Title / Designation *",
     "jobTitlePlaceholder": "e.g. Electrical Engineer",
     "orgLabel": "Organization / Company *",
