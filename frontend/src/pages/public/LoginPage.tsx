@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { translateRoleLabel } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
@@ -264,37 +265,22 @@ export const LoginPage: React.FC = () => {
               </div>
             </form>
 
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
-            {/* Quick-Fill Helper for Testing/Reviewing All 4 Roles */}
-=======
             {/* Quick-Fill Helper for Testing All 4 Seeded Database Roles */}
->>>>>>> main
             <div className="mt-6 pt-4 border-t border-slate-100">
               <p className="text-[11px] font-semibold text-slate-500 mb-2">
                 {t('auth.quickDemoLogin')}:
               </p>
               <div className="grid grid-cols-2 gap-2">
-<<<<<<< HEAD
-                {MOCK_ACCOUNTS.map((acc) => (
-=======
                 {TEST_ROLE_LOGINS.map((acc) => (
->>>>>>> main
                   <button
                     key={acc.role}
                     type="button"
                     onClick={() => handleQuickFill(acc.email)}
                     className="text-left p-2 rounded-lg border border-slate-200 hover:border-sky-400 bg-slate-50/60 hover:bg-sky-50/50 text-[11px] transition flex items-center justify-between cursor-pointer"
                   >
-<<<<<<< HEAD
                     <span className="font-medium text-slate-700 truncate">
-                      {translateRoleLabel(t, acc.role)}
+                      {translateRoleLabel(t, acc.role) || acc.label}
                     </span>
-=======
-                    <span className="font-medium text-slate-700 truncate">{acc.label}</span>
->>>>>>> main
                     <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 font-bold">
                       {acc.role}
                     </span>
@@ -302,13 +288,6 @@ export const LoginPage: React.FC = () => {
                 ))}
               </div>
             </div>
-
-<<<<<<< HEAD
->>>>>>> Stashed changes
-=======
->>>>>>> main
-=======
->>>>>>> Stashed changes
           </div>
         </div>
       </main>
