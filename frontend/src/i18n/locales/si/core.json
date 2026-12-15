@@ -127,6 +127,8 @@
     "loadingPortalData": "සජීවී පෝටල දත්ත පූරණය වෙමින්...",
     "clickToView": "බැලීමට ක්ලික් කරන්න →",
     "dismissNotification": "දැනුම්දීම ඉවත් කරන්න",
+    "enterFullscreen": "පූර්ණ තිරයට යන්න",
+    "exitFullscreen": "පූර්ණ තිරයෙන් ඉවත් වන්න",
     "breadcrumbs": {
       "portal": "පෝටලය",
       "overview": "දළ විශ්ලේෂණය",
