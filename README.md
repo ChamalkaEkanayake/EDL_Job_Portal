@@ -167,6 +167,7 @@ EDL_Job_Portal/
        datasource:
          password: your_postgres_password
      ```
+   - To use a non-default host or database, set `DB_URL` (defaults to `jdbc:postgresql://localhost:5432/ceb_job_portal`).
 *(Tables, seed data, and schema upgrades `V1`–`V4` are applied automatically on startup by Flyway.)*
 
 ### 2. Optional: Firebase Cloud Messaging (Push Notifications)
