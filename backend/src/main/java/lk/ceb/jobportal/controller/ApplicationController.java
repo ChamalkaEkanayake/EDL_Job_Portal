@@ -30,6 +30,7 @@ public class ApplicationController {
     private final PortalMapperService mapper;
 
     @GetMapping
+    @Transactional(readOnly = true)
     public ResponseEntity<List<HrApplicationDto>> listAll(Authentication authentication) {
         UserEntity user = requireUser(authentication);
         List<ApplicationEntity> rows = user.getRole() == UserRole.APPLICANT
