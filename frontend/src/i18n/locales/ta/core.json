@@ -127,6 +127,8 @@
     "loadingPortalData": "நேரடி போர்டல் தரவு ஏற்றப்படுகிறது...",
     "clickToView": "பார்க்க கிளிக் செய்யவும் →",
     "dismissNotification": "அறிவிப்பை மூடு",
+    "enterFullscreen": "முழுத்திரைக்குச் செல்லவும்",
+    "exitFullscreen": "முழுத்திரையிலிருந்து வெளியேறு",
     "breadcrumbs": {
       "portal": "போர்டல்",
       "overview": "கண்ணோட்டம்",

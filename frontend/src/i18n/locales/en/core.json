@@ -127,6 +127,8 @@
     "loadingPortalData": "Loading live portal data...",
     "clickToView": "Click to view →",
     "dismissNotification": "Dismiss notification",
+    "enterFullscreen": "Enter Fullscreen",
+    "exitFullscreen": "Exit Fullscreen",
     "breadcrumbs": {
       "portal": "PORTAL",
       "overview": "Overview",

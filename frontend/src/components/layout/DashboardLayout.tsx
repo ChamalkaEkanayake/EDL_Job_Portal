@@ -16,6 +16,8 @@ import {
   LayoutDashboard,
   AlertTriangle,
   LifeBuoy,
+  Maximize2,
+  Minimize2,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -66,6 +68,32 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     return (localStorage.getItem('edl_dark_mode') ?? localStorage.getItem('ceb_dark_mode')) === 'true';
   });
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(
+    () => typeof document !== 'undefined' && Boolean(document.fullscreenElement)
+  );
+  const canToggleFullscreen =
+    typeof document !== 'undefined' &&
+    Boolean(document.fullscreenEnabled ?? document.documentElement?.requestFullscreen);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
+  const handleToggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore browser-blocked fullscreen transitions
+    }
+  };
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode);
@@ -349,6 +377,28 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
 
           {/* Trilingual Language Selector (English / සිංහල / தமிழ்) */}
           <LanguageSelector variant="compact" />
+
+          {/* Fullscreen Toggle Button */}
+          {canToggleFullscreen && (
+            <button
+              type="button"
+              onClick={() => void handleToggleFullscreen()}
+              aria-label={isFullscreen ? t('nav.exitFullscreen') : t('nav.enterFullscreen')}
+              aria-pressed={isFullscreen}
+              title={isFullscreen ? t('nav.exitFullscreen') : t('nav.enterFullscreen')}
+              className={`p-2 rounded-xl border transition cursor-pointer ${
+                isFullscreen
+                  ? 'bg-sky-100 border-sky-300 text-sky-700 hover:bg-sky-200/80'
+                  : 'bg-sky-50 border-sky-200/80 text-sky-600 hover:text-sky-700 hover:bg-sky-100/80'
+              }`}
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+            </button>
+          )}
 
           {/* Yellow Notification Bell Icon (or Muted BellOff) with Live Unread Badge */}
           <button
