@@ -83,18 +83,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: email.trim(),
         password,
       });
-<<<<<<< Updated upstream
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
->>>>>>> Stashed changes
-      localStorage.setItem(JWT_TOKEN_STORAGE_KEY, res.data.token);
-      setCurrentUser(res.data.user);
-      await hydratePortalFromBackend(true);
-      return { ok: true, role: res.data.user.role };
-=======
       return await completeAuthSession(res.data.token, res.data.user);
->>>>>>> main
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const serverMsg = (err.response?.data as { message?: string } | undefined)?.message;
