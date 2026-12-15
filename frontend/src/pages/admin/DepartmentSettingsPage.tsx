@@ -39,6 +39,8 @@ import {
   appendAuditLog,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus, translateDivisionStatus } from '../../i18n/helpers';
 
 type StatusFilter = 'ALL' | 'Active' | 'Inactive';
 type SettingsTab = 'DIVISIONS' | 'PORTAL_CONFIG' | 'TEMPLATES';
@@ -70,6 +72,7 @@ function renderPreviewText(text: string): string {
 
 export const DepartmentSettingsPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const [departments, setDepartments] = useState<DepartmentItem[]>(() => getDepartments());
   const [portalSettings, setPortalSettings] = useState<PortalSettings>(() => getPortalSettings());
   const [templates, setTemplates] = useState<NotificationTemplate[]>(() =>
@@ -185,7 +188,7 @@ export const DepartmentSettingsPage: React.FC = () => {
       (d) => d.code.toUpperCase() === cleanCode && d.id !== editingDept?.id
     );
     if (duplicateCode) {
-      showToast(`Division code "${cleanCode}" already exists.`, 'error');
+      showToast(t('admin.settings.errDuplicateCode', { code: cleanCode }), 'error');
       return;
     }
 
@@ -203,7 +206,10 @@ export const DepartmentSettingsPage: React.FC = () => {
             }
           : d
       );
-      persistDepartments(next, `Updated "${cleanName}" (${cleanCode}).`);
+      persistDepartments(
+        next,
+        t('admin.settings.updatedDivToast', { name: cleanName, code: cleanCode })
+      );
       appendAuditLog({
         actorName: currentUser?.name || 'System Admin',
         actorRole: currentUser?.role || 'ADMIN',
@@ -224,7 +230,10 @@ export const DepartmentSettingsPage: React.FC = () => {
         status: deptForm.status,
         openVacancies: 0,
       };
-      persistDepartments([newDept, ...departments], `Added new division "${cleanName}" (${cleanCode}).`);
+      persistDepartments(
+        [newDept, ...departments],
+        t('admin.settings.addedDivToast', { name: cleanName, code: cleanCode })
+      );
       appendAuditLog({
         actorName: currentUser?.name || 'System Admin',
         actorRole: currentUser?.role || 'ADMIN',
@@ -246,7 +255,7 @@ export const DepartmentSettingsPage: React.FC = () => {
     const next = departments.map((d) =>
       d.id === dept.id ? { ...d, status: 'Active' as const } : d
     );
-    persistDepartments(next, `Activated "${dept.name}".`);
+    persistDepartments(next, t('admin.settings.activatedDivToast', { name: dept.name }));
     appendAuditLog({
       actorName: currentUser?.name || 'System Admin',
       actorRole: currentUser?.role || 'ADMIN',
@@ -265,7 +274,7 @@ export const DepartmentSettingsPage: React.FC = () => {
     );
     persistDepartments(
       next,
-      `Marked "${pendingDeactivate.name}" as Inactive. New vacancies cannot be published under it.`
+      t('admin.settings.deactivatedDivToast', { name: pendingDeactivate.name })
     );
     appendAuditLog({
       actorName: currentUser?.name || 'System Admin',
@@ -293,7 +302,7 @@ export const DepartmentSettingsPage: React.FC = () => {
         portalSettings.allowApplicantRegistration ? 'OPEN' : 'CLOSED'
       }.`,
     });
-    showToast('Global portal settings and notification rules saved successfully.');
+    showToast(t('admin.settings.savedPortalToast'));
   };
 
   const activeTemplate = useMemo(
@@ -327,7 +336,7 @@ export const DepartmentSettingsPage: React.FC = () => {
         activeTemplate.channels.sms ? 'ON' : 'OFF'
       }, Portal: ${activeTemplate.channels.portalAlert ? 'ON' : 'OFF'}.`,
     });
-    showToast(`Saved template "${activeTemplate.title}".`);
+    showToast(t('admin.settings.savedTemplateToast', { title: activeTemplate.title }));
   };
 
   const handleResetTemplate = () => {
@@ -337,7 +346,7 @@ export const DepartmentSettingsPage: React.FC = () => {
     const resetList = templates.map((t) => (t.id === activeTemplate.id ? original : t));
     setTemplates(resetList);
     saveNotificationTemplates(resetList);
-    showToast(`Reset "${original.title}" to official EDL default wording.`);
+    showToast(t('admin.settings.resetTemplateToast', { title: original.title }));
   };
 
   return (
@@ -346,10 +355,10 @@ export const DepartmentSettingsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Department & Portal Settings
+            {t('admin.settings.title')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Configure EDL divisions, assign HR coordinators, and manage global recruitment policies.
+            {t('admin.settings.subtitle')}
           </p>
         </div>
 
@@ -359,7 +368,7 @@ export const DepartmentSettingsPage: React.FC = () => {
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>Add Division</span>
+          <span>{t('admin.settings.addDivisionBtn')}</span>
         </button>
       </div>
 
@@ -396,8 +405,8 @@ export const DepartmentSettingsPage: React.FC = () => {
           <div className="flex items-start sm:items-center gap-2.5 text-amber-900">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" />
             <span>
-              Deactivate <strong>{pendingDeactivate.name}</strong> ({pendingDeactivate.code})? HR
-              will not be able to publish new vacancies for this division while inactive.
+              {t('admin.settings.deactivatePrefix')} <strong>{pendingDeactivate.name}</strong> (
+              {pendingDeactivate.code}){t('admin.settings.deactivateSuffix')}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
@@ -406,14 +415,14 @@ export const DepartmentSettingsPage: React.FC = () => {
               onClick={() => setPendingDeactivate(null)}
               className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold cursor-pointer"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="button"
               onClick={confirmDeactivate}
               className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer"
             >
-              Confirm Deactivate
+              {t('admin.settings.confirmDeactivateBtn')}
             </button>
           </div>
         </div>
@@ -424,53 +433,53 @@ export const DepartmentSettingsPage: React.FC = () => {
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Total Divisions
+              {t('admin.settings.cardTotalTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.total}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Configured EDL units</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.settings.cardTotalSub')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Active Divisions
+              {t('admin.settings.cardActiveTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-emerald-700">{metrics.active}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Open for recruitment</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.settings.cardActiveSub')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Inactive / Archived
+              {t('admin.settings.cardInactiveTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
               <Power className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.inactive}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Paused divisions</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.settings.cardInactiveSub')}</p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Open Vacancies
+              {t('admin.settings.cardVacanciesTitle')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-black text-slate-900">{metrics.totalOpenVacancies}</div>
-          <p className="text-[11px] text-slate-500 mt-0.5">Across all active divisions</p>
+          <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.settings.cardVacanciesSub')}</p>
         </div>
       </div>
 
@@ -480,18 +489,18 @@ export const DepartmentSettingsPage: React.FC = () => {
           [
             {
               id: 'DIVISIONS',
-              label: 'EDL Divisions Directory',
+              label: t('admin.settings.tabDivisions'),
               icon: <Building2 className="w-4 h-4" />,
               badge: metrics.total,
             },
             {
               id: 'PORTAL_CONFIG',
-              label: 'Portal Configuration',
+              label: t('admin.settings.tabPortalConfig'),
               icon: <Settings className="w-4 h-4" />,
             },
             {
               id: 'TEMPLATES',
-              label: 'Notification & Email Templates',
+              label: t('admin.settings.tabTemplates'),
               icon: <Mail className="w-4 h-4" />,
               badge: templates.length,
             },
@@ -535,7 +544,7 @@ export const DepartmentSettingsPage: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by code (e.g. TRN-01), division name, head, or HR coordinator..."
+            placeholder={t('admin.settings.searchPlaceholder')}
             className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
           />
         </div>
@@ -543,9 +552,9 @@ export const DepartmentSettingsPage: React.FC = () => {
         <div className="flex flex-wrap gap-1.5">
           {(
             [
-              { id: 'ALL', label: 'All Divisions', count: metrics.total },
-              { id: 'Active', label: 'Active', count: metrics.active },
-              { id: 'Inactive', label: 'Inactive', count: metrics.inactive },
+              { id: 'ALL', label: t('admin.settings.filterAll'), count: metrics.total },
+              { id: 'Active', label: t('admin.settings.filterActive'), count: metrics.active },
+              { id: 'Inactive', label: t('admin.settings.filterInactive'), count: metrics.inactive },
             ] as const
           ).map((tab) => {
             const isActive = statusFilter === tab.id;
@@ -578,9 +587,9 @@ export const DepartmentSettingsPage: React.FC = () => {
       {filteredDepartments.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-2xs">
           <Building2 className="w-9 h-9 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm font-bold text-slate-800">No matching EDL divisions</p>
+          <p className="text-sm font-bold text-slate-800">{t('admin.settings.emptyTitle')}</p>
           <p className="text-xs text-slate-500 mt-1">
-            Adjust your search query or add a new division.
+            {t('admin.settings.emptySub')}
           </p>
         </div>
       ) : (
@@ -611,14 +620,15 @@ export const DepartmentSettingsPage: React.FC = () => {
                           isActive ? 'bg-emerald-500' : 'bg-slate-400'
                         }`}
                       />
-                      {dept.status}
+                      {translateDivisionStatus(t, dept.status)}
                     </span>
                   </div>
 
                   <div>
                     <h3 className="text-base font-bold text-slate-900 leading-snug">{dept.name}</h3>
                     <p className="text-xs text-slate-600 mt-1">
-                      Head: <strong className="text-slate-800">{dept.headOfDivision}</strong>
+                      {t('admin.settings.headLabel')}{' '}
+                      <strong className="text-slate-800">{dept.headOfDivision}</strong>
                     </p>
                   </div>
 
@@ -626,9 +636,9 @@ export const DepartmentSettingsPage: React.FC = () => {
                     <p className="flex items-center gap-1.5">
                       <UserCheck className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                       <span>
-                        HR Coordinator:{' '}
+                        {t('admin.settings.hrCoordLabel')}{' '}
                         <strong className="text-slate-700">
-                          {dept.assignedHrCoordinator || 'Unassigned'}
+                          {dept.assignedHrCoordinator || t('admin.settings.unassigned')}
                         </strong>
                       </span>
                     </p>
@@ -641,7 +651,9 @@ export const DepartmentSettingsPage: React.FC = () => {
 
                 <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
-                    {dept.openVacancies} Open {dept.openVacancies === 1 ? 'Vacancy' : 'Vacancies'}
+                    {dept.openVacancies === 1
+                      ? t('admin.settings.openVacancySingular', { count: dept.openVacancies })
+                      : t('admin.settings.openVacancyPlural', { count: dept.openVacancies })}
                   </span>
 
                   <div className="flex items-center gap-1.5">
@@ -649,7 +661,7 @@ export const DepartmentSettingsPage: React.FC = () => {
                       type="button"
                       onClick={() => openEditModal(dept)}
                       className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-sky-700 hover:border-sky-200 transition cursor-pointer"
-                      title="Edit Division"
+                      title={t('admin.settings.tipEditDiv')}
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -661,7 +673,11 @@ export const DepartmentSettingsPage: React.FC = () => {
                           ? 'border-slate-200 text-slate-500 hover:text-amber-700 hover:border-amber-200'
                           : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'
                       }`}
-                      title={isActive ? 'Deactivate Division' : 'Activate Division'}
+                      title={
+                        isActive
+                          ? t('admin.settings.tipDeactivateDiv')
+                          : t('admin.settings.tipActivateDiv')
+                      }
                     >
                       <Power className="w-3.5 h-3.5" />
                     </button>
@@ -685,16 +701,16 @@ export const DepartmentSettingsPage: React.FC = () => {
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Settings className="w-4 h-4 text-sky-600" />
-              <span>Global Recruitment Portal Configuration</span>
+              <span>{t('admin.settings.configTitle')}</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              System-wide recruitment cycle rules, upload limits, candidate notifications, and portal notices.
+              {t('admin.settings.configSubtitle')}
             </p>
           </div>
           {portalSettings.maintenanceMode && (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 self-start sm:self-auto">
               <AlertTriangle className="w-3.5 h-3.5" />
-              Maintenance Mode Enabled
+              {t('admin.settings.maintenanceBadge')}
             </span>
           )}
         </div>
@@ -703,7 +719,7 @@ export const DepartmentSettingsPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Active Recruitment Cycle
+              {t('admin.settings.cycleLabel')}
             </label>
             <input
               type="text"
@@ -717,7 +733,7 @@ export const DepartmentSettingsPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Max Document Upload Size
+              {t('admin.settings.maxUploadLabel')}
             </label>
             <select
               value={portalSettings.maxUploadSizeMb}
@@ -729,15 +745,15 @@ export const DepartmentSettingsPage: React.FC = () => {
               }
               className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 cursor-pointer"
             >
-              <option value={2}>2 MB per file</option>
-              <option value={5}>5 MB per file (Standard)</option>
-              <option value={10}>10 MB per file</option>
+              <option value={2}>{t('admin.settings.upload2')}</option>
+              <option value={5}>{t('admin.settings.upload5')}</option>
+              <option value={10}>{t('admin.settings.upload10')}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Allowed Attachment Types
+              {t('admin.settings.allowedTypesLabel')}
             </label>
             <select
               value={portalSettings.allowedFileTypes}
@@ -749,14 +765,14 @@ export const DepartmentSettingsPage: React.FC = () => {
               }
               className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 cursor-pointer"
             >
-              <option value="PDF_ONLY">PDF Documents Only</option>
-              <option value="PDF_AND_IMAGES">PDF & Certified Scans (JPG/PNG)</option>
+              <option value="PDF_ONLY">{t('admin.settings.typesPdfOnly')}</option>
+              <option value="PDF_AND_IMAGES">{t('admin.settings.typesPdfImages')}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Session Idle Timeout
+              {t('admin.settings.timeoutLabel')}
             </label>
             <select
               value={portalSettings.sessionTimeoutMinutes}
@@ -768,9 +784,9 @@ export const DepartmentSettingsPage: React.FC = () => {
               }
               className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 cursor-pointer"
             >
-              <option value={15}>15 Minutes</option>
-              <option value={30}>30 Minutes</option>
-              <option value={60}>60 Minutes</option>
+              <option value={15}>{t('admin.settings.min15')}</option>
+              <option value={30}>{t('admin.settings.min30')}</option>
+              <option value={60}>{t('admin.settings.min60')}</option>
             </select>
           </div>
         </div>
@@ -781,26 +797,26 @@ export const DepartmentSettingsPage: React.FC = () => {
             [
               {
                 key: 'allowApplicantRegistration',
-                title: 'Allow External Applicant Registration',
-                desc: 'Enable public candidate account sign-ups via the Register page.',
+                title: t('admin.settings.toggleRegTitle'),
+                desc: t('admin.settings.toggleRegDesc'),
                 icon: UserCheck,
               },
               {
                 key: 'requireJpCertificationNotice',
-                title: 'Mandatory JP Certification Notice',
-                desc: 'Display Justice of the Peace certified copy disclaimer during application.',
+                title: t('admin.settings.toggleJpTitle'),
+                desc: t('admin.settings.toggleJpDesc'),
                 icon: ShieldCheck,
               },
               {
                 key: 'automatedCandidateAlerts',
-                title: 'Automated Candidate Email & SMS Alerts',
-                desc: 'Notify applicants automatically on shortlisting, further info requests, and approval.',
+                title: t('admin.settings.toggleAlertsTitle'),
+                desc: t('admin.settings.toggleAlertsDesc'),
                 icon: Bell,
               },
               {
                 key: 'maintenanceMode',
-                title: 'Portal Maintenance Mode',
-                desc: 'Temporarily pause new application submissions while retaining Admin access.',
+                title: t('admin.settings.toggleMaintTitle'),
+                desc: t('admin.settings.toggleMaintDesc'),
                 icon: AlertTriangle,
               },
             ] as const
@@ -857,7 +873,7 @@ export const DepartmentSettingsPage: React.FC = () => {
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
             <Megaphone className="w-3.5 h-3.5 text-sky-600" />
-            <span>Global Portal Announcement Notice</span>
+            <span>{t('admin.settings.announcementLabel')}</span>
           </label>
           <textarea
             rows={2}
@@ -865,7 +881,7 @@ export const DepartmentSettingsPage: React.FC = () => {
             onChange={(e) =>
               setPortalSettings({ ...portalSettings, announcementBanner: e.target.value })
             }
-            placeholder="Enter a recruitment notice or reminder banner for applicants..."
+            placeholder={t('admin.settings.announcementPlaceholder')}
             className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
           />
         </div>
@@ -876,7 +892,7 @@ export const DepartmentSettingsPage: React.FC = () => {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>Save Portal Settings</span>
+            <span>{t('admin.settings.saveSettingsBtn')}</span>
           </button>
         </div>
       </form>
@@ -889,9 +905,9 @@ export const DepartmentSettingsPage: React.FC = () => {
           <div className="lg:col-span-4 space-y-3">
             <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-2.5">
               <div className="pb-2 border-b border-slate-100">
-                <h2 className="text-sm font-bold text-slate-900">Recruitment Event Templates</h2>
+                <h2 className="text-sm font-bold text-slate-900">{t('admin.settings.tplListTitle')}</h2>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Customize automated messages dispatched to candidates at key milestones.
+                  {t('admin.settings.tplListSubtitle')}
                 </p>
               </div>
 
@@ -913,7 +929,7 @@ export const DepartmentSettingsPage: React.FC = () => {
                         {tpl.title}
                       </span>
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 shrink-0">
-                        {tpl.triggerStatus}
+                        {translateApplicationStatus(t, tpl.triggerStatus)}
                       </span>
                     </div>
 
@@ -925,7 +941,8 @@ export const DepartmentSettingsPage: React.FC = () => {
                             : 'bg-slate-100 text-slate-400 border-slate-200'
                         }`}
                       >
-                        Email {tpl.channels.email ? 'ON' : 'OFF'}
+                        {t('admin.settings.chipEmail')}{' '}
+                        {tpl.channels.email ? t('admin.settings.onLabel') : t('admin.settings.offLabel')}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full border ${
@@ -934,7 +951,8 @@ export const DepartmentSettingsPage: React.FC = () => {
                             : 'bg-slate-100 text-slate-400 border-slate-200'
                         }`}
                       >
-                        SMS {tpl.channels.sms ? 'ON' : 'OFF'}
+                        {t('admin.settings.chipSms')}{' '}
+                        {tpl.channels.sms ? t('admin.settings.onLabel') : t('admin.settings.offLabel')}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full border ${
@@ -943,7 +961,10 @@ export const DepartmentSettingsPage: React.FC = () => {
                             : 'bg-slate-100 text-slate-400 border-slate-200'
                         }`}
                       >
-                        Portal {tpl.channels.portalAlert ? 'ON' : 'OFF'}
+                        {t('admin.settings.chipPortal')}{' '}
+                        {tpl.channels.portalAlert
+                          ? t('admin.settings.onLabel')
+                          : t('admin.settings.offLabel')}
                       </span>
                     </div>
                   </button>
@@ -963,11 +984,12 @@ export const DepartmentSettingsPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <h3 className="text-base font-bold text-slate-900">{activeTemplate.title}</h3>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-                      Trigger: {activeTemplate.triggerStatus}
+                      {t('admin.settings.triggerPrefix')}{' '}
+                      {translateApplicationStatus(t, activeTemplate.triggerStatus)}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Last updated: {activeTemplate.lastUpdated}
+                    {t('admin.settings.lastUpdatedPrefix', { date: activeTemplate.lastUpdated })}
                   </p>
                 </div>
 
@@ -978,16 +1000,20 @@ export const DepartmentSettingsPage: React.FC = () => {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5 text-sky-600" />
-                    <span>{showTemplatePreview ? 'Hide Preview' : 'Show Preview'}</span>
+                    <span>
+                      {showTemplatePreview
+                        ? t('admin.settings.hidePreviewBtn')
+                        : t('admin.settings.showPreviewBtn')}
+                    </span>
                   </button>
                   <button
                     type="button"
                     onClick={handleResetTemplate}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 cursor-pointer"
-                    title="Reset to default EDL wording"
+                    title={t('admin.settings.resetTitle')}
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset</span>
+                    <span>{t('admin.settings.resetBtn')}</span>
                   </button>
                 </div>
               </div>
@@ -995,14 +1021,14 @@ export const DepartmentSettingsPage: React.FC = () => {
               {/* Delivery Channels */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-2">
-                  Delivery Channels
+                  {t('admin.settings.channelsLabel')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {(
                     [
-                      { key: 'email', label: 'Official Email', icon: Mail },
-                      { key: 'sms', label: 'SMS Gateway', icon: MessageSquare },
-                      { key: 'portalAlert', label: 'In-Portal Bell', icon: Bell },
+                      { key: 'email', label: t('admin.settings.chEmail'), icon: Mail },
+                      { key: 'sms', label: t('admin.settings.chSms'), icon: MessageSquare },
+                      { key: 'portalAlert', label: t('admin.settings.chPortal'), icon: Bell },
                     ] as const
                   ).map((ch) => {
                     const ChIcon = ch.icon;
@@ -1034,7 +1060,7 @@ export const DepartmentSettingsPage: React.FC = () => {
                             active ? 'bg-sky-600 text-white' : 'bg-slate-200 text-slate-600'
                           }`}
                         >
-                          {active ? 'ON' : 'OFF'}
+                          {active ? t('admin.settings.onLabel') : t('admin.settings.offLabel')}
                         </span>
                       </button>
                     );
@@ -1045,7 +1071,7 @@ export const DepartmentSettingsPage: React.FC = () => {
               {/* Email Subject */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Email Subject Line *
+                  {t('admin.settings.subjectLabel')}
                 </label>
                 <input
                   type="text"
@@ -1059,9 +1085,11 @@ export const DepartmentSettingsPage: React.FC = () => {
               {/* Message Body + Variable Pills */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <label className="text-xs font-bold text-slate-700">Message Body *</label>
+                  <label className="text-xs font-bold text-slate-700">
+                    {t('admin.settings.bodyLabel')}
+                  </label>
                   <span className="text-[11px] text-slate-400">
-                    Click a token to append:
+                    {t('admin.settings.tokenHint')}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 mb-2">
@@ -1096,7 +1124,7 @@ export const DepartmentSettingsPage: React.FC = () => {
               {/* Footer Disclaimer */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Official EDL Footer Disclaimer
+                  {t('admin.settings.footerLabel')}
                 </label>
                 <input
                   type="text"
@@ -1112,7 +1140,7 @@ export const DepartmentSettingsPage: React.FC = () => {
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" />
-                  <span>Save Template</span>
+                  <span>{t('admin.settings.saveTemplateBtn')}</span>
                 </button>
               </div>
             </form>
@@ -1123,7 +1151,7 @@ export const DepartmentSettingsPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                     <Eye className="w-3.5 h-3.5 text-sky-600" />
-                    Live Rendered Preview (Sample Candidate)
+                    {t('admin.settings.previewHeader')}
                   </span>
                   <span className="text-[11px] font-mono text-slate-400">
                     hr.recruitment@edl.lk → applicant@edl.lk
@@ -1132,7 +1160,7 @@ export const DepartmentSettingsPage: React.FC = () => {
 
                 <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-3 text-xs">
                   <p className="font-bold text-slate-900">
-                    Subject: {renderPreviewText(activeTemplate.subject)}
+                    {t('admin.settings.previewSubjectPrefix')} {renderPreviewText(activeTemplate.subject)}
                   </p>
                   <div className="border-t border-slate-200 pt-3 whitespace-pre-line text-slate-700 leading-relaxed">
                     {renderPreviewText(activeTemplate.body)}
@@ -1159,10 +1187,12 @@ export const DepartmentSettingsPage: React.FC = () => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  {editingDept ? 'Edit EDL Division' : 'Add New EDL Division'}
+                  {editingDept
+                    ? t('admin.settings.editDivModalTitle')
+                    : t('admin.settings.addDivModalTitle')}
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Configure division details and HR coordinator assignment
+                  {t('admin.settings.divModalSub')}
                 </p>
               </div>
               <button
@@ -1178,27 +1208,27 @@ export const DepartmentSettingsPage: React.FC = () => {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Code *
+                    {t('admin.settings.codeLabel')}
                   </label>
                   <input
                     type="text"
                     required
                     value={deptForm.code}
                     onChange={(e) => setDeptForm({ ...deptForm, code: e.target.value })}
-                    placeholder="ENG-07"
+                    placeholder={t('admin.settings.codePlaceholder')}
                     className="w-full px-3 py-2 text-xs font-mono uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                   />
                 </div>
                 <div className="col-span-2">
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Division Name *
+                    {t('admin.settings.divNameLabel')}
                   </label>
                   <input
                     type="text"
                     required
                     value={deptForm.name}
                     onChange={(e) => setDeptForm({ ...deptForm, name: e.target.value })}
-                    placeholder="e.g. Renewable Energy Division"
+                    placeholder={t('admin.settings.divNamePlaceholder')}
                     className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                   />
                 </div>
@@ -1206,21 +1236,21 @@ export const DepartmentSettingsPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Head of Division *
+                  {t('admin.settings.headDivLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={deptForm.headOfDivision}
                   onChange={(e) => setDeptForm({ ...deptForm, headOfDivision: e.target.value })}
-                  placeholder="e.g. Eng. S. Jayaweera"
+                  placeholder={t('admin.settings.headDivPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Assigned HR Coordinator
+                  {t('admin.settings.assignedHrLabel')}
                 </label>
                 <select
                   value={deptForm.assignedHrCoordinator}
@@ -1239,20 +1269,22 @@ export const DepartmentSettingsPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Primary Location *
+                  {t('admin.settings.locationLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={deptForm.location}
                   onChange={(e) => setDeptForm({ ...deptForm, location: e.target.value })}
-                  placeholder="e.g. Head Office, Colombo 02"
+                  placeholder={t('admin.settings.locationPlaceholder')}
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  {t('admin.settings.statusLabel')}
+                </label>
                 <select
                   value={deptForm.status}
                   onChange={(e) =>
@@ -1263,8 +1295,8 @@ export const DepartmentSettingsPage: React.FC = () => {
                   }
                   className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white cursor-pointer"
                 >
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
+                  <option value="Active">{translateDivisionStatus(t, 'Active')}</option>
+                  <option value="Inactive">{translateDivisionStatus(t, 'Inactive')}</option>
                 </select>
               </div>
             </div>
@@ -1275,13 +1307,15 @@ export const DepartmentSettingsPage: React.FC = () => {
                 onClick={() => setModalOpen(false)}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer"
               >
-                {editingDept ? 'Update Division' : 'Create Division'}
+                {editingDept
+                  ? t('admin.settings.updateDivBtn')
+                  : t('admin.settings.createDivBtn')}
               </button>
             </div>
           </form>

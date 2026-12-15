@@ -146,13 +146,25 @@ export async function registerBrowserForFcmPush(
       };
     }
 
-    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-    await navigator.serviceWorker.ready;
+    let token: string;
+    try {
+      const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+      await navigator.serviceWorker.ready;
 
-    const token = await getToken(messaging, {
-      vapidKey: VAPID_KEY,
-      serviceWorkerRegistration: registration,
-    });
+      token = await getToken(messaging, {
+        vapidKey: VAPID_KEY,
+        serviceWorkerRegistration: registration,
+      });
+    } catch (fcmErr) {
+      const detail = fcmErr instanceof Error ? fcmErr.message : String(fcmErr);
+      const isNetworkIssue = /fetch|network|offline|messaging/i.test(detail);
+      return {
+        ok: false,
+        message: isNetworkIssue
+          ? `Could not connect to Firebase Push (${detail}). Check internet access, disable ad-blockers/Shields, and restart Vite if .env.local changed.`
+          : `Could not obtain browser FCM token: ${detail}`,
+      };
+    }
 
     if (!token) {
       return {
@@ -161,16 +173,25 @@ export async function registerBrowserForFcmPush(
       };
     }
 
-    const response = await fetch(`${API_BASE_URL}/api/push/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userEmail,
-        userRole,
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/api/push/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userEmail,
+          userRole,
+          token,
+          deviceLabel: navigator.userAgent.slice(0, 120),
+        }),
+      });
+    } catch {
+      return {
+        ok: false,
         token,
-        deviceLabel: navigator.userAgent.slice(0, 120),
-      }),
-    });
+        message: `Browser token obtained, but cannot reach Spring Boot backend at ${API_BASE_URL}. Start backend on port 8080 and use http://localhost:5173.`,
+      };
+    }
 
     if (!response.ok) {
       return {

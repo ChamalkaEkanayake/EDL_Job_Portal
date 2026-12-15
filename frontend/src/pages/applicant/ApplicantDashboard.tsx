@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { translateApplicationStatus } from '../../i18n/helpers';
 import { type ApplicantApplication } from '../../data/mockRecruitmentData';
 import {
   getPortalSettings,
@@ -55,37 +56,34 @@ export const ApplicantDashboard: React.FC = () => {
   const edlNotices = [
     {
       id: 'not-1',
-      tag: 'GAZETTE NOTICE',
+      tag: t('applicantDash.notices.n1Tag'),
       tagColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      title: 'Gazette No. 2,381 — Competitive Examination Dates Confirmed',
+      title: t('applicantDash.notices.n1Title'),
       date: '2026-11-25',
-      division: 'Transmission & Generation Divisions',
-      description:
-        'Electricity Distribution Lanka (EDL) has officially scheduled the Written Competitive Aptitude Examination for Electrical and Civil Engineering candidates on 15th December 2026. Hall admissions are now active on eligible candidate profiles.',
+      division: t('applicantDash.notices.n1Div'),
+      description: t('applicantDash.notices.n1Desc'),
       important: true,
       pdfRef: 'Gazette-2381-EDL.pdf',
     },
     {
       id: 'not-2',
-      tag: 'EXAM VENUE UPDATE',
+      tag: t('applicantDash.notices.n2Tag'),
       tagColor: 'bg-sky-50 text-sky-700 border-sky-200',
-      title: 'Colombo & Kandy Exam Centres: Reporting & Biometrics Procedure',
+      title: t('applicantDash.notices.n2Title'),
       date: '2026-11-22',
-      division: 'Castlereagh Complex & Regional Auditoriums',
-      description:
-        'All shortlisted candidates must report at least 30 minutes prior to scheduled start time. Original National Identity Card (NIC) or valid Sri Lankan passport is strictly mandatory for biometric identity clearance.',
+      division: t('applicantDash.notices.n2Div'),
+      description: t('applicantDash.notices.n2Desc'),
       important: false,
       pdfRef: 'Exam-Centre-Guidelines.pdf',
     },
     {
       id: 'not-3',
-      tag: 'PUBLIC ADVISORY',
+      tag: t('applicantDash.notices.n3Tag'),
       tagColor: 'bg-amber-50 text-amber-800 border-amber-200',
-      title: 'Anti-Fraud & Zero Application Fee Policy Notice',
+      title: t('applicantDash.notices.n3Title'),
       date: '2026-11-18',
-      division: 'EDL Vigilance & Statutory Selection Directorate',
-      description:
-        'EDL recruitment is 100% merit-based and completely free. The Board never requests deposits, processing fees, or third-party agent appointments. Report fraudulent solicitors immediately to EDL Hotline 1987.',
+      division: t('applicantDash.notices.n3Div'),
+      description: t('applicantDash.notices.n3Desc'),
       important: false,
       pdfRef: 'Anti-Fraud-Advisory.pdf',
     },
@@ -94,29 +92,29 @@ export const ApplicantDashboard: React.FC = () => {
   // Frequently Asked Questions for Candidates
   const faqItems = [
     {
-      q: 'How do I download my Official Exam Call Letter (Admission Slip)?',
-      a: 'Once your application has been verified by the HR Scrutiny Committee and certified as "Eligible", your examination call letter will be generated. You can download the official admission PDF directly from your Overview and print it for examination day verification.',
-      category: 'Exam & Admission',
+      q: t('applicantDash.faqs.q1'),
+      a: t('applicantDash.faqs.a1'),
+      category: t('applicantDash.faqs.c1'),
     },
     {
-      q: 'What if my degree certificate is not yet JP (Justice of the Peace) attested?',
-      a: 'You can submit an initial scanned copy to meet the closing deadline. However, if your application status changes to "Requires Further Information", you must upload a certified true copy bearing an official Justice of the Peace (JP) or Attorney-at-Law seal before the notified deadline.',
-      category: 'Documents & Verification',
+      q: t('applicantDash.faqs.q2'),
+      a: t('applicantDash.faqs.a2'),
+      category: t('applicantDash.faqs.c2'),
     },
     {
-      q: 'What documents are mandatory to bring into the Examination Hall?',
-      a: 'You must carry: 1) Your original National Identity Card (NIC) or valid Sri Lankan Passport, 2) A clear printed copy of the EDL Call Letter/Admission Slip, and 3) Standard blue or black writing pens. Calculators, smartwatches, and phones are strictly prohibited.',
-      category: 'Exam Day Guidelines',
+      q: t('applicantDash.faqs.q3'),
+      a: t('applicantDash.faqs.a3'),
+      category: t('applicantDash.faqs.c3'),
     },
     {
-      q: 'Can I apply for multiple EDL vacancies simultaneously?',
-      a: 'Yes. You may apply for more than one vacancy provided you satisfy the individual Scheme of Recruitment (SOR) and age criteria specified for each post. Each application will receive a distinct tracking reference number (e.g., EDL-2026-EE04).',
-      category: 'Application Rules',
+      q: t('applicantDash.faqs.q4'),
+      a: t('applicantDash.faqs.a4'),
+      category: t('applicantDash.faqs.c4'),
     },
     {
-      q: 'Does EDL charge any processing or interview fees?',
-      a: 'Absolutely not. EDL never charges application, processing, or interview fees at any phase of recruitment. All selections are strictly merit-based. Beware of any unauthorized third parties claiming to represent Electricity Distribution Lanka (EDL).',
-      category: 'Recruitment Policy',
+      q: t('applicantDash.faqs.q5'),
+      a: t('applicantDash.faqs.a5'),
+      category: t('applicantDash.faqs.c5'),
     },
   ];
 
@@ -130,24 +128,24 @@ export const ApplicantDashboard: React.FC = () => {
   const approvedApp = approvedApps[0];
 
   const getExamCountdownLabel = (dateStr?: string) => {
-    if (!dateStr) return 'Scheduled';
+    if (!dateStr) return t('applicantDash.countdownScheduled');
     const target = new Date(`${dateStr}T00:00:00`);
     const now = new Date();
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const diffDays = Math.ceil((target.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays > 1) return `In ${diffDays} days`;
-    if (diffDays === 1) return 'Tomorrow';
-    if (diffDays === 0) return 'Today';
+    if (diffDays > 1) return t('applicantDash.countdownInDays', { count: diffDays });
+    if (diffDays === 1) return t('applicantDash.countdownTomorrow');
+    if (diffDays === 0) return t('applicantDash.countdownToday');
     return dateStr;
   };
 
   // Status step labels conforming to the official EDL recruitment workflow
   const workflowSteps = [
-    { label: 'Submitted', desc: 'Application received' },
-    { label: 'HR Screening', desc: 'Eligibility & documents' },
-    { label: 'Shortlisted', desc: 'Passed evaluation' },
-    { label: 'Director Board', desc: 'Interview & review' },
-    { label: 'Approved', desc: 'Final appointment' },
+    { label: t('applicantDash.steps.submittedLabel'), desc: t('applicantDash.steps.submittedDesc') },
+    { label: t('applicantDash.steps.hrLabel'), desc: t('applicantDash.steps.hrDesc') },
+    { label: t('applicantDash.steps.shortlistedLabel'), desc: t('applicantDash.steps.shortlistedDesc') },
+    { label: t('applicantDash.steps.boardLabel'), desc: t('applicantDash.steps.boardDesc') },
+    { label: t('applicantDash.steps.approvedLabel'), desc: t('applicantDash.steps.approvedDesc') },
   ];
 
   return (
@@ -157,7 +155,8 @@ export const ApplicantDashboard: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-              {t('applicantDash.welcomeBack')}, {currentUser?.name?.trim().split(/\s+/)[0] || 'Applicant'}!
+              {t('applicantDash.welcomeBack')},{' '}
+              {currentUser?.name?.trim().split(/\s+/)[0] || t('applicantDash.defaultApplicant')}!
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
               {t('applicantDash.subtitle')}
@@ -185,7 +184,7 @@ export const ApplicantDashboard: React.FC = () => {
               type="button"
               onClick={() => setShowAnnouncementBanner(false)}
               className="p-1 rounded-lg text-sky-600 hover:bg-sky-100 cursor-pointer shrink-0"
-              title="Dismiss notice"
+              title={t('applicantDash.dismissNotice')}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -248,14 +247,14 @@ export const ApplicantDashboard: React.FC = () => {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950">
-                            Action Required
+                            {t('applicantDash.actionRequiredBadge')}
                           </span>
                           <span className="text-[11px] font-mono font-bold text-amber-900">
                             {actionRequiredApp.referenceNo}
                           </span>
                         </div>
                         <h3 className="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate">
-                          {actionRequiredApp.requestedDocLabel || 'Supporting Document Clarification Needed'}
+                          {actionRequiredApp.requestedDocLabel || t('applicantDash.supportingDocNeeded')}
                         </h3>
                         <p className="text-[11px] text-slate-600 line-clamp-2 mt-0.5 leading-relaxed">
                           {actionRequiredApp.statusRemark}
@@ -340,7 +339,7 @@ export const ApplicantDashboard: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-600 text-white">
-                        Board Approved • {approvedApp.referenceNo}
+                        {t('applicantDash.boardApprovedBadge', { ref: approvedApp.referenceNo })}
                       </span>
                       <h3 className="text-xs sm:text-sm font-bold text-slate-900 mt-1">
                         {approvedApp.jobTitle}
@@ -355,9 +354,11 @@ export const ApplicantDashboard: React.FC = () => {
                 !actionRequiredApp && (
                   <div className="rounded-lg border border-slate-200 border-l-4 border-l-sky-600 bg-slate-50/70 p-4 flex items-center justify-between gap-3 h-full">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900">All Candidate Tasks Up to Date</h3>
+                      <h3 className="text-sm font-bold text-slate-900">
+                        {t('applicantDash.allTasksUpToDate')}
+                      </h3>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        No urgent uploads pending. Browse active EDL vacancies to apply.
+                        {t('applicantDash.noUrgentUploads')}
                       </p>
                     </div>
                     <Link
@@ -380,13 +381,13 @@ export const ApplicantDashboard: React.FC = () => {
                     <Printer className="w-4 h-4" />
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200/80">
-                    {callLetterApp?.callLetter ? callLetterApp.callLetter.date : 'None'}
+                    {callLetterApp?.callLetter ? callLetterApp.callLetter.date : t('applicantDash.noneLabel')}
                   </span>
                 </div>
                 <div className="mt-2.5">
                   <p className="text-xs font-bold text-slate-900">{t('applicantDash.callLetterTile')}</p>
                   <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                    {callLetterApp ? callLetterApp.referenceNo : 'No scheduled exam yet'}
+                    {callLetterApp ? callLetterApp.referenceNo : t('applicantDash.noScheduledExam')}
                   </p>
                 </div>
                 <div className="mt-2.5 pt-2 border-t border-slate-200/70">
@@ -405,7 +406,7 @@ export const ApplicantDashboard: React.FC = () => {
                       }
                       className="text-[11px] font-bold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1 cursor-pointer"
                     >
-                      <span>Print PDF</span>
+                      <span>{t('common.printPdf')}</span>
                       <ArrowUpRight className="w-3 h-3" />
                     </button>
                   ) : (
@@ -440,8 +441,8 @@ export const ApplicantDashboard: React.FC = () => {
                   <p className="text-xs font-bold text-slate-900">{t('applicantDash.pendingUploadsTile')}</p>
                   <p className="text-[11px] text-slate-500 truncate mt-0.5">
                     {actionRequiredApps.length > 0
-                      ? `${actionRequiredApps[0].referenceNo} needs PDF`
-                      : 'All documents clear'}
+                      ? t('applicantDash.needsPdfSuffix', { ref: actionRequiredApps[0].referenceNo })
+                      : t('applicantDash.allDocsClear')}
                   </p>
                 </div>
                 <div className="mt-2.5 pt-2 border-t border-slate-200/70">
@@ -449,7 +450,7 @@ export const ApplicantDashboard: React.FC = () => {
                     to="/applicant/applications"
                     className="text-[11px] font-bold text-amber-700 hover:text-amber-900 inline-flex items-center gap-1"
                   >
-                    <span>Manage Uploads</span>
+                    <span>{t('applicantDash.manageUploads')}</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -468,7 +469,7 @@ export const ApplicantDashboard: React.FC = () => {
                 <div className="mt-2.5">
                   <p className="text-xs font-bold text-slate-900">{t('applicantDash.boardApprovedTile')}</p>
                   <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                    {approvedApp ? approvedApp.referenceNo : 'Awaiting Board review'}
+                    {approvedApp ? approvedApp.referenceNo : t('applicantDash.awaitingBoardReview')}
                   </p>
                 </div>
                 <div className="mt-2.5 pt-2 border-t border-slate-200/70">
@@ -476,7 +477,7 @@ export const ApplicantDashboard: React.FC = () => {
                     to="/applicant/applications"
                     className="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1"
                   >
-                    <span>View Offer Status</span>
+                    <span>{t('applicantDash.viewOfferStatus')}</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -489,13 +490,13 @@ export const ApplicantDashboard: React.FC = () => {
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                    85% Ready
+                    {t('applicantDash.readyBadge')}
                   </span>
                 </div>
                 <div className="mt-2.5">
                   <p className="text-xs font-bold text-slate-900">{t('applicantDash.vaultSupportTile')}</p>
                   <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                    Hotline: 1987 / Certified PDFs
+                    {t('applicantDash.vaultSub')}
                   </p>
                 </div>
                 <div className="mt-2.5 pt-2 border-t border-slate-200/70">
@@ -503,7 +504,7 @@ export const ApplicantDashboard: React.FC = () => {
                     to="/applicant/profile"
                     className="text-[11px] font-bold text-indigo-700 hover:text-indigo-900 inline-flex items-center gap-1"
                   >
-                    <span>Update Vault</span>
+                    <span>{t('applicantDash.updateVault')}</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </Link>
                 </div>
@@ -527,37 +528,45 @@ export const ApplicantDashboard: React.FC = () => {
               {applications.length}
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Active in 2026 recruitment cycle
+              {t('applicantDash.activeInCycle', { year: portalSettings.recruitmentCycle })}
             </p>
           </div>
 
           {/* Stat 2: Active Stage */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition">
             <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Current Pipeline Stage</span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                {t('applicantDash.currentStageTitle')}
+              </span>
               <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
             <div className="text-xl font-bold text-amber-600 leading-tight truncate">
-              {selectedApplication?.status || 'No Active Submissions'}
+              {selectedApplication
+                ? translateApplicationStatus(t, selectedApplication.status)
+                : t('applicantDash.noActiveSubmissions')}
             </div>
             <p className="text-xs text-slate-500 mt-1 truncate">
-              {selectedApplication?.jobTitle?.split('(')[0] || 'Check available vacancies below'}
+              {selectedApplication?.jobTitle?.split('(')[0] || t('applicantDash.checkVacanciesBelow')}
             </p>
           </div>
 
           {/* Stat 3: Profile Readiness */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition">
             <div className="flex items-center justify-between text-slate-500 mb-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Profile Completeness</span>
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                {t('applicantDash.profileCompletenessTitle')}
+              </span>
               <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <FileCheck2 className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline gap-2">
               <div className="text-2xl font-black text-slate-900 leading-tight">85%</div>
-              <span className="text-xs font-semibold text-emerald-600">Verified</span>
+              <span className="text-xs font-semibold text-emerald-600">
+                {t('applicantDash.verifiedLabel')}
+              </span>
             </div>
             <div className="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
               <div className="bg-emerald-500 h-2 rounded-full w-[85%]" />
@@ -579,7 +588,7 @@ export const ApplicantDashboard: React.FC = () => {
                 </h2>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Multi-tier recruitment review process (HR, Technical Board, Executive Approval)
+                {t('applicantDash.pipelineSubtitle')}
               </p>
             </div>
 
@@ -597,7 +606,7 @@ export const ApplicantDashboard: React.FC = () => {
                   <span>{app.referenceNo}</span>
                   <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${selectedApplication?.id === app.id ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
                     }`}>
-                    {app.status}
+                    {translateApplicationStatus(t, app.status)}
                   </span>
                 </button>
               ))}
@@ -610,7 +619,7 @@ export const ApplicantDashboard: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-mono font-bold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-md">
-                    Ref: {selectedApplication.referenceNo}
+                    {t('applicantDash.refLabel', { ref: selectedApplication.referenceNo })}
                   </span>
                   <h3 className="text-lg font-bold text-slate-900 mt-1.5">
                     {selectedApplication.jobTitle}
@@ -621,14 +630,17 @@ export const ApplicantDashboard: React.FC = () => {
                       {selectedApplication.department}
                     </span>
                     <span>•</span>
-                    <span>Applied on: <strong className="text-slate-700">{selectedApplication.appliedDate}</strong></span>
+                    <span>
+                      {t('applicantDash.appliedOn')}{' '}
+                      <strong className="text-slate-700">{selectedApplication.appliedDate}</strong>
+                    </span>
                   </div>
                 </div>
 
                 <div>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold shadow-2xs">
                     <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                    {selectedApplication.status}
+                    {translateApplicationStatus(t, selectedApplication.status)}
                   </span>
                 </div>
               </div>
@@ -692,7 +704,7 @@ export const ApplicantDashboard: React.FC = () => {
             <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-200/70 text-xs text-sky-950 flex items-start gap-3">
               <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
               <div>
-                <strong className="font-bold text-sky-900">Latest Review Remarks: </strong>
+                <strong className="font-bold text-sky-900">{t('applicantDash.latestRemarks')} </strong>
                 <span className="text-sky-800 leading-relaxed">{selectedApplication.statusRemark}</span>
               </div>
             </div>
@@ -702,7 +714,7 @@ export const ApplicantDashboard: React.FC = () => {
           {selectedApplication?.documentsSubmitted && selectedApplication.documentsSubmitted.length > 0 && (
             <div className="pt-2">
               <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
-                Verified Documents on File:
+                {t('applicantDash.verifiedDocsTitle')}
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {selectedApplication.documentsSubmitted.map((doc) => (
@@ -715,8 +727,8 @@ export const ApplicantDashboard: React.FC = () => {
                       <span className="text-xs font-medium text-slate-800 truncate">{doc}</span>
                     </div>
                     <button
-                      onClick={() => alert(`Downloading verified copy of ${doc}`)}
-                      title="Download verified PDF"
+                      onClick={() => alert(t('applicantDash.downloadingDocAlert', { doc }))}
+                      title={t('applicantDash.downloadPdfTitle')}
                       className="p-1 text-slate-400 hover:text-sky-600 hover:bg-sky-50 rounded-md transition cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -734,13 +746,13 @@ export const ApplicantDashboard: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                <span>Official Bulletins & Applicant Helpdesk</span>
+                <span>{t('applicantDash.bulletinsHeading')}</span>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                  Direct from EDL Directorate
+                  {t('applicantDash.directorateBadge')}
                 </span>
               </h2>
               <p className="text-xs text-slate-500">
-                Statutory recruitment circulars, examination schedules, and frequently asked candidate questions
+                {t('applicantDash.bulletinsSub')}
               </p>
             </div>
 
@@ -772,7 +784,7 @@ export const ApplicantDashboard: React.FC = () => {
                     </div>
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                    Live Feed
+                    {t('applicantDash.liveFeedBadge')}
                   </span>
                 </div>
 
@@ -808,11 +820,13 @@ export const ApplicantDashboard: React.FC = () => {
                           <span>{notice.division}</span>
                         </span>
                         <button
-                          onClick={() => alert(`Downloading circular reference: ${notice.pdfRef}`)}
+                          onClick={() =>
+                            alert(t('applicantDash.downloadingCircular', { ref: notice.pdfRef }))
+                          }
                           className="font-semibold text-sky-600 hover:text-sky-700 hover:underline flex items-center gap-1 cursor-pointer"
                         >
                           <Download className="w-3 h-3" />
-                          <span>Circular PDF</span>
+                          <span>{t('applicantDash.circularPdf')}</span>
                         </button>
                       </div>
                     </div>
@@ -823,7 +837,8 @@ export const ApplicantDashboard: React.FC = () => {
               <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/70 text-[11px] text-amber-900 flex items-start gap-2">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Official Notice:</strong> Gazette circulars are formally archived at Sri Lanka Department of Government Printing (documents.gov.lk).
+                  <strong>{t('applicantDash.officialNoticeBold')}</strong>{' '}
+                  {t('applicantDash.officialNoticeFooter')}
                 </span>
               </div>
             </div>
@@ -846,7 +861,7 @@ export const ApplicantDashboard: React.FC = () => {
                     </div>
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
-                    5 Guides
+                    {t('applicantDash.guidesBadge')}
                   </span>
                 </div>
 
@@ -888,7 +903,7 @@ export const ApplicantDashboard: React.FC = () => {
                           <div className="px-3.5 pb-3.5 pt-1 text-xs text-slate-600 leading-relaxed border-t border-sky-100/70 bg-white/60 animate-in fade-in duration-150">
                             <p>{item.a}</p>
                             <span className="inline-block mt-2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                              Category: {item.category}
+                              {t('applicantDash.categoryLabel', { cat: item.category })}
                             </span>
                           </div>
                         )}
@@ -902,28 +917,32 @@ export const ApplicantDashboard: React.FC = () => {
               <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-slate-900 text-[11px] uppercase tracking-wider">
-                    EDL Recruitment Support Helpline:
+                    {t('applicantDash.helplineHeading')}
                   </span>
                   <Link
                     to="/applicant/support"
                     className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-600 hover:text-sky-800 hover:underline"
                   >
-                    <span>Submit Support Inquiry</span>
+                    <span>{t('applicantDash.submitInquiryLink')}</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </Link>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                   <div className="flex items-center gap-1.5 text-slate-700">
                     <Phone className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                    <span>Hotline: <strong>1987</strong> / 011 242 2255</span>
+                    <span>
+                      {t('applicantDash.hotlinePrefix')} <strong>1987</strong> / 011 242 2255
+                    </span>
                   </div>
                   <div className="flex items-center gap-1.5 text-slate-700">
                     <Mail className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                    <span>Email: <strong>recruitment@edl.lk</strong></span>
+                    <span>
+                      {t('applicantDash.emailPrefix')} <strong>recruitment@edl.lk</strong>
+                    </span>
                   </div>
                 </div>
                 <p className="text-[10px] text-slate-500 pt-1 border-t border-slate-200/60">
-                  Support desk operates Monday to Friday, 08:30 AM – 04:15 PM (excluding public holidays).
+                  {t('applicantDash.operatingHours')}
                 </p>
               </div>
             </div>
@@ -944,9 +963,9 @@ export const ApplicantDashboard: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-900">
-                    Official Recruitment Guidelines & Instructions
+                    {t('applicantDash.guidelinesModal.title')}
                   </h3>
-                  <p className="text-xs text-slate-500">Electricity Distribution Lanka (EDL) • 2026/2027 Recruitment Cycle</p>
+                  <p className="text-xs text-slate-500">{t('applicantDash.guidelinesModal.subtitle')}</p>
                 </div>
               </div>
               <button
@@ -959,39 +978,49 @@ export const ApplicantDashboard: React.FC = () => {
 
             <div className="py-5 space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
               <div className="bg-sky-50/70 p-4 rounded-2xl border border-sky-100">
-                <h4 className="font-bold text-sky-900 text-sm mb-1">General Applicant Eligibility</h4>
+                <h4 className="font-bold text-sky-900 text-sm mb-1">
+                  {t('applicantDash.guidelinesModal.eligibilityTitle')}
+                </h4>
                 <p className="text-slate-700 text-xs">
-                  Applicants must be citizens of Sri Lanka, aged 18 years or above as of the closing date specified in the vacancy notification.
+                  {t('applicantDash.guidelinesModal.eligibilityDesc')}
                 </p>
               </div>
 
               <div className="space-y-3">
-                <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider">Key Instructions:</h4>
+                <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider">
+                  {t('applicantDash.guidelinesModal.keyInstructionsTitle')}
+                </h4>
                 <ul className="space-y-2 list-disc pl-5 text-xs text-slate-700">
                   <li>
-                    <strong>Document Uploads:</strong> Certified true copies of Degree/Diploma certificates, GCE O/L and A/L certificates, and National Identity Card (NIC) must be uploaded as clear, legible PDF files under 5MB.
+                    <strong>{t('applicantDash.guidelinesModal.inst1Label')}</strong>{' '}
+                    {t('applicantDash.guidelinesModal.inst1Text')}
                   </li>
                   <li>
-                    <strong>Scheme of Recruitment (SOR):</strong> Shortlisting is strictly executed according to the approved EDL Scheme of Recruitment. Applications with missing or unverified documents will be rejected at the preliminary screening stage.
+                    <strong>{t('applicantDash.guidelinesModal.inst2Label')}</strong>{' '}
+                    {t('applicantDash.guidelinesModal.inst2Text')}
                   </li>
                   <li>
-                    <strong>Zero Fee Policy:</strong> Electricity Distribution Lanka (EDL) never requests cash deposits or application processing fees. Any request for payment should be reported immediately.
+                    <strong>{t('applicantDash.guidelinesModal.inst3Label')}</strong>{' '}
+                    {t('applicantDash.guidelinesModal.inst3Text')}
                   </li>
                   <li>
-                    <strong>Communication:</strong> Official call letters for written examinations and interviews will be published on your candidate dashboard and sent to your registered email address.
+                    <strong>{t('applicantDash.guidelinesModal.inst4Label')}</strong>{' '}
+                    {t('applicantDash.guidelinesModal.inst4Text')}
                   </li>
                 </ul>
               </div>
 
               <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-                <h4 className="font-bold text-slate-900 text-xs mb-1">Recruitment Helpdesk Contact</h4>
+                <h4 className="font-bold text-slate-900 text-xs mb-1">
+                  {t('applicantDash.guidelinesModal.contactTitle')}
+                </h4>
                 <p className="text-xs text-slate-600">
-                  For technical queries or recruitment clarifications:
+                  {t('applicantDash.guidelinesModal.contactSub')}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-4 text-xs font-semibold text-sky-700">
-                  <span>Telephone: (011) 232 4471</span>
-                  <span>Email: hr.recruitment@edl.lk</span>
-                  <span>Location: EDL Head Office, Sir Chittampalam A. Gardiner Mawatha, Colombo 02</span>
+                  <span>{t('applicantDash.guidelinesModal.tel')}</span>
+                  <span>{t('applicantDash.guidelinesModal.email')}</span>
+                  <span>{t('applicantDash.guidelinesModal.location')}</span>
                 </div>
               </div>
             </div>
@@ -1001,7 +1030,7 @@ export const ApplicantDashboard: React.FC = () => {
                 onClick={() => setShowGuidelineModal(false)}
                 className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs transition cursor-pointer"
               >
-                I Understand
+                {t('applicantDash.guidelinesModal.understandBtn')}
               </button>
             </div>
 

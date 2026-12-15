@@ -119,8 +119,18 @@ export const DirectorDashboardPage: React.FC = () => {
     setAuditRefreshTick((n) => n + 1);
 
     if (target) {
+      const decisionLabel =
+        decision === 'Approved'
+          ? t('director.modal.decisions.approved')
+          : decision === 'Rejected'
+          ? t('director.modal.decisions.rejected')
+          : t('director.modal.decisions.returned');
       showToast(
-        `${decision} recorded for ${target.candidateName} (${target.referenceNo}).`
+        t('director.decisionToast', {
+          decision: decisionLabel,
+          name: target.candidateName,
+          ref: target.referenceNo,
+        })
       );
     }
     setSelectedApp(null);
@@ -341,9 +351,9 @@ export const DirectorDashboardPage: React.FC = () => {
           {pendingBoardQueue.length === 0 ? (
             <div className="py-12 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
               <CheckCircle2 className="w-9 h-9 text-emerald-500 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-800">All Board Dockets Reviewed</p>
+              <p className="text-sm font-bold text-slate-800">{t('director.allDocketsReviewed')}</p>
               <p className="text-xs text-slate-500 mt-1">
-                No candidates are currently waiting for Director Board approval.
+                {t('director.noCandidatesWaiting')}
               </p>
             </div>
           ) : (
@@ -364,11 +374,11 @@ export const DirectorDashboardPage: React.FC = () => {
                         </span>
                         {app.meritRank && (
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            Rank #{app.meritRank}
+                            {t('director.rankLabel', { rank: app.meritRank })}
                           </span>
                         )}
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                          Score: {total}/200 (Exam {exam} • Interview {interview})
+                          {t('director.scoreLine', { total, exam, interview })}
                         </span>
                       </div>
 
@@ -383,7 +393,7 @@ export const DirectorDashboardPage: React.FC = () => {
                       </p>
                       {app.hrRemarks && (
                         <p className="text-[11px] text-slate-500 line-clamp-1">
-                          HR Memo: {app.hrRemarks}
+                          {t('director.hrMemoPrefix', { remarks: app.hrRemarks })}
                         </p>
                       )}
                     </div>

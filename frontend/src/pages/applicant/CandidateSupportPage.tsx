@@ -15,6 +15,12 @@ import {
   Mail,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+import {
+  translateSupportCategory,
+  translateSupportStatus,
+  translateSupportTeam,
+} from '../../i18n/helpers';
 import {
   SUPPORT_CATEGORY_META,
   SUPPORT_TICKETS_UPDATED_EVENT,
@@ -28,23 +34,15 @@ import {
   type SupportTicketStatus,
 } from '../../utils/portalStorage';
 
-const STATUS_BADGE: Record<SupportTicketStatus, { label: string; className: string }> = {
-  OPEN: {
-    label: 'Open',
-    className: 'bg-amber-50 text-amber-700 border-amber-200',
-  },
-  IN_PROGRESS: {
-    label: 'In Progress',
-    className: 'bg-sky-50 text-sky-700 border-sky-200',
-  },
-  RESOLVED: {
-    label: 'Resolved',
-    className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  },
+const STATUS_BADGE: Record<SupportTicketStatus, string> = {
+  OPEN: 'bg-amber-50 text-amber-700 border-amber-200',
+  IN_PROGRESS: 'bg-sky-50 text-sky-700 border-sky-200',
+  RESOLVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
 };
 
 export const CandidateSupportPage: React.FC = () => {
   const { currentUser } = useAuth();
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTicketId = searchParams.get('ticketId');
 
@@ -87,7 +85,6 @@ export const CandidateSupportPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const routedRole = getAssignedRoleForCategory(category);
-  const categoryMeta = SUPPORT_CATEGORY_META[category];
 
   const stats = useMemo(() => {
     const openCount = tickets.filter((t) => t.status !== 'RESOLVED').length;
@@ -145,21 +142,21 @@ export const CandidateSupportPage: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
             <LifeBuoy className="w-6 h-6 text-sky-600" />
-            Candidate Helpdesk & Support Inquiries
+            {t('support.candidate.pageTitle')}
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Submit NIC corrections, document upload questions, or vacancy clarifications — automatically routed to HR or System Admin.
+            {t('support.candidate.pageSubtitle')}
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
             <Clock className="w-3.5 h-3.5" />
-            {stats.openCount} Open
+            {t('support.candidate.openBadge', { count: stats.openCount })}
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            {stats.resolvedCount} Resolved
+            {t('support.candidate.resolvedBadge', { count: stats.resolvedCount })}
           </span>
         </div>
       </div>
@@ -171,13 +168,13 @@ export const CandidateSupportPage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">Submit New Inquiry</h2>
+                <h2 className="text-sm font-bold text-slate-900">{t('support.candidate.formTitle')}</h2>
                 <p className="text-[11px] text-slate-500">
-                  Tickets are tracked with instant status updates.
+                  {t('support.candidate.formSubtitle')}
                 </p>
               </div>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
-                Auto-Routed
+                {t('support.candidate.autoRoutedBadge')}
               </span>
             </div>
 
@@ -186,24 +183,20 @@ export const CandidateSupportPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 font-bold">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    Inquiry {submittedBanner.ticketNo} Submitted!
+                    {t('support.candidate.submittedTitle', { ticketNo: submittedBanner.ticketNo })}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSubmittedBanner(null)}
                     className="text-[11px] font-semibold text-emerald-700 hover:underline cursor-pointer"
                   >
-                    Dismiss
+                    {t('support.candidate.dismiss')}
                   </button>
                 </div>
                 <p className="text-[11px] text-emerald-800">
-                  Assigned directly to{' '}
-                  <strong>
-                    {submittedBanner.assignedRole === 'HR'
-                      ? 'HR Recruitment Team'
-                      : 'System Admin Team'}
-                  </strong>
-                  . You will be notified as soon as they respond.
+                  {t('support.candidate.assignedMsg', {
+                    team: translateSupportTeam(t, submittedBanner.assignedRole),
+                  })}
                 </p>
               </div>
             )}
@@ -212,7 +205,7 @@ export const CandidateSupportPage: React.FC = () => {
               {/* Category Selector */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Inquiry Category *
+                  {t('support.candidate.categoryLabel')}
                 </label>
                 <select
                   value={category}
@@ -221,7 +214,7 @@ export const CandidateSupportPage: React.FC = () => {
                 >
                   {(Object.keys(SUPPORT_CATEGORY_META) as SupportCategory[]).map((key) => (
                     <option key={key} value={key}>
-                      {SUPPORT_CATEGORY_META[key].label}
+                      {translateSupportCategory(t, key)}
                     </option>
                   ))}
                 </select>
@@ -241,9 +234,14 @@ export const CandidateSupportPage: React.FC = () => {
                   )}
                   <div>
                     <p className="font-bold">
-                      Routes to: {categoryMeta.teamLabel} ({routedRole})
+                      {t('support.candidate.routesTo', {
+                        team: translateSupportTeam(t, routedRole),
+                        role: routedRole,
+                      })}
                     </p>
-                    <p className="text-[10px] opacity-85 mt-0.5">{categoryMeta.description}</p>
+                    <p className="text-[10px] opacity-85 mt-0.5">
+                      {t(`support.categories.${category}.description`)}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -251,22 +249,28 @@ export const CandidateSupportPage: React.FC = () => {
               {/* Optional Related Reference / Vacancy */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Related Application / Vacancy Code (Optional)
+                  {t('support.candidate.relatedRecordLabel')}
                 </label>
                 <select
                   value={referenceNo}
                   onChange={(e) => setReferenceNo(e.target.value)}
                   className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-700 cursor-pointer"
                 >
-                  <option value="">General / Not linked to a specific record</option>
+                  <option value="">{t('support.candidate.generalOption')}</option>
                   {applications.map((app) => (
                     <option key={app.id} value={app.referenceNo}>
-                      Application: {app.referenceNo} — {app.jobTitle}
+                      {t('support.candidate.appOption', {
+                        ref: app.referenceNo,
+                        title: app.jobTitle,
+                      })}
                     </option>
                   ))}
                   {vacancies.map((vac) => (
                     <option key={vac.id} value={vac.jobCode}>
-                      Vacancy: {vac.jobCode} — {vac.title}
+                      {t('support.candidate.vacOption', {
+                        code: vac.jobCode,
+                        title: vac.title,
+                      })}
                     </option>
                   ))}
                 </select>
@@ -275,14 +279,14 @@ export const CandidateSupportPage: React.FC = () => {
               {/* Subject */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Subject *
+                  {t('support.candidate.subjectLabel')}
                 </label>
                 <input
                   type="text"
                   required
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="e.g. Need NIC correction or clarify qualification requirement"
+                  placeholder={t('support.candidate.subjectPlaceholder')}
                   className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
                 />
               </div>
@@ -290,14 +294,14 @@ export const CandidateSupportPage: React.FC = () => {
               {/* Detailed Message */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Describe Your Issue or Question *
+                  {t('support.candidate.messageLabel')}
                 </label>
                 <textarea
                   rows={4}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Include specific details (e.g., current vs correct NIC, document file error, or clause to clarify)..."
+                  placeholder={t('support.candidate.messagePlaceholder')}
                   className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800 resize-none"
                 />
               </div>
@@ -307,7 +311,7 @@ export const CandidateSupportPage: React.FC = () => {
                 className="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                Submit Inquiry to {routedRole === 'HR' ? 'HR Team' : 'System Admin'}
+                {t('support.candidate.submitBtn', { team: translateSupportTeam(t, routedRole) })}
               </button>
             </form>
           </div>
@@ -315,12 +319,12 @@ export const CandidateSupportPage: React.FC = () => {
           {/* Direct Helpline Box */}
           <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-xs space-y-2">
             <p className="font-bold text-slate-800 text-[11px] uppercase tracking-wider">
-              EDL Official Support Desk
+              {t('support.candidate.officialDesk')}
             </p>
             <div className="flex flex-wrap gap-3 text-[11px] text-slate-600">
               <span className="inline-flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-sky-600" />
-                Hotline: <strong className="text-slate-800">1987</strong> / 011 242 2255
+                {t('support.candidate.hotlineLabel')} <strong className="text-slate-800">1987</strong> / 011 242 2255
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-sky-600" />
@@ -337,9 +341,9 @@ export const CandidateSupportPage: React.FC = () => {
             <div className="inline-flex items-center p-1 rounded-xl bg-slate-100/80 border border-slate-200/80 self-start">
               {(
                 [
-                  { id: 'ALL', label: `All (${stats.total})` },
-                  { id: 'ACTIVE', label: `Open (${stats.openCount})` },
-                  { id: 'RESOLVED', label: `Resolved (${stats.resolvedCount})` },
+                  { id: 'ALL', label: t('support.candidate.tabAll', { count: stats.total }) },
+                  { id: 'ACTIVE', label: t('support.candidate.tabOpen', { count: stats.openCount }) },
+                  { id: 'RESOLVED', label: t('support.candidate.tabResolved', { count: stats.resolvedCount }) },
                 ] as const
               ).map((tab) => (
                 <button
@@ -363,7 +367,7 @@ export const CandidateSupportPage: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search ticket # or subject..."
+                placeholder={t('support.candidate.searchPlaceholder')}
                 className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
               />
             </div>
@@ -373,16 +377,15 @@ export const CandidateSupportPage: React.FC = () => {
           {filteredTickets.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
               <MessageSquare className="w-9 h-9 text-slate-300 mx-auto" />
-              <h3 className="text-sm font-bold text-slate-800">No support inquiries found</h3>
+              <h3 className="text-sm font-bold text-slate-800">{t('support.candidate.emptyTitle')}</h3>
               <p className="text-xs text-slate-500">
-                Submit an inquiry using the form on the left, or clear your search filter.
+                {t('support.candidate.emptySub')}
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               {filteredTickets.map((ticket) => {
-                const badge = STATUS_BADGE[ticket.status];
-                const meta = SUPPORT_CATEGORY_META[ticket.category];
+                const badgeClassName = STATUS_BADGE[ticket.status];
                 const isHighlighted = urlTicketId === ticket.id;
 
                 return (
@@ -406,7 +409,7 @@ export const CandidateSupportPage: React.FC = () => {
                               : 'bg-indigo-50 text-indigo-700 border-indigo-200'
                           }`}
                         >
-                          Assigned: {ticket.assignedRole}
+                          {t('support.candidate.assignedBadge', { role: ticket.assignedRole })}
                         </span>
                         {ticket.referenceNo && (
                           <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200">
@@ -417,14 +420,16 @@ export const CandidateSupportPage: React.FC = () => {
                       </div>
 
                       <span
-                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${badge.className}`}
+                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${badgeClassName}`}
                       >
-                        {badge.label}
+                        {translateSupportStatus(t, ticket.status)}
                       </span>
                     </div>
 
                     <div>
-                      <p className="text-[11px] font-semibold text-slate-400">{meta.label}</p>
+                      <p className="text-[11px] font-semibold text-slate-400">
+                        {translateSupportCategory(t, ticket.category)}
+                      </p>
                       <h3 className="text-sm font-bold text-slate-900 mt-0.5">{ticket.subject}</h3>
                       <p className="text-xs text-slate-600 mt-1.5 leading-relaxed whitespace-pre-line">
                         {ticket.message}
@@ -436,7 +441,9 @@ export const CandidateSupportPage: React.FC = () => {
                         <div className="flex items-center justify-between gap-2 text-[11px]">
                           <span className="font-bold text-emerald-900 inline-flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                            Official Response ({ticket.respondedBy || ticket.assignedRole})
+                            {t('support.candidate.officialResponse', {
+                              responder: ticket.respondedBy || ticket.assignedRole,
+                            })}
                           </span>
                           <span className="text-[10px] text-emerald-700">{ticket.updatedAt}</span>
                         </div>
@@ -447,10 +454,12 @@ export const CandidateSupportPage: React.FC = () => {
                     ) : (
                       <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                         <span>
-                          Awaiting response from{' '}
-                          <strong className="text-slate-600">{meta.teamLabel}</strong>
+                          {t('support.candidate.awaitingResponse')}{' '}
+                          <strong className="text-slate-600">
+                            {translateSupportTeam(t, ticket.assignedRole)}
+                          </strong>
                         </span>
-                        <span>Submitted: {ticket.createdAt}</span>
+                        <span>{t('support.candidate.submittedOn', { date: ticket.createdAt })}</span>
                       </div>
                     )}
                   </div>

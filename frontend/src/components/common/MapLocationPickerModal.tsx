@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useLanguage } from '../../contexts/LanguageContext';
 import {
   MapPin,
   Search,
@@ -167,6 +168,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
   onClose,
   onConfirm,
 }) => {
+  const { t } = useLanguage();
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
@@ -213,9 +215,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
       if (rawDistrict) setDistrict(rawDistrict);
       if (resolvedProvince) setProvince(resolvedProvince);
     } catch {
-      setLookupError(
-        'Pin coordinates updated! Address lookup was unavailable — you can edit Address/District below before applying.'
-      );
+      setLookupError(t('mapPicker.errReverse'));
     } finally {
       setIsResolving(false);
     }
@@ -310,10 +310,10 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
       const items = (await res.json()) as NominatimSearchItem[];
       setSearchResults(items);
       if (items.length === 0) {
-        setLookupError('No Sri Lankan locations matched that search. Try a nearby town name.');
+        setLookupError(t('mapPicker.errNoMatch'));
       }
     } catch {
-      setLookupError('Location search failed. You can still click directly on the map to drop a pin.');
+      setLookupError(t('mapPicker.errSearchFailed'));
     } finally {
       setIsSearching(false);
     }
@@ -337,7 +337,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
 
   const handleUseCurrentLocation = () => {
     if (!('geolocation' in navigator)) {
-      setLookupError('GPS geolocation is not supported in this browser.');
+      setLookupError(t('mapPicker.errNoGeolocation'));
       return;
     }
     setIsLocating(true);
@@ -349,7 +349,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
       },
       () => {
         setIsLocating(false);
-        setLookupError('Unable to access current GPS location. Allow location permission or click on the map.');
+        setLookupError(t('mapPicker.errGpsDenied'));
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -368,10 +368,10 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                Select Location on Map
+                {t('mapPicker.title')}
               </h2>
               <p className="text-[11px] text-slate-500">
-                Search a Sri Lankan town, use GPS, or click & drag the pin to auto-fill your address.
+                {t('mapPicker.subtitle')}
               </p>
             </div>
           </div>
@@ -395,7 +395,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search town, road or city (e.g. Maharagama, Peradeniya)..."
+                  placeholder={t('mapPicker.searchPlaceholder')}
                   className="w-full pl-8 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-800"
                 />
               </div>
@@ -405,7 +405,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
                 className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
               >
                 {isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
-                <span>Search</span>
+                <span>{t('mapPicker.searchBtn')}</span>
               </button>
             </form>
 
@@ -420,7 +420,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
               ) : (
                 <Crosshair className="w-3.5 h-3.5" />
               )}
-              <span>Use GPS Location</span>
+              <span>{t('mapPicker.useGpsBtn')}</span>
             </button>
           </div>
 
@@ -444,7 +444,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
           {/* Quick Jump Cities */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
-              Quick Jump:
+              {t('mapPicker.quickJump')}
             </span>
             {QUICK_HUBS.map((hub) => (
               <button
@@ -466,7 +466,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
             {isResolving && (
               <div className="absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg bg-white/95 border border-slate-200 shadow-sm text-[11px] font-semibold text-sky-700 flex items-center gap-1.5">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Looking up address...</span>
+                <span>{t('mapPicker.resolving')}</span>
               </div>
             )}
           </div>
@@ -482,33 +482,33 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
             <div className="sm:col-span-2">
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Detected Address
+                {t('mapPicker.detectedAddressLabel')}
               </label>
               <input
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Click on the map or refine street/house no."
+                placeholder={t('mapPicker.detectedAddressPlaceholder')}
                 className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-800"
               />
             </div>
 
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                District
+                {t('mapPicker.districtLabel')}
               </label>
               <input
                 type="text"
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                placeholder="e.g. Colombo"
+                placeholder={t('mapPicker.districtPlaceholder')}
                 className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-800"
               />
             </div>
 
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Province
+                {t('mapPicker.provinceLabel')}
               </label>
               <select
                 value={province}
@@ -530,7 +530,10 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
           <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-500">
             <Navigation className="w-3.5 h-3.5 text-sky-600" />
             <span>
-              Pin: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+              {t('mapPicker.pinLabel', {
+                lat: coords.lat.toFixed(5),
+                lng: coords.lng.toFixed(5),
+              })}
             </span>
           </div>
 
@@ -540,7 +543,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-600 transition cursor-pointer"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -556,7 +559,7 @@ export const MapLocationPickerModal: React.FC<MapLocationPickerModalProps> = ({
               className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Apply Selected Location</span>
+              <span>{t('mapPicker.applyBtn')}</span>
             </button>
           </div>
         </div>

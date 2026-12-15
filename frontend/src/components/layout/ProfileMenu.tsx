@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { User as AuthUser, UserRole } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { translateRoleLabel } from '../../i18n/helpers';
 
 export interface ProfileNavOption {
   label: string;
@@ -68,21 +69,14 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
     };
   }, []);
 
-  const roleLabel =
-    currentUser?.role === 'APPLICANT'
-      ? 'Job Applicant'
-      : currentUser?.role === 'HR'
-        ? 'HR Staff'
-        : currentUser?.role === 'DIRECTOR'
-          ? 'Director Board'
-          : 'System Admin';
+  const roleLabel = translateRoleLabel(t, currentUser?.role || 'ADMIN');
 
   const secondaryBadge =
     currentUser?.role === 'APPLICANT'
       ? currentUser?.id
         ? `#${currentUser.id.slice(-6)}`
-        : 'Candidate'
-      : currentUser?.department || 'EDL Portal';
+        : t('nav.candidateBadge')
+      : currentUser?.department || t('brand.portalName');
 
   const calendarPath = `/${(currentUser?.role || 'APPLICANT').toLowerCase()}/calendar`;
 
@@ -101,7 +95,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
         className="flex items-center gap-2.5 p-1 pr-2 rounded-xl hover:bg-slate-100/80 transition cursor-pointer"
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        title="Account menu"
+        title={t('nav.accountMenu')}
       >
         <div className="relative">
           {currentUser?.avatar ? (
@@ -146,7 +140,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
 
             <div className="min-w-0 space-y-1.5">
               <p className="text-sm font-bold text-slate-900 leading-tight truncate">
-                {currentUser?.name || 'Portal User'}
+                {currentUser?.name || t('nav.portalUser')}
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">
@@ -252,9 +246,9 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
                   <AppWindow className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Default Page After Login</h3>
+                  <h3 className="text-base font-bold text-slate-900">{t('nav.defaultPageModalTitle')}</h3>
                   <p className="text-[11px] text-slate-500">
-                    Choose which page opens first when you sign in
+                    {t('nav.defaultPageModalSub')}
                   </p>
                 </div>
               </div>
@@ -293,7 +287,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
                 onClick={() => setIsDefaultAppOpen(false)}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
               >
-                Close
+                {t('common.close')}
               </button>
             </div>
           </div>

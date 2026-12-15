@@ -1,79 +1,64 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import {
+  DEFAULT_LANGUAGE,
+  SUPPORTED_LANGUAGES,
+  isAppLanguage,
   type AppLanguage,
   type LanguageMeta,
-  SUPPORTED_LANGUAGES,
-  TRANSLATIONS,
-} from '../i18n/translations';
+} from '../i18n/types';
+import type { TranslateFn } from '../i18n/helpers';
 
 interface LanguageContextType {
   language: AppLanguage;
   setLanguage: (lang: AppLanguage) => void;
   currentMeta: LanguageMeta;
   supportedLanguages: LanguageMeta[];
-  t: (path: string, fallback?: string) => string;
+  t: TranslateFn;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-const LANGUAGE_STORAGE_KEY = 'edl_language';
-
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<AppLanguage>(() => {
-    try {
-      const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      if (saved === 'en' || saved === 'si' || saved === 'ta') {
-        return saved;
-      }
-    } catch {
-      // fallback to default
-    }
-    return 'en'; // English is default
-  });
+  const { t: i18nT, i18n: activeI18n } = useTranslation();
 
-  const setLanguage = (lang: AppLanguage) => {
-    setLanguageState(lang);
-    try {
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-    } catch {
-      // ignore
-    }
-  };
+  const resolvedLang = activeI18n.resolvedLanguage || activeI18n.language;
+  const language: AppLanguage = isAppLanguage(resolvedLang) ? resolvedLang : DEFAULT_LANGUAGE;
 
   useEffect(() => {
-    document.documentElement.lang = language;
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
   }, [language]);
+
+  const setLanguage = useCallback(
+    (lang: AppLanguage) => {
+      if (isAppLanguage(lang)) {
+        void i18n.changeLanguage(lang);
+      }
+    },
+    []
+  );
 
   const currentMeta =
     SUPPORTED_LANGUAGES.find((l) => l.code === language) || SUPPORTED_LANGUAGES[0];
 
-  /**
-   * Retrieve nested translation strings by path (e.g. 'auth.signInBtn')
-   */
-  const t = (path: string, fallback?: string): string => {
-    const parts = path.split('.');
-    const dict = TRANSLATIONS[language] as Record<string, unknown>;
-
-    let current: unknown = dict;
-    for (const part of parts) {
-      if (current && typeof current === 'object' && part in current) {
-        current = (current as Record<string, unknown>)[part];
-      } else {
-        const enDict = TRANSLATIONS.en as Record<string, unknown>;
-        let enCurrent: unknown = enDict;
-        for (const enPart of parts) {
-          if (enCurrent && typeof enCurrent === 'object' && enPart in enCurrent) {
-            enCurrent = (enCurrent as Record<string, unknown>)[enPart];
-          } else {
-            return fallback || path;
-          }
-        }
-        return typeof enCurrent === 'string' ? enCurrent : fallback || path;
+  const t: TranslateFn = useCallback(
+    (key, optionsOrFallback, fallback) => {
+      if (typeof optionsOrFallback === 'string') {
+        return i18nT(key, { defaultValue: optionsOrFallback });
       }
-    }
-
-    return typeof current === 'string' ? current : fallback || path;
-  };
+      if (optionsOrFallback && typeof optionsOrFallback === 'object') {
+        return i18nT(key, {
+          ...optionsOrFallback,
+          ...(fallback ? { defaultValue: fallback } : {}),
+        });
+      }
+      return fallback ? i18nT(key, { defaultValue: fallback }) : i18nT(key);
+    },
+    [i18nT]
+  );
 
   return (
     <LanguageContext.Provider
