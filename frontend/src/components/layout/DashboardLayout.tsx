@@ -28,6 +28,7 @@ import { LanguageSelector } from '../common/LanguageSelector';
 import { NotificationModal } from './NotificationModal';
 import { ProfileMenu } from './ProfileMenu';
 import { GlobalQuickSearch } from './GlobalQuickSearch';
+import { ApplicantAiAssistant } from '../applicant/ApplicantAiAssistant';
 import {
   subscribeForegroundFcmMessages,
   syncFcmTokenSilentlyIfPermitted,
@@ -546,6 +547,9 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
 
       {/* Notification Center Modal */}
       <NotificationModal isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
+
+      {/* Applicant-only AI Assistant */}
+      {currentUser?.role === 'APPLICANT' && <ApplicantAiAssistant />}
 
       {/* Live Foreground FCM Push Toast */}
       {foregroundPushToast && (
