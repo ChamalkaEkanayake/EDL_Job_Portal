@@ -2,20 +2,27 @@ package lk.ceb.jobportal.controller;
 
 import lk.ceb.jobportal.dto.PortalDtos.CandidateProfileDto;
 import lk.ceb.jobportal.dto.PortalDtos.ChangePasswordRequest;
+import lk.ceb.jobportal.dto.PortalDtos.CvParseResponse;
 import lk.ceb.jobportal.entity.*;
 import lk.ceb.jobportal.repository.CandidateProfileRepository;
 import lk.ceb.jobportal.repository.UserRepository;
+import lk.ceb.jobportal.service.CvParserService;
 import lk.ceb.jobportal.service.PortalMapperService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.time.LocalDate;
+import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -27,6 +34,7 @@ public class ProfileController {
     private final CandidateProfileRepository profileRepository;
     private final PasswordEncoder passwordEncoder;
     private final PortalMapperService mapper;
+    private final CvParserService cvParserService;
 
     @GetMapping
     @Transactional
@@ -148,5 +156,80 @@ public class ProfileController {
         );
 
         return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+    }
+
+    @PostMapping(value = "/parse-cv", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<CvParseResponse> parseCv(
+            @RequestParam("file") MultipartFile file,
+            Authentication authentication
+    ) {
+        userRepository.findByEmailIgnoreCase(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+        return ResponseEntity.ok(cvParserService.parseCv(file));
+    }
+
+    @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public ResponseEntity<Map<String, String>> uploadAvatar(
+            @RequestParam("file") MultipartFile file,
+            Authentication authentication
+    ) {
+        UserEntity user = userRepository.findByEmailIgnoreCase(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please select an image file.");
+        }
+        if (file.getSize() > 5L * 1024 * 1024) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Profile image must be under 5 MB.");
+        }
+
+        String contentType = file.getContentType() != null ? file.getContentType().toLowerCase() : "";
+        if (!List.of("image/jpeg", "image/jpg", "image/png", "image/webp").contains(contentType)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only PNG, JPG, or WEBP images are supported.");
+        }
+
+        try {
+            String base64 = Base64.getEncoder().encodeToString(file.getBytes());
+            String dataUrl = "data:" + contentType + ";base64," + base64;
+            user.setAvatarUrl(dataUrl);
+            userRepository.save(user);
+
+            mapper.appendAudit(
+                    user.getName(),
+                    user.getRole().name(),
+                    "Updated Profile Picture",
+                    user.getEmail(),
+                    "USER_ADMIN",
+                    "INFO",
+                    "Uploaded new profile avatar (" + Math.max(1, file.getSize() / 1024) + " KB)."
+            );
+
+            return ResponseEntity.ok(Map.of("avatarUrl", dataUrl));
+        } catch (IOException ex) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to read uploaded image.");
+        }
+    }
+
+    @DeleteMapping("/avatar")
+    @Transactional
+    public ResponseEntity<Map<String, String>> deleteAvatar(Authentication authentication) {
+        UserEntity user = userRepository.findByEmailIgnoreCase(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+
+        user.setAvatarUrl(null);
+        userRepository.save(user);
+
+        mapper.appendAudit(
+                user.getName(),
+                user.getRole().name(),
+                "Removed Profile Picture",
+                user.getEmail(),
+                "USER_ADMIN",
+                "INFO",
+                "Cleared custom profile picture."
+        );
+
+        return ResponseEntity.ok(Map.of("message", "Avatar removed"));
     }
 }
