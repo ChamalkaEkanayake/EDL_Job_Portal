@@ -177,6 +177,15 @@ public final class PortalDtos {
     ) {
     }
 
+    public record CvParseResponse(
+            String fileName,
+            int pageCount,
+            int extractedCharacters,
+            List<EducationDto> qualifications,
+            String message
+    ) {
+    }
+
     public record ExperienceDto(
             String id,
             String role,

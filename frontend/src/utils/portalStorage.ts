@@ -8,6 +8,7 @@ import {
   type NotificationTemplate,
   type ApplicantApplication,
   type CandidateProfile,
+  type EducationEntry,
   type VaultDocument,
 } from '../data/mockRecruitmentData';
 import type { JobVacancy, HrApplication, UserRole } from '../types';
@@ -421,6 +422,72 @@ export async function changePasswordOnBackend(
   newPassword: string
 ): Promise<void> {
   await apiClient.post('/api/profile/change-password', { currentPassword, newPassword });
+}
+
+export interface CvParseResult {
+  fileName: string;
+  pageCount: number;
+  extractedCharacters: number;
+  qualifications: EducationEntry[];
+  message: string;
+}
+
+export async function parseCvFromBackend(file: File): Promise<CvParseResult> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await apiClient.post<CvParseResult>('/api/profile/parse-cv', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+}
+
+async function compressAvatarFile(file: File): Promise<File> {
+  if (typeof document === 'undefined') return file;
+  try {
+    const imgUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = imgUrl;
+    });
+    URL.revokeObjectURL(imgUrl);
+
+    const maxSize = 400;
+    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, mime, 0.85)
+    );
+    if (!blob) return file;
+    return new File([blob], file.name, { type: mime });
+  } catch {
+    return file;
+  }
+}
+
+export async function uploadAvatarToBackend(file: File): Promise<string> {
+  const optimized = await compressAvatarFile(file);
+  const formData = new FormData();
+  formData.append('file', optimized);
+  const res = await apiClient.post<{ avatarUrl: string }>('/api/profile/avatar', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data.avatarUrl;
+}
+
+export async function removeAvatarFromBackend(): Promise<void> {
+  await apiClient.delete('/api/profile/avatar');
 }
 
 // ==========================================

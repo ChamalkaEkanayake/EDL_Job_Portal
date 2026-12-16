@@ -37,7 +37,7 @@ public class UserEntity {
     @Column(name = "status", nullable = false, length = 20)
     private String status;
 
-    @Column(name = "avatar_url", length = 500)
+    @Column(name = "avatar_url", columnDefinition = "TEXT")
     private String avatarUrl;
 
     @Column(name = "last_active")

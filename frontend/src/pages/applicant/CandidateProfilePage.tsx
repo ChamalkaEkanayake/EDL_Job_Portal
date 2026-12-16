@@ -24,6 +24,9 @@ import {
   EyeOff,
   FileText,
   Lock,
+  Sparkles,
+  Loader2,
+  Camera,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -37,12 +40,17 @@ import {
   changePasswordOnBackend,
   getCachedCandidateProfile,
   getPortalSettings,
+  parseCvFromBackend,
+  removeAvatarFromBackend,
   saveCandidateProfileToBackend,
+  uploadAvatarToBackend,
+  type CvParseResult,
 } from '../../utils/portalStorage';
 import {
   MapLocationPickerModal,
   type SelectedMapLocation,
 } from '../../components/common/MapLocationPickerModal';
+import { CvImportModal } from '../../components/applicant/CvImportModal';
 
 type ProfileTab = 'PERSONAL' | 'EDUCATION' | 'EXPERIENCE' | 'DOCUMENTS';
 
@@ -101,6 +109,10 @@ export const CandidateProfilePage: React.FC = () => {
   const [expModalOpen, setExpModalOpen] = useState(false);
   const [editingExp, setEditingExp] = useState<WorkExperienceEntry | null>(null);
   const [mapModalOpen, setMapModalOpen] = useState(false);
+  const [isParsingCv, setIsParsingCv] = useState(false);
+  const [cvParseResult, setCvParseResult] = useState<CvParseResult | null>(null);
+  const [cvUploadedSize, setCvUploadedSize] = useState<string>('');
+  const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
   const [expForm, setExpForm] = useState<Omit<WorkExperienceEntry, 'id'>>({
     role: '',
     organization: '',
@@ -243,6 +255,102 @@ export const CandidateProfilePage: React.FC = () => {
       { ...profile, education: profile.education.filter((e) => e.id !== id) },
       t('profile.qualRemovedToast')
     );
+  };
+
+  const handleCvFileForEducation = async (file: File | undefined) => {
+    if (!file) return;
+    const maxBytes = portalSettings.maxUploadSizeMb * 1024 * 1024;
+    if (file.size > maxBytes) {
+      showToast(`CV file must be under ${portalSettings.maxUploadSizeMb}MB (Portal Policy).`, 'error');
+      return;
+    }
+
+    const sizeFormatted =
+      file.size >= 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+
+    setIsParsingCv(true);
+    try {
+      const parsed = await parseCvFromBackend(file);
+      setCvUploadedSize(sizeFormatted);
+      setCvParseResult(parsed);
+    } catch {
+      showToast(
+        'Could not parse CV PDF. Ensure the Spring Boot backend is running and the file is a valid PDF.',
+        'error'
+      );
+    } finally {
+      setIsParsingCv(false);
+    }
+  };
+
+  const handleImportParsedQualifications = (
+    selected: EducationEntry[],
+    alsoSaveCvToVault: boolean
+  ) => {
+    const cleaned = selected.map((entry, idx) => ({
+      ...entry,
+      id: `edu-${Date.now()}-${idx}`,
+    }));
+    const updatedDocuments = alsoSaveCvToVault && cvParseResult
+      ? profile.documents.map((doc) =>
+          doc.slotKey === 'CV' || doc.id === 'doc-cv'
+            ? {
+                ...doc,
+                fileName: cvParseResult.fileName,
+                uploadedDate: new Date().toISOString().split('T')[0],
+                fileSize: cvUploadedSize || doc.fileSize || '1.0 MB',
+              }
+            : doc
+        )
+      : profile.documents;
+
+    persistProfile(
+      {
+        ...profile,
+        education: [...cleaned, ...profile.education],
+        documents: updatedDocuments,
+      },
+      `Imported ${cleaned.length} qualification(s) from CV${alsoSaveCvToVault ? ' and updated Document Vault' : ''}.`
+    );
+    setCvParseResult(null);
+  };
+
+  const handleAvatarUpload = async (file: File | undefined) => {
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(file.type.toLowerCase())) {
+      showToast('Please choose a PNG, JPG, or WEBP image file.', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Profile image must be under 5 MB.', 'error');
+      return;
+    }
+
+    setIsUpdatingAvatar(true);
+    try {
+      const avatarUrl = await uploadAvatarToBackend(file);
+      updateCurrentUser({ avatar: avatarUrl });
+      showToast('Profile picture updated successfully.', 'success');
+    } catch {
+      showToast('Could not upload profile picture. Ensure backend is running.', 'error');
+    } finally {
+      setIsUpdatingAvatar(false);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    setIsUpdatingAvatar(true);
+    try {
+      await removeAvatarFromBackend();
+      updateCurrentUser({ avatar: undefined });
+      showToast('Profile picture removed.', 'success');
+    } catch {
+      showToast('Could not remove profile picture.', 'error');
+    } finally {
+      setIsUpdatingAvatar(false);
+    }
   };
 
   // Experience CRUD handlers
@@ -445,17 +553,43 @@ export const CandidateProfilePage: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           {/* Left: Candidate Identity */}
           <div className="flex items-start sm:items-center gap-4">
-            {currentUser?.avatar ? (
-              <img
-                src={currentUser.avatar}
-                alt={profile.fullName}
-                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-sky-100 shrink-0"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-2xl bg-sky-100 text-sky-700 font-bold text-xl flex items-center justify-center shrink-0">
-                {profile.fullName.charAt(0) || 'C'}
-              </div>
-            )}
+            <div className="relative group shrink-0">
+              {currentUser?.avatar ? (
+                <img
+                  src={currentUser.avatar}
+                  alt={profile.fullName}
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 ring-sky-100"
+                />
+              ) : (
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-sky-100 text-sky-700 font-bold text-2xl flex items-center justify-center ring-2 ring-sky-50">
+                  {profile.fullName.charAt(0) || 'C'}
+                </div>
+              )}
+
+              <label
+                title="Upload profile picture"
+                className={`absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-sky-600 hover:bg-sky-700 text-white border-2 border-white shadow-sm flex items-center justify-center transition ${
+                  isUpdatingAvatar ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
+                }`}
+              >
+                {isUpdatingAvatar ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Camera className="w-3.5 h-3.5" />
+                )}
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  disabled={isUpdatingAvatar}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    void handleAvatarUpload(file);
+                  }}
+                />
+              </label>
+            </div>
 
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -466,6 +600,17 @@ export const CandidateProfilePage: React.FC = () => {
                   <ShieldCheck className="w-3 h-3" />
                   {completeness >= 80 ? t('profile.profileReady') : t('profile.needsDetails')}
                 </span>
+                {currentUser?.avatar && (
+                  <button
+                    type="button"
+                    disabled={isUpdatingAvatar}
+                    onClick={() => void handleAvatarRemove()}
+                    className="text-[11px] font-semibold text-slate-400 hover:text-rose-600 transition cursor-pointer"
+                    title="Remove profile photo"
+                  >
+                    Remove photo
+                  </button>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
@@ -765,23 +910,66 @@ export const CandidateProfilePage: React.FC = () => {
                 {t('profile.academicSub')}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={openAddEdu}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer self-start sm:self-auto"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{t('profile.addQualBtn')}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <label
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition ${
+                  isParsingCv ? 'opacity-60 pointer-events-none' : 'cursor-pointer'
+                }`}
+              >
+                {isParsingCv ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+                <span>{isParsingCv ? 'Scanning CV...' : 'Auto-Fill from CV (PDF)'}</span>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  disabled={isParsingCv}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    void handleCvFileForEducation(file);
+                  }}
+                />
+              </label>
+
+              <button
+                type="button"
+                onClick={openAddEdu}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{t('profile.addQualBtn')}</span>
+              </button>
+            </div>
           </div>
 
           {profile.education.length === 0 ? (
-            <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-              <GraduationCap className="w-9 h-9 text-slate-300 mx-auto mb-2" />
-              <p className="text-sm font-bold text-slate-700">{t('profile.noQualTitle')}</p>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {t('profile.noQualSub')}
-              </p>
+            <div className="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-3">
+              <GraduationCap className="w-9 h-9 text-slate-300 mx-auto" />
+              <div>
+                <p className="text-sm font-bold text-slate-700">{t('profile.noQualTitle')}</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {t('profile.noQualSub')}
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-700 text-xs font-semibold shadow-2xs transition cursor-pointer">
+                <UploadCloud className="w-3.5 h-3.5" />
+                <span>Upload CV (PDF) to Auto-Fill Qualifications</span>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  disabled={isParsingCv}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    void handleCvFileForEducation(file);
+                  }}
+                />
+              </label>
             </div>
           ) : (
             <div className="space-y-3">
@@ -1362,6 +1550,20 @@ export const CandidateProfilePage: React.FC = () => {
           initialProvince={profile.province}
           onClose={() => setMapModalOpen(false)}
           onConfirm={handleConfirmMapLocation}
+        />
+      )}
+
+      {/* CV Auto-Fill Qualifications Preview Modal */}
+      {cvParseResult && (
+        <CvImportModal
+          result={cvParseResult}
+          existingEducations={profile.education}
+          onClose={() => setCvParseResult(null)}
+          onImport={handleImportParsedQualifications}
+          onSwitchToManual={() => {
+            setCvParseResult(null);
+            openAddEdu();
+          }}
         />
       )}
     </div>
