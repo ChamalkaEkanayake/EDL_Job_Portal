@@ -173,6 +173,23 @@ EDL_Job_Portal/
      ```
 *(Tables, seed data, and schema upgrades `V1`–`V5` are applied automatically on startup by Flyway.)*
 
+#### Shared Cloud Database with Neon (Recommended for Team Development)
+The team can share **one Neon serverless PostgreSQL database**, so accounts, vacancies, applications, and profile pictures created by one developer are instantly visible to everyone.
+
+1. Create a free project at [Neon Console](https://console.neon.tech) and click **Connect** (turn **Connection pooling OFF** to get the direct connection).
+2. Convert the connection string `postgresql://<user>:<password>@<host>/<db>?sslmode=require&channel_binding=require` into JDBC format (drop `channel_binding`) in `backend/src/main/resources/application-local.yml`:
+   ```yaml
+   spring:
+     datasource:
+       url: jdbc:postgresql://<neon-host>/<db-name>?sslmode=require
+       username: <neon-user>
+       password: <neon-password>
+   ```
+3. Run `mvn spring-boot:run` — Flyway creates all tables (`V1`–`V5`) and seeds the demo accounts on first startup.
+4. Share the credentials with teammates **privately** (never commit them); each developer pastes them into their own git-ignored `application-local.yml`.
+
+> **Note:** Neon is PostgreSQL, so no code changes are needed to switch between local and cloud databases. Never commit real database credentials to GitHub.
+
 ### 2. Optional: Firebase Cloud Messaging & Gemini AI Assistant
 1. **Firebase Push Notifications:**
    - **Backend:** Place your Firebase Admin SDK JSON file at `backend/firebase-service-account.json` (git-ignored; backend starts normally without it with FCM delivery inactive).
