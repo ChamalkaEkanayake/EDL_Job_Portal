@@ -273,12 +273,12 @@ export const MyApplicationsPage: React.FC = () => {
 
       {/* 2. Quick Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('applications.totalApplied')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <FileText className="w-4 h-4" />
             </div>
           </div>
@@ -288,12 +288,12 @@ export const MyApplicationsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-indigo bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('applications.underReview')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Clock className="w-4 h-4" />
             </div>
           </div>
@@ -302,7 +302,7 @@ export const MyApplicationsPage: React.FC = () => {
         </div>
 
         <div
-          className={`p-4 sm:p-5 rounded-2xl border shadow-2xs transition ${counts.actionRequired > 0
+          className={`group interactive-tile tile-amber p-4 sm:p-5 rounded-2xl border shadow-2xs ${counts.actionRequired > 0
             ? 'bg-amber-50/60 border-amber-200'
             : 'bg-white border-slate-200/90'
             }`}
@@ -311,7 +311,7 @@ export const MyApplicationsPage: React.FC = () => {
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('applications.actionRequired')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
@@ -321,12 +321,12 @@ export const MyApplicationsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-emerald bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('applications.shortlistedApproved')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Award className="w-4 h-4" />
             </div>
           </div>
@@ -417,8 +417,7 @@ export const MyApplicationsPage: React.FC = () => {
             return (
               <div
                 key={app.id}
-                className={`bg-white rounded-2xl border p-5 shadow-2xs hover:shadow-sm transition ${isActionNeeded ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200/90'
-                  }`}
+                className={`interactive-tile-subtle ${isActionNeeded ? 'tile-amber border-amber-300 ring-1 ring-amber-100' : 'border-slate-200/90'} bg-white rounded-2xl border p-5 shadow-2xs`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                   {/* Left: Meta, Title, Pipeline, Remark */}

@@ -408,12 +408,12 @@ export const UserManagementPage: React.FC = () => {
 
       {/* 2. Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.users.cardTotalTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -421,12 +421,12 @@ export const UserManagementPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.users.cardTotalSub')}</p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-indigo bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.users.cardStaffTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Shield className="w-4 h-4" />
             </div>
           </div>
@@ -434,12 +434,12 @@ export const UserManagementPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.users.cardStaffSub')}</p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-emerald bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.users.cardApplicantsTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
@@ -448,7 +448,7 @@ export const UserManagementPage: React.FC = () => {
         </div>
 
         <div
-          className={`p-4 sm:p-5 rounded-2xl border shadow-2xs ${
+          className={`group interactive-tile tile-rose p-4 sm:p-5 rounded-2xl border shadow-2xs ${
             counts.suspended > 0
               ? 'bg-rose-50/50 border-rose-200'
               : 'bg-white border-slate-200/90'
@@ -458,7 +458,7 @@ export const UserManagementPage: React.FC = () => {
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.users.cardSuspendedTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Ban className="w-4 h-4" />
             </div>
           </div>

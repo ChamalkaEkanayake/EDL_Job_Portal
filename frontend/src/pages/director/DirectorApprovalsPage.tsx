@@ -141,12 +141,12 @@ export const DirectorApprovalsPage: React.FC = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('director.approvals.totalDecisions')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Award className="w-4 h-4" />
             </div>
           </div>
@@ -154,12 +154,12 @@ export const DirectorApprovalsPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-0.5">{t('director.approvals.totalDecisionsSub')}</p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-indigo bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('director.approvals.approvalRate')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
@@ -167,12 +167,12 @@ export const DirectorApprovalsPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-0.5">{t('director.approvals.approvalRateSub')}</p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-emerald bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('director.approvals.approved')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
@@ -180,12 +180,12 @@ export const DirectorApprovalsPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-0.5">{t('director.approvals.approvedSub')}</p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-rose bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('director.approvals.rejected')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <XCircle className="w-4 h-4" />
             </div>
           </div>

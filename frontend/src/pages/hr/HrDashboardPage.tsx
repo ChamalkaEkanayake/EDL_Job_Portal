@@ -62,6 +62,7 @@ export const HrDashboardPage: React.FC = () => {
       color: 'bg-blue-500',
       textColor: 'text-blue-700',
       bgColor: 'bg-blue-50',
+      tileTone: '',
     },
     {
       id: 'underReview',
@@ -70,6 +71,7 @@ export const HrDashboardPage: React.FC = () => {
       color: 'bg-indigo-500',
       textColor: 'text-indigo-700',
       bgColor: 'bg-indigo-50',
+      tileTone: 'tile-indigo',
     },
     {
       id: 'infoRequested',
@@ -78,6 +80,7 @@ export const HrDashboardPage: React.FC = () => {
       color: 'bg-amber-500',
       textColor: 'text-amber-700',
       bgColor: 'bg-amber-50',
+      tileTone: 'tile-amber',
     },
     {
       id: 'eligible',
@@ -86,6 +89,7 @@ export const HrDashboardPage: React.FC = () => {
       color: 'bg-emerald-500',
       textColor: 'text-emerald-700',
       bgColor: 'bg-emerald-50',
+      tileTone: 'tile-emerald',
     },
     {
       id: 'shortlisted',
@@ -94,6 +98,7 @@ export const HrDashboardPage: React.FC = () => {
       color: 'bg-purple-500',
       textColor: 'text-purple-700',
       bgColor: 'bg-purple-50',
+      tileTone: 'tile-purple',
     },
     {
       id: 'boardForwarded',
@@ -102,6 +107,7 @@ export const HrDashboardPage: React.FC = () => {
       color: 'bg-sky-500',
       textColor: 'text-sky-700',
       bgColor: 'bg-sky-50',
+      tileTone: '',
     },
   ];
 
@@ -205,12 +211,12 @@ export const HrDashboardPage: React.FC = () => {
       {/* 2. Key Metrics Summary Grid (4 Cards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Active Vacancies */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition">
+        <div className="group interactive-tile bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {t('hr.dash.activeVacancies')}
             </span>
-            <div className="p-2.5 rounded-xl bg-sky-50 text-sky-700">
+            <div className="p-2.5 rounded-xl bg-sky-50 text-sky-700 transition-transform duration-200 group-hover:scale-105">
               <Briefcase className="w-5 h-5" />
             </div>
           </div>
@@ -232,12 +238,12 @@ export const HrDashboardPage: React.FC = () => {
         </div>
 
         {/* Total Received Applications */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition">
+        <div className="group interactive-tile tile-indigo bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {t('hr.dash.totalIngestedApps')}
             </span>
-            <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700">
+            <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700 transition-transform duration-200 group-hover:scale-105">
               <Users className="w-5 h-5" />
             </div>
           </div>
@@ -257,12 +263,12 @@ export const HrDashboardPage: React.FC = () => {
         </div>
 
         {/* Pending Document Scrutiny */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition">
+        <div className="group interactive-tile tile-amber bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {t('hr.dash.pendingScrutiny')}
             </span>
-            <div className="p-2.5 rounded-xl bg-amber-50 text-amber-700">
+            <div className="p-2.5 rounded-xl bg-amber-50 text-amber-700 transition-transform duration-200 group-hover:scale-105">
               <Clock className="w-5 h-5" />
             </div>
           </div>
@@ -286,12 +292,12 @@ export const HrDashboardPage: React.FC = () => {
         </div>
 
         {/* Forwarded to Director Board */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-xs transition">
+        <div className="group interactive-tile tile-emerald bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {t('hr.dash.directorBoardStage')}
             </span>
-            <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700">
+            <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 transition-transform duration-200 group-hover:scale-105">
               <Award className="w-5 h-5" />
             </div>
           </div>
@@ -341,7 +347,7 @@ export const HrDashboardPage: React.FC = () => {
           {pipelineStages.map((stage) => (
             <div
               key={stage.id}
-              className={`p-3.5 rounded-xl border border-slate-200/80 ${stage.bgColor} flex flex-col justify-between`}
+              className={`interactive-tile ${stage.tileTone} p-3.5 rounded-xl border border-slate-200/80 ${stage.bgColor} flex flex-col justify-between`}
             >
               <div className="flex items-center justify-between">
                 <span className={`text-[11px] font-bold uppercase tracking-wider ${stage.textColor}`}>
@@ -438,7 +444,7 @@ export const HrDashboardPage: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
+              <div className="interactive-tile-subtle tile-amber p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
                 <div className="flex items-start gap-2.5">
                   <div className="p-1 rounded-md bg-amber-200/70 text-amber-800 shrink-0 mt-0.5">
                     <Clock className="w-3.5 h-3.5" />
@@ -460,7 +466,7 @@ export const HrDashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80">
+              <div className="interactive-tile-subtle p-3 rounded-xl bg-sky-50/70 border border-sky-200/80">
                 <div className="flex items-start gap-2.5">
                   <div className="p-1 rounded-md bg-sky-200/70 text-sky-800 shrink-0 mt-0.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -482,7 +488,7 @@ export const HrDashboardPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="interactive-tile-subtle p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="flex items-start gap-2.5">
                   <div className="p-1 rounded-md bg-slate-200 text-slate-700 shrink-0 mt-0.5">
                     <Briefcase className="w-3.5 h-3.5" />

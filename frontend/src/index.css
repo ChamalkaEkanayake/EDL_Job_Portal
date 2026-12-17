@@ -470,3 +470,98 @@ html.dark .recharts-text {
 .animate-ai-shadow-pulse {
   animation: ai-shadow-pulse 2.6s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
 }
+
+/* =====================================================================
+   INTERACTIVE ACTION & ANALYTICS TILES (Hover + Keyboard Focus Highlight)
+   ===================================================================== */
+.interactive-tile {
+  --tile-border: #38bdf8;
+  --tile-glow: rgba(14, 165, 233, 0.18);
+  --tile-bg-dark: #152544;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.interactive-tile.tile-amber {
+  --tile-border: #fbbf24;
+  --tile-glow: rgba(245, 158, 11, 0.2);
+}
+
+.interactive-tile.tile-emerald {
+  --tile-border: #34d399;
+  --tile-glow: rgba(16, 185, 129, 0.2);
+}
+
+.interactive-tile.tile-indigo {
+  --tile-border: #818cf8;
+  --tile-glow: rgba(99, 102, 241, 0.2);
+}
+
+.interactive-tile.tile-purple {
+  --tile-border: #a78bfa;
+  --tile-glow: rgba(139, 92, 246, 0.2);
+}
+
+.interactive-tile.tile-rose {
+  --tile-border: #fb7185;
+  --tile-glow: rgba(244, 63, 94, 0.2);
+}
+
+.interactive-tile.tile-slate {
+  --tile-border: #94a3b8;
+  --tile-glow: rgba(100, 116, 139, 0.18);
+}
+
+.interactive-tile:hover,
+.interactive-tile:focus-within,
+html:not(.dark) main .interactive-tile.bg-white:hover,
+html:not(.dark) main .interactive-tile.bg-white:focus-within {
+  transform: translateY(-2px);
+  border-color: var(--tile-border) !important;
+  box-shadow: 0 0 0 2px var(--tile-glow), 0 8px 18px -6px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.dark main .interactive-tile:hover,
+html.dark main .interactive-tile:focus-within {
+  background-color: var(--tile-bg-dark) !important;
+  border-color: var(--tile-border) !important;
+  box-shadow: 0 0 0 2px var(--tile-glow), 0 10px 22px -6px rgba(0, 0, 0, 0.55) !important;
+}
+
+.interactive-tile-subtle {
+  --tile-border: #7dd3fc;
+  --tile-glow: rgba(14, 165, 233, 0.12);
+  --tile-bg-dark: #13213c;
+  transition: transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.interactive-tile-subtle.tile-amber {
+  --tile-border: #fcd34d;
+  --tile-glow: rgba(245, 158, 11, 0.14);
+}
+
+.interactive-tile-subtle.tile-emerald {
+  --tile-border: #6ee7b7;
+  --tile-glow: rgba(16, 185, 129, 0.14);
+}
+
+.interactive-tile-subtle:hover,
+.interactive-tile-subtle:focus-within,
+html:not(.dark) main .interactive-tile-subtle.bg-white:hover,
+html:not(.dark) main .interactive-tile-subtle.bg-white:focus-within {
+  transform: translateY(-1px);
+  border-color: var(--tile-border) !important;
+  box-shadow: 0 0 0 1.5px var(--tile-glow), 0 5px 12px -4px rgba(15, 23, 42, 0.09) !important;
+}
+
+html.dark main .interactive-tile-subtle:hover,
+html.dark main .interactive-tile-subtle:focus-within {
+  background-color: var(--tile-bg-dark) !important;
+  border-color: var(--tile-border) !important;
+  box-shadow: 0 0 0 1.5px var(--tile-glow), 0 6px 14px -4px rgba(0, 0, 0, 0.45) !important;
+}

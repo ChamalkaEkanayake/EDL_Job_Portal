@@ -238,7 +238,7 @@ export const ApplicantDashboard: React.FC = () => {
             {/* Left: Live Priority Action Bars */}
             <div className="lg:col-span-6 flex flex-col justify-between gap-3">
               {actionRequiredApp && (
-                <div className="rounded-lg border border-amber-200 border-l-4 border-l-amber-500 bg-amber-50/60 p-3.5 flex flex-col justify-between gap-2.5">
+                <div className="interactive-tile-subtle tile-amber rounded-lg border border-amber-200 border-l-4 border-l-amber-500 bg-amber-50/60 p-3.5 flex flex-col justify-between gap-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5 min-w-0">
                       <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
@@ -276,7 +276,7 @@ export const ApplicantDashboard: React.FC = () => {
               )}
 
               {callLetterApp?.callLetter ? (
-                <div className="rounded-lg border border-sky-200 border-l-4 border-l-sky-600 bg-sky-50/60 p-3.5 flex flex-col justify-between gap-2.5">
+                <div className="interactive-tile-subtle rounded-lg border border-sky-200 border-l-4 border-l-sky-600 bg-sky-50/60 p-3.5 flex flex-col justify-between gap-2.5">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 mt-0.5">
                       <Calendar className="w-4 h-4" />
@@ -332,7 +332,7 @@ export const ApplicantDashboard: React.FC = () => {
                   </div>
                 </div>
               ) : approvedApp ? (
-                <div className="rounded-lg border border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-50/60 p-3.5 flex flex-col justify-between gap-2.5">
+                <div className="interactive-tile-subtle tile-emerald rounded-lg border border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-50/60 p-3.5 flex flex-col justify-between gap-2.5">
                   <div className="flex items-start gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                       <CheckCircle2 className="w-4 h-4" />
@@ -352,7 +352,7 @@ export const ApplicantDashboard: React.FC = () => {
                 </div>
               ) : (
                 !actionRequiredApp && (
-                  <div className="rounded-lg border border-slate-200 border-l-4 border-l-sky-600 bg-slate-50/70 p-4 flex items-center justify-between gap-3 h-full">
+                  <div className="interactive-tile-subtle rounded-lg border border-slate-200 border-l-4 border-l-sky-600 bg-slate-50/70 p-4 flex items-center justify-between gap-3 h-full">
                     <div>
                       <h3 className="text-sm font-bold text-slate-900">
                         {t('applicantDash.allTasksUpToDate')}
@@ -375,9 +375,9 @@ export const ApplicantDashboard: React.FC = () => {
             {/* Right: 2x2 Crisp Square Action Tiles */}
             <div className="lg:col-span-6 grid grid-cols-2 gap-3">
               {/* Square Tile 1: Exam & Call Letter */}
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-sky-300 hover:shadow-xs transition p-3.5 flex flex-col justify-between">
+              <div className="group interactive-tile rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white p-3.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <Printer className="w-4 h-4" />
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200/80">
@@ -422,9 +422,9 @@ export const ApplicantDashboard: React.FC = () => {
               </div>
 
               {/* Square Tile 2: Pending Document Uploads */}
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-amber-300 hover:shadow-xs transition p-3.5 flex flex-col justify-between">
+              <div className="group interactive-tile tile-amber rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white p-3.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <UploadCloud className="w-4 h-4" />
                   </div>
                   <span
@@ -457,9 +457,9 @@ export const ApplicantDashboard: React.FC = () => {
               </div>
 
               {/* Square Tile 3: Board Approved Offers */}
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-xs transition p-3.5 flex flex-col justify-between">
+              <div className="group interactive-tile tile-emerald rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white p-3.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   <span className="text-sm font-black px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
@@ -484,9 +484,9 @@ export const ApplicantDashboard: React.FC = () => {
               </div>
 
               {/* Square Tile 4: Profile & Helpdesk */}
-              <div className="rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-xs transition p-3.5 flex flex-col justify-between">
+              <div className="group interactive-tile tile-indigo rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-white p-3.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                     <ShieldCheck className="w-4 h-4" />
                   </div>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/80">
@@ -517,10 +517,10 @@ export const ApplicantDashboard: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
           {/* Stat 1: Applications */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition">
+          <div className="group interactive-tile bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
             <div className="flex items-center justify-between text-slate-500 mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('applicantDash.totalApplications')}</span>
-              <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                 <FileText className="w-4 h-4" />
               </div>
             </div>
@@ -533,12 +533,12 @@ export const ApplicantDashboard: React.FC = () => {
           </div>
 
           {/* Stat 2: Active Stage */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition">
+          <div className="group interactive-tile tile-amber bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
             <div className="flex items-center justify-between text-slate-500 mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                 {t('applicantDash.currentStageTitle')}
               </span>
-              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
@@ -553,12 +553,12 @@ export const ApplicantDashboard: React.FC = () => {
           </div>
 
           {/* Stat 3: Profile Readiness */}
-          <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xs transition">
+          <div className="group interactive-tile tile-emerald bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
             <div className="flex items-center justify-between text-slate-500 mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                 {t('applicantDash.profileCompletenessTitle')}
               </span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
                 <FileCheck2 className="w-4 h-4" />
               </div>
             </div>
@@ -720,7 +720,7 @@ export const ApplicantDashboard: React.FC = () => {
                 {selectedApplication.documentsSubmitted.map((doc) => (
                   <div
                     key={doc}
-                    className="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition"
+                    className="interactive-tile-subtle flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white"
                   >
                     <div className="flex items-center gap-2 truncate">
                       <FileText className="w-4 h-4 text-sky-600 shrink-0" />
@@ -792,7 +792,7 @@ export const ApplicantDashboard: React.FC = () => {
                   {edlNotices.map((notice) => (
                     <div
                       key={notice.id}
-                      className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50/90 transition space-y-2"
+                      className="interactive-tile-subtle p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-white space-y-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <span
@@ -872,9 +872,9 @@ export const ApplicantDashboard: React.FC = () => {
                     return (
                       <div
                         key={item.q}
-                        className={`rounded-xl border transition overflow-hidden ${isOpen
+                        className={`interactive-tile-subtle rounded-xl border overflow-hidden ${isOpen
                           ? 'border-sky-300 bg-sky-50/20 shadow-2xs'
-                          : 'border-slate-200/90 bg-white hover:border-slate-300'
+                          : 'border-slate-200/90 bg-white'
                           }`}
                       >
                         <button

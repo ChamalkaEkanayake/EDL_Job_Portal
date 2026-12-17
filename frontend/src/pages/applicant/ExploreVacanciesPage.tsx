@@ -363,17 +363,17 @@ export const ExploreVacanciesPage: React.FC = () => {
 
             const cardHighlightClass =
               isSaved && isUrgent
-                ? 'border-rose-300 ring-1 ring-rose-200/80 bg-rose-50/15 hover:border-rose-400'
+                ? 'tile-rose border-rose-300 ring-1 ring-rose-200/80 bg-rose-50/15'
                 : isSaved && isClosingSoon
-                  ? 'border-amber-300 ring-1 ring-amber-200/80 bg-amber-50/20 hover:border-amber-400'
+                  ? 'tile-amber border-amber-300 ring-1 ring-amber-200/80 bg-amber-50/20'
                   : isSaved
-                    ? 'border-sky-300/90 hover:border-sky-400'
-                    : 'border-slate-200 hover:border-sky-300';
+                    ? 'border-sky-300/90'
+                    : 'border-slate-200';
 
             return (
               <div
                 key={vac.id}
-                className={`bg-white rounded-2xl border p-5 flex flex-col justify-between hover:shadow-md transition-all group ${cardHighlightClass}`}
+                className={`interactive-tile bg-white rounded-2xl border p-5 flex flex-col justify-between group ${cardHighlightClass}`}
               >
                 <div>
                   {/* Top Badges & Bookmark */}

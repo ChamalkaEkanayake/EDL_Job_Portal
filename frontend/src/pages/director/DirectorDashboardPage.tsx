@@ -201,7 +201,7 @@ export const DirectorDashboardPage: React.FC = () => {
       {/* 2. KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div
-          className={`p-5 rounded-2xl border shadow-2xs ${
+          className={`group interactive-tile tile-purple p-5 rounded-2xl border shadow-2xs ${
             metrics.awaitingBoard > 0
               ? 'bg-purple-50/50 border-purple-200'
               : 'bg-white border-slate-200/90'
@@ -211,7 +211,7 @@ export const DirectorDashboardPage: React.FC = () => {
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('director.awaitingBoard')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Clock className="w-4 h-4" />
             </div>
           </div>
@@ -221,12 +221,12 @@ export const DirectorDashboardPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('director.hrPool')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Award className="w-4 h-4" />
             </div>
           </div>
@@ -234,12 +234,12 @@ export const DirectorDashboardPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-1">{t('director.hrPoolSub')}</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-emerald bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('director.boardApproved')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
@@ -247,12 +247,12 @@ export const DirectorDashboardPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-1">{t('director.boardApprovedSub')}</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-rose bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('director.boardRejected')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <XCircle className="w-4 h-4" />
             </div>
           </div>
@@ -365,7 +365,7 @@ export const DirectorDashboardPage: React.FC = () => {
                 return (
                   <div
                     key={app.id}
-                    className="p-4 rounded-2xl border border-slate-200/90 bg-slate-50/60 hover:bg-slate-50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="interactive-tile-subtle p-4 rounded-2xl border border-slate-200/90 bg-slate-50/60 hover:bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">

@@ -391,10 +391,10 @@ export const CandidateSupportPage: React.FC = () => {
                 return (
                   <div
                     key={ticket.id}
-                    className={`bg-white rounded-2xl border p-5 shadow-2xs space-y-3 transition ${
+                    className={`interactive-tile-subtle bg-white rounded-2xl border p-5 shadow-2xs space-y-3 ${
                       isHighlighted
                         ? 'border-sky-400 ring-2 ring-sky-200/80'
-                        : 'border-slate-200 hover:border-slate-300'
+                        : 'border-slate-200'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
