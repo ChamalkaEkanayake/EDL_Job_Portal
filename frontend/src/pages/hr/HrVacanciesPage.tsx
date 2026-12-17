@@ -257,12 +257,12 @@ export const HrVacanciesPage: React.FC = () => {
 
       {/* 2. Stat Counts Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+        <div className="interactive-tile bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-slate-500 block">{t('hr.vacancies.totalVacancies')}</span>
           <span className="text-2xl font-black text-slate-900 mt-1 block">{vacancies.length}</span>
           <span className="text-[11px] text-slate-400">{t('hr.vacancies.allCycles')}</span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+        <div className="interactive-tile tile-emerald bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-emerald-600 block">
             {t('hr.vacancies.publishedActive')}
           </span>
@@ -271,12 +271,12 @@ export const HrVacanciesPage: React.FC = () => {
             {t('hr.vacancies.totalOpenPosts', { count: totalPosts })}
           </span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+        <div className="interactive-tile tile-amber bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-amber-600 block">{t('hr.vacancies.draftPending')}</span>
           <span className="text-2xl font-black text-amber-600 mt-1 block">{draftCount}</span>
           <span className="text-[11px] text-amber-600">{t('hr.vacancies.awaitingGazette')}</span>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+        <div className="interactive-tile tile-slate bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-slate-500 block">{t('hr.vacancies.closedPast')}</span>
           <span className="text-2xl font-black text-slate-600 mt-1 block">{closedCount}</span>
           <span className="text-[11px] text-slate-400">{t('hr.vacancies.intakeEnded')}</span>

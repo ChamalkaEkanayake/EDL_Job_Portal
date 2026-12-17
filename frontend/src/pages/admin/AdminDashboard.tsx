@@ -249,12 +249,12 @@ export const AdminDashboard: React.FC = () => {
 
       {/* 2. Top 4 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.dash.kpiAccountsTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -270,12 +270,12 @@ export const AdminDashboard: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-indigo bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.dash.kpiDivisionsTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
@@ -288,12 +288,12 @@ export const AdminDashboard: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-emerald bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.dash.kpiVacanciesTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
@@ -303,12 +303,12 @@ export const AdminDashboard: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-amber bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.dash.kpiAuditTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <ShieldAlert className="w-4 h-4" />
             </div>
           </div>
@@ -427,7 +427,7 @@ export const AdminDashboard: React.FC = () => {
               <span>{t('admin.dash.servicesTitle')}</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+              <div className="interactive-tile-subtle tile-emerald p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
                 <span className="text-slate-600 font-medium flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-emerald-600" />
                   {t('admin.dash.portalModeLabel')}
@@ -444,7 +444,7 @@ export const AdminDashboard: React.FC = () => {
                     : t('admin.dash.modeOnline')}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+              <div className="interactive-tile-subtle p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
                 <span className="text-slate-600 font-medium flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-sky-600" />
                   {t('admin.dash.maxPdfLabel')}

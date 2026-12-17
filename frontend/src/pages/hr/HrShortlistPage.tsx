@@ -285,7 +285,7 @@ export const HrShortlistPage: React.FC = () => {
 
       {/* 2. Controls & Summary Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+        <div className="interactive-tile bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-slate-500 block">{t('hr.shortlist.qualifiedPool')}</span>
           <span className="text-2xl font-black text-slate-900 mt-1 block">
             {eligibleCandidates.length}
@@ -293,7 +293,7 @@ export const HrShortlistPage: React.FC = () => {
           <span className="text-[11px] text-slate-400">{t('hr.shortlist.metCriteria')}</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+        <div className="interactive-tile tile-purple bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-purple-600 block">
             {t('hr.shortlist.admissionsIssued')}
           </span>
@@ -303,7 +303,7 @@ export const HrShortlistPage: React.FC = () => {
           <span className="text-[11px] text-purple-600 font-semibold">{t('hr.shortlist.examsInterviewsSet')}</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+        <div className="interactive-tile bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-sky-600 block">{t('hr.shortlist.atDirectorBoard')}</span>
           <span className="text-2xl font-black text-sky-700 mt-1 block">
             {applications.filter((a) => a.status === 'Forwarded to Director Board').length}
@@ -311,7 +311,7 @@ export const HrShortlistPage: React.FC = () => {
           <span className="text-[11px] text-sky-600">{t('hr.shortlist.pendingRatification')}</span>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
+        <div className="interactive-tile tile-emerald bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold uppercase text-emerald-600 block">{t('hr.shortlist.boardConfirmed')}</span>
           <span className="text-2xl font-black text-emerald-700 mt-1 block">
             {applications.filter((a) => a.status === 'Approved').length}

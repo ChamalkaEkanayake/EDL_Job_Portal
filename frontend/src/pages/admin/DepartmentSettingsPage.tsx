@@ -430,12 +430,12 @@ export const DepartmentSettingsPage: React.FC = () => {
 
       {/* 2. Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.settings.cardTotalTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
@@ -443,12 +443,12 @@ export const DepartmentSettingsPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.settings.cardTotalSub')}</p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-emerald bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.settings.cardActiveTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
@@ -456,12 +456,12 @@ export const DepartmentSettingsPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.settings.cardActiveSub')}</p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-slate bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.settings.cardInactiveTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Power className="w-4 h-4" />
             </div>
           </div>
@@ -469,12 +469,12 @@ export const DepartmentSettingsPage: React.FC = () => {
           <p className="text-[11px] text-slate-500 mt-0.5">{t('admin.settings.cardInactiveSub')}</p>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="group interactive-tile tile-indigo bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               {t('admin.settings.cardVacanciesTitle')}
             </span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
@@ -599,8 +599,8 @@ export const DepartmentSettingsPage: React.FC = () => {
             return (
               <div
                 key={dept.id}
-                className={`bg-white rounded-2xl border p-5 shadow-2xs flex flex-col justify-between gap-4 transition ${
-                  isActive ? 'border-slate-200/90 hover:border-sky-300' : 'border-slate-200 opacity-75 bg-slate-50/50'
+                className={`interactive-tile bg-white rounded-2xl border p-5 shadow-2xs flex flex-col justify-between gap-4 ${
+                  isActive ? 'border-slate-200/90' : 'tile-slate border-slate-200 opacity-75 bg-slate-50/50'
                 }`}
               >
                 <div className="space-y-3">
