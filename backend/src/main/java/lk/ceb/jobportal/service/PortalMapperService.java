@@ -27,6 +27,7 @@ public class PortalMapperService {
     private final NotificationRepository notificationRepository;
     private final CandidateProfileRepository candidateProfileRepository;
     private final FcmPushService fcmPushService;
+    private final PortalEventBroadcaster eventBroadcaster;
 
     public VacancyDto toVacancyDto(VacancyEntity v) {
         return new VacancyDto(
@@ -319,6 +320,8 @@ public class PortalMapperService {
                 .isRead(false)
                 .createdAt(LocalDateTime.now())
                 .build());
+
+        eventBroadcaster.publish(saved.getTargetRole(), saved.getTargetEmail());
 
         try {
             fcmPushService.sendPush(new SendPushRequest(

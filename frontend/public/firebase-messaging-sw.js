@@ -14,18 +14,21 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// Handle data-only background messages; notification-payload messages are shown automatically by FCM
+// Data-only messages are rendered here so every push is branded "EDL Job Portal" with the logo.
 messaging.onBackgroundMessage((payload) => {
-  if (payload.notification) return;
+  const data = payload.data || {};
+  const heading = data.title || payload.notification?.title || 'New notification';
+  const detail = data.body || payload.notification?.body || '';
+  const actionPath = data.actionPath || '/applicant/dashboard';
 
-  const title = payload.data?.title || 'EDL Job Portal';
-  const body = payload.data?.body || 'You have a new recruitment notification.';
-  const actionPath = payload.data?.actionPath || '/applicant/dashboard';
-
-  self.registration.showNotification(title, {
-    body,
-    icon: '/favicon.svg',
-    badge: '/favicon.svg',
+  self.registration.showNotification('EDL Job Portal', {
+    body: detail ? `${heading}\n${detail}` : heading,
+    icon: '/push-icon.png',
+    badge: '/push-badge.png',
+    tag: `edl-${actionPath}-${heading}`.slice(0, 120),
+    renotify: true,
+    timestamp: Date.now(),
+    lang: 'en',
     data: { actionPath },
   });
 });
