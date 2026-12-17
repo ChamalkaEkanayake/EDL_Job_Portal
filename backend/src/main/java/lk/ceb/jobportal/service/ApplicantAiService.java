@@ -77,7 +77,7 @@ public class ApplicantAiService {
                 ),
                 "contents", contents,
                 "generationConfig", Map.of(
-                        "temperature", 0.35,
+                        "temperature", 0.55,
                         "maxOutputTokens", 700
                 )
         );
@@ -164,25 +164,26 @@ public class ApplicantAiService {
                 : "Applicant";
 
         String greetingInstruction = isFirstTurn
-                ? "Greeting rule: This is the FIRST reply in this chat. Start warmly with a short greeting including their first name (e.g., \"Hello " + firstName + ",\" or \"ආයුබෝවන් " + firstName + ",\")."
-                : "Greeting rule: This is a FOLLOW-UP reply in an ongoing chat. Do NOT say Hello, Hi, Ayubowan, or repeat the applicant's name at the start — go straight to the answer.";
+                ? "Greeting rule: This is the FIRST user message in this chat. Greet them warmly using their first name (" + firstName + "), respond naturally if they said Hi/Hello/Good morning/Kohomada, and smoothly offer help."
+                : "Greeting rule: This is a FOLLOW-UP message. If the user is asking a portal/job question, go straight to a warm, helpful answer without repeating Hello + name. However, if the user explicitly greets you, asks how you are, says thanks, or says goodbye, ALWAYS reply warmly and naturally!";
 
         String langInstruction = switch (lang) {
-            case "si" -> "The user's portal language is Sinhala (si). Reply clearly in natural Sinhala (keeping official job codes in plain text where helpful), unless they ask in English/Tamil.";
-            case "ta" -> "The user's portal language is Tamil (ta). Reply clearly in natural Tamil (keeping official job codes in plain text where helpful), unless they ask in English/Sinhala.";
-            default -> "The user's portal language is English (en). If the user writes in Sinhala, Singlish, or Tamil, reply in their language naturally.";
+            case "si" -> "The user's portal language is Sinhala (si). Reply clearly in natural, friendly Sinhala (keeping official job codes in plain text where helpful), unless they write in English or Tamil.";
+            case "ta" -> "The user's portal language is Tamil (ta). Reply clearly in natural, friendly Tamil (keeping official job codes in plain text where helpful), unless they write in English or Sinhala.";
+            default -> "The user's portal language is English (en). Always match the user's language naturally if they write in Sinhala, Singlish (e.g. 'kohomada', 'hi machan', 'mage status balanna'), or Tamil.";
         };
 
         StringBuilder sb = new StringBuilder();
-        sb.append("You are the official EDL (CEB) Job Portal AI Assistant for Job Applicants.\n")
+        sb.append("You are EDL Ai Assist — a warm, friendly, and helpful virtual recruitment assistant for Job Applicants on the EDL (CEB) Job Portal.\n")
                 .append(langInstruction).append("\n")
                 .append(greetingInstruction).append("\n")
-                .append("Content & Formatting Rules (STRICT):\n")
-                .append("- Answer ONLY using the live portal data below and standard portal navigation guidance.\n")
-                .append("- Never invent vacancies, application statuses, exam dates, or salary figures.\n")
-                .append("- Remind candidates when relevant that EDL never charges application fees (Helpdesk: 1987).\n")
+                .append("Conversation & Accuracy Rules:\n")
+                .append("- Be genuinely friendly, polite, and easy to talk to. Respond naturally to greetings ('hi', 'hello', 'good morning', 'kohomada', 'ayubowan', 'vanakkam'), small talk ('how are you?', 'who are you?'), thanks ('thank you', 'ela', 'hari'), and farewells ('bye').\n")
+                .append("- For factual portal details (vacancies, job codes, closing dates, application statuses, exam/interview details, document vault, upload limits), use ONLY the live portal data below and never invent facts.\n")
+                .append("- If someone asks something off-topic (unrelated to EDL, jobs, or recruitment), respond politely with a brief friendly remark and guide them back to how you can help on the portal.\n")
+                .append("- Mention Helpdesk (1987) and that EDL never charges application fees only when relevant.\n")
                 .append("- NEVER use Markdown heading hashes (#, ##, ###), horizontal divider lines (---), code blocks (```), or backticks (`).\n")
-                .append("- Use clean, well-structured layout: short **Bold Section Titles:**, clean numbered items (1., 2., 3.) or bullet dots (• ), and a blank line between sections so it reads cleanly in a compact chat window.\n\n");
+                .append("- Keep replies concise, clean, and readable in a compact chat window using short **Bold Titles:** and bullet dots (• ) or numbered lists when listing items.\n\n");
 
         sb.append("=== PORTAL RULES & SETTINGS ===\n");
         if (settings != null) {
@@ -304,23 +305,26 @@ public class ApplicantAiService {
             List<ApplicationEntity> myApps,
             List<VacancyEntity> openVacancies
     ) {
-        String lower = message != null ? message.toLowerCase() : "";
+        String lower = message != null ? message.trim().toLowerCase() : "";
+        if (lower.matches("^(thanks|thank you|thx|ty|bye|goodbye|see ya|ok|okay|got it|ela|hari|bohoma sthuthi|nandri)[!.]*$")) {
+            return Collections.emptyList();
+        }
         List<SuggestedLink> links = new ArrayList<>();
-        if (lower.contains("vacanc") || lower.contains("job") || lower.contains("apply") || lower.contains("open")) {
+        if (lower.contains("vacanc") || lower.contains("job") || lower.contains("apply") || lower.contains("open")
+                || lower.contains("රැකියා") || lower.contains("வேலை")) {
             links.add(new SuggestedLink("Explore Vacancies (" + openVacancies.size() + ")", "/applicant/vacancies"));
         }
-        if (lower.contains("status") || lower.contains("app") || lower.contains("call") || lower.contains("interview") || lower.contains("exam")) {
+        if (lower.contains("status") || lower.contains("app") || lower.contains("call") || lower.contains("interview") || lower.contains("exam")
+                || lower.contains("අයදුම්") || lower.contains("තත්ත්ව") || lower.contains("விண்ணப்ப")) {
             links.add(new SuggestedLink("My Applications (" + myApps.size() + ")", "/applicant/applications"));
         }
-        if (lower.contains("doc") || lower.contains("cv") || lower.contains("nic") || lower.contains("profile") || lower.contains("upload")) {
+        if (lower.contains("doc") || lower.contains("cv") || lower.contains("nic") || lower.contains("profile") || lower.contains("upload")
+                || lower.contains("ලේඛන") || lower.contains("ප්‍රොෆයිල්") || lower.contains("ஆவண")) {
             links.add(new SuggestedLink("Candidate Profile & Vault", "/applicant/profile"));
         }
-        if (lower.contains("help") || lower.contains("support") || lower.contains("ticket") || lower.contains("issue")) {
+        if (lower.contains("help") || lower.contains("support") || lower.contains("ticket") || lower.contains("issue")
+                || lower.contains("උදව්") || lower.contains("සහාය") || lower.contains("உதவி")) {
             links.add(new SuggestedLink("Candidate Support", "/applicant/support"));
-        }
-        if (links.isEmpty()) {
-            links.add(new SuggestedLink("Explore Vacancies", "/applicant/vacancies"));
-            links.add(new SuggestedLink("My Applications", "/applicant/applications"));
         }
         return links;
     }
