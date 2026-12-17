@@ -45,6 +45,7 @@ import {
   PORTAL_DATA_SYNCED_EVENT,
   NOTIFICATIONS_UPDATED_EVENT,
 } from '../../utils/portalStorage';
+import { startPortalRealtime } from '../../utils/realtimeClient';
 import type { UserRole } from '../../types';
 
 interface NavItem {
@@ -141,18 +142,46 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   }, []);
 
   useEffect(() => {
+    if (!currentUser?.email) return;
+    return startPortalRealtime();
+  }, [currentUser?.email]);
+
+  const seenNotifIdsRef = React.useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    seenNotifIdsRef.current = null;
+  }, [currentUser?.email]);
+
+  useEffect(() => {
     const refreshNotifState = () => {
       if (currentUser?.role === 'APPLICANT' && currentUser?.email) {
         syncSavedVacancyDeadlineNotifications(currentUser.email);
       }
       const prefs = getNotificationPreferences(currentUser?.email);
       setNotifsEnabled(prefs.enabled);
-      setUnreadCount(
-        prefs.enabled
-          ? getNotificationsForUser(currentUser?.role, currentUser?.email).filter((n) => !n.isRead)
-            .length
-          : 0
-      );
+      const mine = getNotificationsForUser(currentUser?.role, currentUser?.email);
+      setUnreadCount(prefs.enabled ? mine.filter((n) => !n.isRead).length : 0);
+
+      // Real-time in-app toast for notifications that arrived after the first load
+      if (isPortalHydrated()) {
+        if (seenNotifIdsRef.current === null) {
+          seenNotifIdsRef.current = new Set(mine.map((n) => n.id));
+        } else if (prefs.enabled) {
+          const seen = seenNotifIdsRef.current;
+          const fresh = mine.filter((n) => !seen.has(n.id) && !n.isRead);
+          mine.forEach((n) => seen.add(n.id));
+          if (fresh.length > 0) {
+            const latest = fresh[0];
+            setForegroundPushToast({
+              title: latest.title,
+              body: fresh.length > 1 ? `+${fresh.length - 1} more new notification(s)` : latest.statusTag,
+              actionPath: latest.actionPath || '/',
+            });
+          }
+        } else {
+          mine.forEach((n) => seenNotifIdsRef.current?.add(n.id));
+        }
+      }
     };
     refreshNotifState();
     window.addEventListener(PORTAL_DATA_SYNCED_EVENT, refreshNotifState);
@@ -554,9 +583,11 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
       {/* Live Foreground FCM Push Toast */}
       {foregroundPushToast && (
         <div className="fixed bottom-4 right-4 z-50 max-w-sm w-full bg-white rounded-2xl shadow-xl border border-sky-200 p-4 flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
-            <Bell className="w-4 h-4" />
-          </div>
+          <img
+            src="/push-icon.png"
+            alt="EDL Job Portal"
+            className="w-9 h-9 rounded-xl border border-sky-200 shrink-0 object-cover"
+          />
           <button
             type="button"
             onClick={() => {
@@ -566,6 +597,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             }}
             className="flex-1 text-left min-w-0 cursor-pointer"
           >
+            <p className="text-[10px] font-bold uppercase tracking-wide text-sky-600">EDL Job Portal</p>
             <p className="text-xs font-bold text-slate-900 line-clamp-1">
               {foregroundPushToast.title}
             </p>

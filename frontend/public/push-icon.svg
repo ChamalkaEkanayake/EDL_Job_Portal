@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+  <defs>
+    <linearGradient id="favBlue" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#002b6b" />
+    </linearGradient>
+    <linearGradient id="favGold" x1="20%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#fcd34d" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <clipPath id="favClip">
+      <circle cx="32" cy="32" r="28" />
+    </clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#ffffff" />
+  <circle cx="32" cy="32" r="30" fill="none" stroke="#e0f2fe" stroke-width="1" />
+  <g clip-path="url(#favClip)">
+    <rect x="0" y="0" width="64" height="64" fill="url(#favGold)" />
+    <path d="M 0,0 L 42,0 L 29,25 L 43,25 L 21,64 L 0,64 Z" fill="url(#favBlue)" />
+    <path d="M 41,2 C 43,2 44,3 43,5 L 32,26 L 46,26 C 48,26 49,28 48,30 L 23,62 C 21,64 19,62 20,60 L 31,34 L 18,34 C 16,34 15,31 17,29 L 39,3 C 40,2 40,2 41,2 Z" fill="#ffffff" />
+  </g>
+</svg>

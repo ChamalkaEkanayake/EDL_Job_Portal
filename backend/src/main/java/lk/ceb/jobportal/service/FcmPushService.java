@@ -5,7 +5,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingException;
 import com.google.firebase.messaging.Message;
 import com.google.firebase.messaging.MessagingErrorCode;
-import com.google.firebase.messaging.Notification;
+import com.google.firebase.messaging.WebpushConfig;
 import lk.ceb.jobportal.dto.PushDtos.*;
 import lk.ceb.jobportal.entity.FcmTokenEntity;
 import lk.ceb.jobportal.repository.FcmTokenRepository;
@@ -90,15 +90,16 @@ public class FcmPushService {
         for (FcmTokenEntity target : targets) {
             Message msg = Message.builder()
                     .setToken(target.getToken())
-                    .setNotification(Notification.builder()
-                            .setTitle(request.title())
-                            .setBody(request.body())
-                            .build())
+                    // Data-only message: the service worker renders a branded "EDL Job Portal" notification
                     .putAllData(Map.of(
                             "title", request.title(),
                             "body", request.body(),
                             "actionPath", actionPath
                     ))
+                    .setWebpushConfig(WebpushConfig.builder()
+                            .putHeader("Urgency", "high")
+                            .putHeader("TTL", "86400")
+                            .build())
                     .build();
 
             try {
