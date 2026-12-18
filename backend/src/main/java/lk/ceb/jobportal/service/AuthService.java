@@ -4,11 +4,13 @@ import lk.ceb.jobportal.dto.AuthDtos.*;
 import lk.ceb.jobportal.entity.AuditLogEntity;
 import lk.ceb.jobportal.entity.CandidateProfileEntity;
 import lk.ceb.jobportal.entity.CandidateVaultDocumentEntity;
+import lk.ceb.jobportal.entity.EmailVerificationOtpEntity;
 import lk.ceb.jobportal.entity.PortalSettingsEntity;
 import lk.ceb.jobportal.entity.UserEntity;
 import lk.ceb.jobportal.entity.UserRole;
 import lk.ceb.jobportal.repository.AuditLogRepository;
 import lk.ceb.jobportal.repository.CandidateProfileRepository;
+import lk.ceb.jobportal.repository.EmailVerificationOtpRepository;
 import lk.ceb.jobportal.repository.PortalSettingsRepository;
 import lk.ceb.jobportal.repository.UserRepository;
 import lk.ceb.jobportal.security.CustomUserDetailsService;
@@ -21,21 +23,31 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
+    private static final int OTP_EXPIRY_MINUTES = 10;
+    private static final int OTP_RESEND_COOLDOWN_SECONDS = 30;
+    private static final int MAX_OTP_ATTEMPTS = 5;
+    private static final SecureRandom OTP_RANDOM = new SecureRandom();
+
     private final UserRepository userRepository;
     private final CandidateProfileRepository candidateProfileRepository;
+    private final EmailVerificationOtpRepository otpRepository;
     private final PortalSettingsRepository portalSettingsRepository;
     private final AuditLogRepository auditLogRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
+    private final EmailService emailService;
 
     @Transactional
     public AuthResponse login(LoginRequest request, String clientIp) {
@@ -101,20 +113,8 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse register(RegisterRequest request, String clientIp) {
-        PortalSettingsEntity settings = portalSettingsRepository.findById(1L).orElse(null);
-        if (settings != null && Boolean.TRUE.equals(settings.getMaintenanceMode())) {
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "The CEB Job Portal is currently undergoing scheduled maintenance."
-            );
-        }
-        if (settings != null && Boolean.FALSE.equals(settings.getAllowApplicantRegistration())) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "External applicant registration is currently closed by the System Administrator."
-            );
-        }
+    public SendRegistrationOtpResponse sendRegistrationOtp(SendRegistrationOtpRequest request) {
+        ensureRegistrationOpen();
 
         String cleanEmail = request.email().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(cleanEmail)) {
@@ -123,6 +123,121 @@ public class AuthService {
                     "An account with this email already exists. Please sign in instead."
             );
         }
+
+        LocalDateTime now = LocalDateTime.now();
+        EmailVerificationOtpEntity existing = otpRepository.findByEmailIgnoreCase(cleanEmail).orElse(null);
+        if (existing != null && existing.getLastSentAt() != null) {
+            long secondsSinceLast = Duration.between(existing.getLastSentAt(), now).getSeconds();
+            if (secondsSinceLast < OTP_RESEND_COOLDOWN_SECONDS) {
+                long remaining = OTP_RESEND_COOLDOWN_SECONDS - Math.max(0, secondsSinceLast);
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "Please wait " + remaining + " second(s) before requesting a new verification code."
+                );
+            }
+        }
+
+        String otp = String.format("%06d", OTP_RANDOM.nextInt(1_000_000));
+        EmailVerificationOtpEntity record = existing != null ? existing : new EmailVerificationOtpEntity();
+        record.setEmail(cleanEmail);
+        record.setOtpHash(passwordEncoder.encode(otp));
+        record.setExpiresAt(now.plusMinutes(OTP_EXPIRY_MINUTES));
+        record.setAttempts(0);
+        record.setVerified(false);
+        record.setVerificationToken(null);
+        record.setLastSentAt(now);
+        otpRepository.save(record);
+
+        emailService.sendRegistrationOtpEmail(cleanEmail, otp, OTP_EXPIRY_MINUTES);
+
+        return new SendRegistrationOtpResponse(
+                cleanEmail,
+                OTP_EXPIRY_MINUTES * 60,
+                OTP_RESEND_COOLDOWN_SECONDS,
+                "A 6-digit verification code has been sent to " + cleanEmail + "."
+        );
+    }
+
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public VerifyRegistrationOtpResponse verifyRegistrationOtp(VerifyRegistrationOtpRequest request) {
+        ensureRegistrationOpen();
+
+        String cleanEmail = request.email().trim().toLowerCase();
+        EmailVerificationOtpEntity record = otpRepository.findByEmailIgnoreCase(cleanEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Please request a 6-digit verification code for this email first."
+                ));
+
+        LocalDateTime now = LocalDateTime.now();
+        if (record.getExpiresAt().isBefore(now)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "This verification code has expired. Please request a new code."
+            );
+        }
+
+        if (record.getAttempts() >= MAX_OTP_ATTEMPTS) {
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many incorrect attempts. Please request a new verification code."
+            );
+        }
+
+        if (!passwordEncoder.matches(request.otp().trim(), record.getOtpHash())) {
+            int nextAttempts = record.getAttempts() + 1;
+            record.setAttempts(nextAttempts);
+            otpRepository.save(record);
+
+            int remaining = MAX_OTP_ATTEMPTS - nextAttempts;
+            String msg = remaining > 0
+                    ? "Incorrect verification code. " + remaining + " attempt(s) remaining."
+                    : "Too many incorrect attempts. Please request a new verification code.";
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, msg);
+        }
+
+        String token = UUID.randomUUID().toString();
+        record.setVerified(true);
+        record.setVerificationToken(token);
+        record.setExpiresAt(now.plusMinutes(30));
+        otpRepository.save(record);
+
+        return new VerifyRegistrationOtpResponse(
+                true,
+                token,
+                "Email verified successfully. You can now complete your account details."
+        );
+    }
+
+    @Transactional
+    public AuthResponse register(RegisterRequest request, String clientIp) {
+        ensureRegistrationOpen();
+
+        String cleanEmail = request.email().trim().toLowerCase();
+        if (userRepository.existsByEmailIgnoreCase(cleanEmail)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "An account with this email already exists. Please sign in instead."
+            );
+        }
+
+        EmailVerificationOtpEntity otpRecord = otpRepository.findByEmailIgnoreCase(cleanEmail)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Please verify your email address with a 6-digit OTP code first."
+                ));
+
+        if (!Boolean.TRUE.equals(otpRecord.getVerified())
+                || otpRecord.getVerificationToken() == null
+                || !otpRecord.getVerificationToken().equals(request.verificationToken().trim())
+                || otpRecord.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Your email verification session is invalid or expired. Please verify your email again."
+            );
+        }
+
+        otpRepository.deleteByEmailIgnoreCase(cleanEmail);
 
         UserEntity savedUser = userRepository.save(UserEntity.builder()
                 .name(request.fullName().trim())
@@ -177,6 +292,22 @@ public class AuthService {
         UserEntity user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         return toDto(user);
+    }
+
+    private void ensureRegistrationOpen() {
+        PortalSettingsEntity settings = portalSettingsRepository.findById(1L).orElse(null);
+        if (settings != null && Boolean.TRUE.equals(settings.getMaintenanceMode())) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "The CEB Job Portal is currently undergoing scheduled maintenance."
+            );
+        }
+        if (settings != null && Boolean.FALSE.equals(settings.getAllowApplicantRegistration())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "External applicant registration is currently closed by the System Administrator."
+            );
+        }
     }
 
     private UserSummaryDto toDto(UserEntity user) {

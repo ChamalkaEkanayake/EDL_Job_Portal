@@ -25,6 +25,20 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request, servletRequest.getRemoteAddr()));
     }
 
+    @PostMapping("/send-registration-otp")
+    public ResponseEntity<SendRegistrationOtpResponse> sendRegistrationOtp(
+            @Valid @RequestBody SendRegistrationOtpRequest request
+    ) {
+        return ResponseEntity.ok(authService.sendRegistrationOtp(request));
+    }
+
+    @PostMapping("/verify-registration-otp")
+    public ResponseEntity<VerifyRegistrationOtpResponse> verifyRegistrationOtp(
+            @Valid @RequestBody VerifyRegistrationOtpRequest request
+    ) {
+        return ResponseEntity.ok(authService.verifyRegistrationOtp(request));
+    }
+
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(
             @Valid @RequestBody RegisterRequest request,

@@ -8,10 +8,12 @@ import lk.ceb.jobportal.repository.NotificationTemplateRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.HtmlUtils;
 
 import java.nio.charset.StandardCharsets;
@@ -147,6 +149,51 @@ public class EmailService {
         }
     }
 
+    public void sendRegistrationOtpEmail(String recipientEmail, String otpCode, int expiryMinutes) {
+        if (!isConfigured()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Email verification is unavailable because Gmail SMTP is not configured on the server."
+            );
+        }
+
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (mailSender == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Email sender service is currently unavailable."
+            );
+        }
+
+        String subject = "EDL Job Portal — Your 6-Digit Email Verification Code: " + otpCode;
+        String plainText = String.format(
+                "EDL Job & Recruitment Portal — Email Verification%n%n"
+                        + "Your 6-digit verification code is: %s%n%n"
+                        + "Enter this code on the registration page to verify your email address (%s).%n"
+                        + "This code expires in %d minutes. Do not share this code with anyone.%n",
+                otpCode, recipientEmail, expiryMinutes
+        );
+        String html = buildRegistrationOtpHtml(recipientEmail, otpCode, expiryMinutes);
+
+        try {
+            MimeMessage mime = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mime, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(new InternetAddress(resolveFromAddress(), senderName, StandardCharsets.UTF_8.name()));
+            helper.setTo(recipientEmail.trim());
+            helper.setSubject(subject);
+            helper.setText(plainText, html);
+
+            mailSender.send(mime);
+            log.info("Registration OTP email sent to {}.", recipientEmail);
+        } catch (Exception ex) {
+            log.error("Failed to send registration OTP email to {}: {}", recipientEmail, ex.getMessage());
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Failed to deliver verification code via email. Please double-check the email address and try again."
+            );
+        }
+    }
+
     private String resolveFromAddress() {
         return (customFromAddress != null && !customFromAddress.isBlank())
                 ? customFromAddress.trim()
@@ -216,5 +263,46 @@ public class EmailService {
                 HtmlUtils.htmlEscape(vars.get("remark")),
                 escapedFooter
         );
+    }
+
+    private static String buildRegistrationOtpHtml(String email, String otpCode, int expiryMinutes) {
+        String spacedOtp = HtmlUtils.htmlEscape(otpCode);
+        String escapedEmail = HtmlUtils.htmlEscape(email);
+        return """
+                <!DOCTYPE html>
+                <html lang="en">
+                <body style="margin:0;padding:24px;background-color:#eef3f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
+                  <table role="presentation" width="100%%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;">
+                    <tr>
+                      <td style="background:linear-gradient(135deg,#0c2b4d,#0369a1);padding:24px 28px;color:#ffffff;">
+                        <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:0.85;">EDL Job &amp; Recruitment Portal</div>
+                        <h1 style="margin:6px 0 0;font-size:20px;font-weight:700;color:#ffffff;">Verify Your Email Address</h1>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:28px;">
+                        <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#334155;">
+                          Use the 6-digit verification code below to verify <strong>%s</strong> and continue creating your applicant account:
+                        </p>
+                        <div style="margin:22px 0;padding:18px 20px;background:#f0f9ff;border:1.5px dashed #38bdf8;border-radius:14px;text-align:center;">
+                          <div style="font-size:34px;font-weight:800;letter-spacing:10px;color:#0c4a6e;font-family:'Courier New',Courier,monospace;">%s</div>
+                        </div>
+                        <p style="margin:0 0 8px;font-size:13px;color:#475569;line-height:1.5;">
+                          This verification code will expire in <strong>%d minutes</strong>.
+                        </p>
+                        <p style="margin:0;font-size:12px;color:#64748b;line-height:1.5;">
+                          If you did not request to register on the EDL Job Portal, you can safely ignore this email.
+                        </p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="padding:14px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;">
+                        Recruitment &amp; Selection Directorate • Electricity Distribution Lanka (EDL)
+                      </td>
+                    </tr>
+                  </table>
+                </body>
+                </html>
+                """.formatted(escapedEmail, spacedOtp, expiryMinutes);
     }
 }

@@ -43,7 +43,15 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/health", "/api/auth/login", "/api/auth/register", "/api/push/**", "/error").permitAll()
+                        .requestMatchers(
+                                "/api/health",
+                                "/api/auth/login",
+                                "/api/auth/register",
+                                "/api/auth/send-registration-otp",
+                                "/api/auth/verify-registration-otp",
+                                "/api/push/**",
+                                "/error"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/vacancies", "/api/vacancies/published", "/api/portal/settings", "/api/public/**").permitAll()
                         .anyRequest().authenticated()
                 )
