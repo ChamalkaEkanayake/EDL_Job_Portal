@@ -490,6 +490,36 @@ export async function removeAvatarFromBackend(): Promise<void> {
   await apiClient.delete('/api/profile/avatar');
 }
 
+export interface DeleteAccountResult {
+  message: string;
+  deletedApplications: number;
+  deletedSavedVacancies: number;
+  deletedSupportTickets: number;
+  deletedNotifications: number;
+}
+
+export async function deleteAccountFromBackend(email?: string): Promise<DeleteAccountResult> {
+  const res = await apiClient.delete<DeleteAccountResult>('/api/profile/account');
+
+  // Clear per-user browser preferences and push registration cache
+  try {
+    const clean = email?.trim().toLowerCase();
+    if (clean) {
+      localStorage.removeItem(`${STORAGE_KEYS.NOTIFICATION_PREFERENCES}_${clean}`);
+      localStorage.removeItem(`${STORAGE_KEYS.DISMISSED_DEADLINE_NOTIFS}_${clean}`);
+    }
+    localStorage.removeItem('edl_fcm_browser_token');
+    localStorage.removeItem('edl_fcm_browser_email');
+    localStorage.removeItem('edl_fcm_disabled');
+    localStorage.removeItem('edl_default_landing_APPLICANT');
+    localStorage.removeItem('ceb_default_landing_APPLICANT');
+  } catch {
+    // Ignore storage cleanup errors
+  }
+
+  return res.data;
+}
+
 // ==========================================
 // USERS, DEPARTMENTS, SETTINGS, TEMPLATES, AUDIT
 // ==========================================

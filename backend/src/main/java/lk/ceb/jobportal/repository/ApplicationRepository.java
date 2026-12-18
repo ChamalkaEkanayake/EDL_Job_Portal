@@ -8,5 +8,6 @@ import java.util.List;
 public interface ApplicationRepository extends JpaRepository<ApplicationEntity, Long> {
     List<ApplicationEntity> findAllByOrderByAppliedDateDescIdDesc();
     List<ApplicationEntity> findByCandidateEmailIgnoreCaseOrderByAppliedDateDescIdDesc(String email);
+    List<ApplicationEntity> findDistinctByApplicantUserIdOrCandidateEmailIgnoreCase(Long applicantUserId, String email);
     boolean existsByVacancyIdAndCandidateEmailIgnoreCase(Long vacancyId, String email);
 }

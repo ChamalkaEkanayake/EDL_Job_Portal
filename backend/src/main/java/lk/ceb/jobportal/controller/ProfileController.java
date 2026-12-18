@@ -1,12 +1,19 @@
 package lk.ceb.jobportal.controller;
 
+import jakarta.persistence.EntityManager;
 import lk.ceb.jobportal.dto.PortalDtos.CandidateProfileDto;
 import lk.ceb.jobportal.dto.PortalDtos.ChangePasswordRequest;
 import lk.ceb.jobportal.dto.PortalDtos.CvParseResponse;
 import lk.ceb.jobportal.entity.*;
+import lk.ceb.jobportal.repository.ApplicationRepository;
 import lk.ceb.jobportal.repository.CandidateProfileRepository;
+import lk.ceb.jobportal.repository.FcmTokenRepository;
+import lk.ceb.jobportal.repository.NotificationRepository;
+import lk.ceb.jobportal.repository.SavedVacancyRepository;
+import lk.ceb.jobportal.repository.SupportTicketRepository;
 import lk.ceb.jobportal.repository.UserRepository;
 import lk.ceb.jobportal.service.CvParserService;
+import lk.ceb.jobportal.service.PortalEventBroadcaster;
 import lk.ceb.jobportal.service.PortalMapperService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -32,9 +39,16 @@ public class ProfileController {
 
     private final UserRepository userRepository;
     private final CandidateProfileRepository profileRepository;
+    private final ApplicationRepository applicationRepository;
+    private final SavedVacancyRepository savedVacancyRepository;
+    private final SupportTicketRepository supportTicketRepository;
+    private final NotificationRepository notificationRepository;
+    private final FcmTokenRepository fcmTokenRepository;
+    private final EntityManager entityManager;
     private final PasswordEncoder passwordEncoder;
     private final PortalMapperService mapper;
     private final CvParserService cvParserService;
+    private final PortalEventBroadcaster eventBroadcaster;
 
     @GetMapping
     @Transactional
@@ -231,5 +245,75 @@ public class ProfileController {
         );
 
         return ResponseEntity.ok(Map.of("message", "Avatar removed"));
+    }
+
+    /**
+     * Permanently deletes the authenticated applicant's account along with all associated
+     * profile details, education/experience, vault documents, applications, saved jobs,
+     * support inquiries, personal notifications, and browser push tokens.
+     */
+    @DeleteMapping("/account")
+    @Transactional
+    public ResponseEntity<Map<String, Object>> deleteAccount(Authentication authentication) {
+        UserEntity user = userRepository.findByEmailIgnoreCase(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+
+        if (user.getRole() != UserRole.APPLICANT) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only applicant accounts can be permanently deleted from the candidate profile."
+            );
+        }
+
+        String email = user.getEmail();
+        String name = user.getName();
+
+        List<ApplicationEntity> userApplications = applicationRepository
+                .findDistinctByApplicantUserIdOrCandidateEmailIgnoreCase(user.getId(), email);
+        int deletedApplications = userApplications.size();
+        if (!userApplications.isEmpty()) {
+            applicationRepository.deleteAll(userApplications);
+        }
+
+        long deletedSaved = savedVacancyRepository.deleteByUserEmailIgnoreCase(email);
+        long deletedTickets = supportTicketRepository.deleteByApplicantEmailIgnoreCase(email);
+        long deletedNotifications = notificationRepository.deleteByTargetEmailIgnoreCase(email);
+        fcmTokenRepository.deleteByUserEmailIgnoreCase(email);
+
+        profileRepository.findByUserId(user.getId()).ifPresent(profileRepository::delete);
+
+        // Flush child removals before removing the parent user row to satisfy FK constraints.
+        entityManager.flush();
+
+        userRepository.delete(user);
+        entityManager.flush();
+
+        mapper.appendAudit(
+                name,
+                UserRole.APPLICANT.name(),
+                "Permanently Deleted Account",
+                email,
+                "AUTH",
+                "WARNING",
+                String.format(
+                        "Applicant permanently deleted account (%d application(s), %d saved vacancy(ies), %d support ticket(s), %d notification(s) removed).",
+                        deletedApplications,
+                        deletedSaved,
+                        deletedTickets,
+                        deletedNotifications
+                )
+        );
+
+        eventBroadcaster.publish("HR", null);
+        eventBroadcaster.publish("DIRECTOR", null);
+        eventBroadcaster.publish("ADMIN", null);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "Account and all associated activities permanently deleted.",
+                "deletedApplications", deletedApplications,
+                "deletedSavedVacancies", deletedSaved,
+                "deletedSupportTickets", deletedTickets,
+                "deletedNotifications", deletedNotifications
+        ));
     }
 }
