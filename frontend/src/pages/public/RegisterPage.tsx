@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
+import { ThemeBanner } from '../../components/theme/ThemeBanner';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { apiClient } from '../../utils/apiClient';
@@ -260,6 +261,8 @@ export const RegisterPage: React.FC = () => {
           </Link>
         </div>
       </header>
+
+      <ThemeBanner />
 
       {/* Main Register Body */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">

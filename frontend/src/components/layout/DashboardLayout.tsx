@@ -18,10 +18,12 @@ import {
   LifeBuoy,
   Maximize2,
   Minimize2,
+  Palette,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useTheme } from '../../contexts/useTheme';
 import { translateBreadcrumbSegment } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../common/EdlJobPortalLogo';
 import { LanguageSelector } from '../common/LanguageSelector';
@@ -29,6 +31,7 @@ import { NotificationModal } from './NotificationModal';
 import { ProfileMenu } from './ProfileMenu';
 import { GlobalQuickSearch } from './GlobalQuickSearch';
 import { ApplicantAiAssistant } from '../applicant/ApplicantAiAssistant';
+import { ThemeBanner } from '../theme/ThemeBanner';
 import {
   subscribeForegroundFcmMessages,
   syncFcmTokenSilentlyIfPermitted,
@@ -57,6 +60,7 @@ interface NavItem {
 export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { currentUser, logout } = useAuth();
   const { t } = useLanguage();
+  const { isEffectiveDark, togglePersonalDarkMode } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -67,9 +71,6 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   });
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isSidebarHovered, setIsSidebarHovered] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    return (localStorage.getItem('edl_dark_mode') ?? localStorage.getItem('ceb_dark_mode')) === 'true';
-  });
   const [isFullscreen, setIsFullscreen] = useState<boolean>(
     () => typeof document !== 'undefined' && Boolean(document.fullscreenElement)
   );
@@ -97,10 +98,6 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     }
   };
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDarkMode);
-    localStorage.setItem('edl_dark_mode', String(isDarkMode));
-  }, [isDarkMode]);
   const [notifsEnabled, setNotifsEnabled] = useState<boolean>(
     () => getNotificationPreferences(currentUser?.email).enabled
   );
@@ -301,6 +298,11 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             icon: <Building className="w-4 h-4" />,
           },
           {
+            label: 'Global Themes',
+            to: '/admin/themes',
+            icon: <Palette className="w-4 h-4" />,
+          },
+          {
             label: t('nav.supportInbox'),
             to: '/admin/support',
             icon: <LifeBuoy className="w-4 h-4" />,
@@ -459,12 +461,14 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
           <ProfileMenu
             currentUser={currentUser}
             navOptions={navItems.map((item) => ({ label: item.label, to: item.to }))}
-            isDarkMode={isDarkMode}
-            onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
+            isDarkMode={isEffectiveDark}
+            onToggleDarkMode={togglePersonalDarkMode}
             onLogout={handleLogout}
           />
         </div>
       </header>
+
+      <ThemeBanner isAdmin={currentUser?.role === 'ADMIN'} />
 
       {/* Main Body with Static Sidebar + Scrollable Content */}
       <div className="flex-1 flex min-h-0 overflow-hidden">

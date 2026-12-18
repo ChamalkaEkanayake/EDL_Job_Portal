@@ -1,6 +1,9 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { ThemeEffectsOverlay } from './components/theme/ThemeEffectsOverlay';
 import { LoginPage } from './pages/public/LoginPage';
 import { RegisterPage } from './pages/public/RegisterPage';
 import { ApplicantDashboard } from './pages/applicant/ApplicantDashboard';
@@ -13,6 +16,12 @@ import { ProtectedRoute } from './routes/ProtectedRoute';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 import { UserManagementPage } from './pages/admin/UserManagementPage';
 import { DepartmentSettingsPage } from './pages/admin/DepartmentSettingsPage';
+
+const AdminThemeManagementPage = lazy(() =>
+  import('./pages/admin/AdminThemeManagementPage').then((m) => ({
+    default: m.AdminThemeManagementPage,
+  }))
+);
 import { HrDashboardPage } from './pages/hr/HrDashboardPage';
 import { HrVacanciesPage } from './pages/hr/HrVacanciesPage';
 import { HrApplicationsReviewPage } from './pages/hr/HrApplicationsReviewPage';
@@ -25,9 +34,11 @@ import { StaffSupportInboxPage } from './pages/common/StaffSupportInboxPage';
 
 function App() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <Router>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <ThemeEffectsOverlay />
+          <Router>
           <Routes>
           {/* Main Auth Pages */}
           <Route path="/login" element={<LoginPage />} />
@@ -73,6 +84,14 @@ function App() {
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/users" element={<UserManagementPage />} />
               <Route path="/admin/departments" element={<DepartmentSettingsPage />} />
+              <Route
+                path="/admin/themes"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs text-slate-500">Loading Theme Manager...</div>}>
+                    <AdminThemeManagementPage />
+                  </Suspense>
+                }
+              />
               <Route path="/admin/support" element={<StaffSupportInboxPage />} />
               <Route path="/admin/calendar" element={<RecruitmentCalendarPage />} />
             </Route>
@@ -81,9 +100,10 @@ function App() {
           {/* Default redirect to Login */}
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
-      </Router>
-    </AuthProvider>
+        </Router>
+      </AuthProvider>
     </LanguageProvider>
+    </ThemeProvider>
   );
 }
 
