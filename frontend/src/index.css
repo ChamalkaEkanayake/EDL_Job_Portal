@@ -845,45 +845,6 @@ html[data-theme="NEW_YEAR"] .text-sky-700 {
   }
 }
 
-@keyframes edl-lightning-flash {
-  0%, 86%, 100% {
-    opacity: 0;
-  }
-  87% {
-    opacity: 0.16;
-  }
-  88.2% {
-    opacity: 0.02;
-  }
-  89.5% {
-    opacity: 0.22;
-  }
-  91.5% {
-    opacity: 0;
-  }
-}
-
-@keyframes edl-lightning-bolt {
-  0%, 85.5%, 100% {
-    opacity: 0;
-    transform: scaleY(0.95);
-  }
-  86.8% {
-    opacity: 0.92;
-    transform: scaleY(1);
-  }
-  88.2% {
-    opacity: 0.15;
-  }
-  89.4% {
-    opacity: 1;
-    transform: scaleY(1.03);
-  }
-  92% {
-    opacity: 0;
-  }
-}
-
 .edl-theme-effect-layer *,
 .edl-theme-effect-layer {
   pointer-events: none !important;

@@ -15,7 +15,6 @@ import {
   FileText,
   X,
   Server,
-  Palette,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -227,13 +226,6 @@ export const AdminDashboard: React.FC = () => {
           >
             <Building2 className="w-3.5 h-3.5 text-slate-500" />
             <span>{t('admin.dash.divisionsBtn')}</span>
-          </Link>
-          <Link
-            to="/admin/themes"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition"
-          >
-            <Palette className="w-3.5 h-3.5 text-sky-600" />
-            <span>Theme Management</span>
           </Link>
         </div>
       </div>

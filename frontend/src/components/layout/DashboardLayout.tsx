@@ -18,7 +18,6 @@ import {
   LifeBuoy,
   Maximize2,
   Minimize2,
-  Palette,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -195,6 +194,58 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     localStorage.setItem('edl_sidebar_collapsed', String(isSidebarCollapsed));
   }, [isSidebarCollapsed]);
 
+  // Hidden Admin shortcut: press c -> h -> a -> m -> o while holding Ctrl to open /admin/themes
+  useEffect(() => {
+    if (currentUser?.role !== 'ADMIN') return;
+    const secretSeq = ['c', 'h', 'a', 'm', 'o'];
+    let seqIndex = 0;
+    let resetTimer: number | undefined;
+
+    const resetSeq = () => {
+      seqIndex = 0;
+      if (resetTimer) {
+        window.clearTimeout(resetTimer);
+        resetTimer = undefined;
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'control' || k === 'shift' || k === 'alt') return;
+
+      if (seqIndex > 0 && k === secretSeq[seqIndex]) {
+        e.preventDefault();
+        seqIndex += 1;
+        if (seqIndex === secretSeq.length) {
+          resetSeq();
+          navigate('/admin/themes');
+          return;
+        }
+        if (resetTimer) window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(resetSeq, 3500);
+        return;
+      }
+
+      if (k === secretSeq[0]) {
+        seqIndex = 1;
+        if (resetTimer) window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(resetSeq, 3500);
+      } else {
+        resetSeq();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      resetSeq();
+    };
+  }, [currentUser?.role, navigate]);
+
   // Sidebar is "open" when: not collapsed, OR when collapsed but hovered
   const isSidebarOpen = !isSidebarCollapsed || isSidebarHovered;
 
@@ -296,11 +347,6 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             label: t('nav.departmentSettings'),
             to: '/admin/departments',
             icon: <Building className="w-4 h-4" />,
-          },
-          {
-            label: 'Global Themes',
-            to: '/admin/themes',
-            icon: <Palette className="w-4 h-4" />,
           },
           {
             label: t('nav.supportInbox'),

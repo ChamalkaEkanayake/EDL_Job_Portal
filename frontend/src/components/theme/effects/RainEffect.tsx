@@ -21,52 +21,8 @@ const RAINDROPS = [
 
 export const RainEffect: React.FC = () => (
   <>
-    {/* Subtle storm flash wash across sky during thunder strikes */}
-    <div
-      style={{ animation: 'edl-lightning-flash 7.5s ease-in-out 1.2s infinite' }}
-      className="absolute inset-0 bg-sky-100 opacity-0"
-    />
-
-    {/* Top dark storm cloud gradient */}
-    <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-slate-950/55 via-slate-900/20 to-transparent" />
-
-    {/* Jagged lightning bolt #1 (left-center) */}
-    <svg
-      viewBox="0 0 80 180"
-      fill="none"
-      style={{
-        left: '20%',
-        top: '4%',
-        animation: 'edl-lightning-bolt 7.5s ease-out 1.2s infinite',
-      }}
-      className="absolute w-16 sm:w-20 h-40 sm:h-48 opacity-0 drop-shadow-[0_0_16px_rgba(125,211,252,0.9)]"
-    >
-      <path
-        d="M44 4L22 68h18L26 122h16L20 176l42-66H44l18-48H44L56 4H44z"
-        fill="#e0f2fe"
-        stroke="#7dd3fc"
-        strokeWidth="1.5"
-      />
-    </svg>
-
-    {/* Jagged lightning bolt #2 (right-center, staggered interval) */}
-    <svg
-      viewBox="0 0 80 180"
-      fill="none"
-      style={{
-        right: '18%',
-        top: '7%',
-        animation: 'edl-lightning-bolt 11.2s ease-out 5.4s infinite',
-      }}
-      className="absolute w-14 sm:w-16 h-36 sm:h-44 opacity-0 drop-shadow-[0_0_14px_rgba(186,230,253,0.85)]"
-    >
-      <path
-        d="M36 6L52 62H36L48 114H34L54 174 16 106h16L20 56h18L24 6h12z"
-        fill="#f0f9ff"
-        stroke="#38bdf8"
-        strokeWidth="1.5"
-      />
-    </svg>
+    {/* Subtle misty dark sky cloud gradient */}
+    <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-slate-950/50 via-slate-900/15 to-transparent" />
 
     {/* Continuous diagonal monsoon rainfall */}
     {RAINDROPS.map((drop, idx) => (

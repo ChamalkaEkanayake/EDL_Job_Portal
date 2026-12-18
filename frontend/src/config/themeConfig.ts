@@ -270,9 +270,9 @@ export const THEME_CONFIGS: Record<ThemeId, PortalThemeDefinition> = {
   MONSOON: {
     id: 'MONSOON',
     name: 'Monsoon Theme',
-    shortDescription: 'Automatically enables Dark Mode with falling rain and periodic lightning strikes.',
+    shortDescription: 'Automatically enables Dark Mode with calm falling monsoon rain.',
     category: 'Seasonal',
-    icon: '⛈️',
+    icon: '🌧️',
     isDark: true,
     hasAnimation: true,
     hasBanner: true,

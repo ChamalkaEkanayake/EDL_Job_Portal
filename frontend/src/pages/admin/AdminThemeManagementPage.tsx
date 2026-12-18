@@ -316,7 +316,7 @@ export const AdminThemeManagementPage: React.FC = () => {
               <div>
                 <p className="text-xs font-bold text-slate-800">Global Animations</p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Falling objects, Monsoon Rain &amp; Lightning
+                  Falling seasonal objects &amp; Monsoon Rain
                 </p>
               </div>
               <input
