@@ -16,6 +16,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { translateRoleLabel } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
+import { ThemeBanner } from '../../components/theme/ThemeBanner';
 import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
 import type { UserRole } from '../../types';
 
@@ -116,6 +117,8 @@ export const LoginPage: React.FC = () => {
           </Link>
         </div>
       </header>
+
+      <ThemeBanner />
 
       {/* Main Login Body: 2-Column Presentation + Form Layout */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">

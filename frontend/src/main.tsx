@@ -4,16 +4,19 @@ import './index.css'
 import './i18n'
 import App from './App.tsx'
 import { initFirebaseAnalytics } from './utils/firebaseMessaging.ts'
+import { applyThemeToDocument, normalizeThemeId } from './config/themeConfig.ts'
 
-// Sync persisted dark mode immediately before initial render
+// Paint cached global theme immediately to prevent startup flicker before /api/theme resolves
 try {
-  const savedDark =
-    localStorage.getItem('edl_dark_mode') ?? localStorage.getItem('ceb_dark_mode');
-  if (savedDark === 'true') {
-    document.documentElement.classList.add('dark');
+  const raw = localStorage.getItem('edl_global_theme_cache_v1');
+  if (raw) {
+    const parsed = JSON.parse(raw) as { currentTheme?: string };
+    applyThemeToDocument(normalizeThemeId(parsed.currentTheme));
+  } else {
+    applyThemeToDocument('DEFAULT');
   }
 } catch {
-  // ignore storage errors
+  applyThemeToDocument('DEFAULT');
 }
 
 createRoot(document.getElementById('root')!).render(

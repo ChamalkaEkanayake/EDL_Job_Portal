@@ -52,7 +52,8 @@ public class SecurityConfig {
                                 "/api/push/**",
                                 "/error"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/vacancies", "/api/vacancies/published", "/api/portal/settings", "/api/public/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/vacancies", "/api/vacancies/published", "/api/portal/settings", "/api/public/**", "/api/theme", "/api/theme/events").permitAll()
+                        .requestMatchers("/api/admin/theme", "/api/admin/theme/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

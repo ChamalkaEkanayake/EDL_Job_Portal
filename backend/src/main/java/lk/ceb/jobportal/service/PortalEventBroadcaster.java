@@ -5,6 +5,7 @@ import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.postgresql.PGConnection;
 import org.postgresql.PGNotification;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -25,9 +26,11 @@ import java.sql.Statement;
 public class PortalEventBroadcaster {
 
     private static final String CHANNEL = "portal_events";
+    private static final String THEME_CHANNEL = "theme_events";
 
     private final JdbcTemplate jdbcTemplate;
     private final RealtimeEventHub hub;
+    private final ObjectProvider<ThemeEventService> themeEventServiceProvider;
 
     @Value("${spring.datasource.url}")
     private String url;
@@ -39,9 +42,23 @@ public class PortalEventBroadcaster {
     private volatile boolean running = true;
     private Thread listenerThread;
 
-    public PortalEventBroadcaster(JdbcTemplate jdbcTemplate, RealtimeEventHub hub) {
+    public PortalEventBroadcaster(
+            JdbcTemplate jdbcTemplate,
+            RealtimeEventHub hub,
+            ObjectProvider<ThemeEventService> themeEventServiceProvider
+    ) {
         this.jdbcTemplate = jdbcTemplate;
         this.hub = hub;
+        this.themeEventServiceProvider = themeEventServiceProvider;
+    }
+
+    public void publishThemeEvent() {
+        try {
+            jdbcTemplate.query("SELECT pg_notify(?, ?)", rs -> { }, THEME_CHANNEL, "refresh");
+        } catch (Exception ex) {
+            log.warn("Theme real-time publish failed, delivering locally only: {}", ex.getMessage());
+            themeEventServiceProvider.ifAvailable(ThemeEventService::broadcastLatest);
+        }
     }
 
     public void publish(String targetRole, String targetEmail) {
@@ -67,15 +84,20 @@ public class PortalEventBroadcaster {
             try (Connection conn = DriverManager.getConnection(url, username, password)) {
                 try (Statement st = conn.createStatement()) {
                     st.execute("LISTEN " + CHANNEL);
+                    st.execute("LISTEN " + THEME_CHANNEL);
                 }
                 PGConnection pg = conn.unwrap(PGConnection.class);
-                log.info("Real-time listener connected (channel '{}').", CHANNEL);
+                log.info("Real-time listener connected (channels '{}', '{}').", CHANNEL, THEME_CHANNEL);
 
                 while (running) {
                     PGNotification[] notes = pg.getNotifications(25_000);
                     if (notes != null) {
                         for (PGNotification n : notes) {
-                            handle(n.getParameter());
+                            if (THEME_CHANNEL.equals(n.getName())) {
+                                themeEventServiceProvider.ifAvailable(ThemeEventService::broadcastLatest);
+                            } else {
+                                handle(n.getParameter());
+                            }
                         }
                     }
                     // Keep-alive / dead-connection detection
