@@ -2,6 +2,7 @@ package lk.ceb.jobportal.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lk.ceb.jobportal.entity.UserRole;
 
@@ -16,6 +17,35 @@ public class AuthDtos {
             String password
     ) {}
 
+    public record SendRegistrationOtpRequest(
+            @NotBlank(message = "Email is required")
+            @Email(message = "Please enter a valid email address")
+            String email
+    ) {}
+
+    public record SendRegistrationOtpResponse(
+            String email,
+            int expiresInSeconds,
+            int resendCooldownSeconds,
+            String message
+    ) {}
+
+    public record VerifyRegistrationOtpRequest(
+            @NotBlank(message = "Email is required")
+            @Email(message = "Invalid email format")
+            String email,
+
+            @NotBlank(message = "6-digit verification code is required")
+            @Pattern(regexp = "\\d{6}", message = "Please enter a valid 6-digit verification code")
+            String otp
+    ) {}
+
+    public record VerifyRegistrationOtpResponse(
+            boolean verified,
+            String verificationToken,
+            String message
+    ) {}
+
     public record RegisterRequest(
             @NotBlank(message = "Full name is required")
             String fullName,
@@ -23,6 +53,9 @@ public class AuthDtos {
             @NotBlank(message = "Email is required")
             @Email(message = "Invalid email format")
             String email,
+
+            @NotBlank(message = "Please verify your email address before registering")
+            String verificationToken,
 
             @NotBlank(message = "NIC is required")
             String nic,

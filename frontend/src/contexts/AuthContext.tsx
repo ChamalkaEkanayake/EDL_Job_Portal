@@ -14,6 +14,7 @@ export interface LoginResult {
 export interface RegisterPayload {
   fullName: string;
   email: string;
+  verificationToken: string;
   nic: string;
   phone: string;
   password: string;
