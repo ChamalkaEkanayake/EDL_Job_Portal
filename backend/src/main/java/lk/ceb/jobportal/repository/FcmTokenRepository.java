@@ -15,4 +15,6 @@ public interface FcmTokenRepository extends JpaRepository<FcmTokenEntity, Long> 
     List<FcmTokenEntity> findByUserRoleIgnoreCase(String userRole);
 
     void deleteByToken(String token);
+
+    long deleteByUserEmailIgnoreCase(String userEmail);
 }

@@ -28,6 +28,7 @@ import {
   Loader2,
   Camera,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import {
@@ -38,8 +39,13 @@ import {
 import {
   PORTAL_DATA_SYNCED_EVENT,
   changePasswordOnBackend,
+  getApplicantApplications,
   getCachedCandidateProfile,
+  getHrVacancies,
+  getNotificationsForUser,
   getPortalSettings,
+  getSavedVacancyIds,
+  getSupportTickets,
   parseCvFromBackend,
   removeAvatarFromBackend,
   saveCandidateProfileToBackend,
@@ -51,6 +57,7 @@ import {
   type SelectedMapLocation,
 } from '../../components/common/MapLocationPickerModal';
 import { CvImportModal } from '../../components/applicant/CvImportModal';
+import { DeleteAccountModal } from '../../components/applicant/DeleteAccountModal';
 
 type ProfileTab = 'PERSONAL' | 'EDUCATION' | 'EXPERIENCE' | 'DOCUMENTS';
 
@@ -67,8 +74,9 @@ const SRI_LANKA_PROVINCES = [
 ];
 
 export const CandidateProfilePage: React.FC = () => {
-  const { currentUser, updateCurrentUser } = useAuth();
+  const { currentUser, updateCurrentUser, logout } = useAuth();
   const { t } = useLanguage();
+  const navigate = useNavigate();
 
   const [profile, setProfile] = useState<CandidateProfile>(() =>
     getCachedCandidateProfile({
@@ -113,6 +121,7 @@ export const CandidateProfilePage: React.FC = () => {
   const [cvParseResult, setCvParseResult] = useState<CvParseResult | null>(null);
   const [cvUploadedSize, setCvUploadedSize] = useState<string>('');
   const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [expForm, setExpForm] = useState<Omit<WorkExperienceEntry, 'id'>>({
     role: '',
     organization: '',
@@ -1563,6 +1572,59 @@ export const CandidateProfilePage: React.FC = () => {
           onSwitchToManual={() => {
             setCvParseResult(null);
             openAddEdu();
+          }}
+        />
+      )}
+
+      {/* Danger Zone: Permanent Account Deletion (Bottom of Profile) */}
+      <div className="bg-white rounded-2xl border border-rose-200/90 shadow-2xs p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+            <Trash2 className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-sm sm:text-base font-bold text-slate-900">Delete My Account</h3>
+            <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
+              Permanently delete your EDL Job Portal account along with your candidate profile,
+              uploaded vault documents, registered vacancy applications, saved jobs, and support
+              inquiries.
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setDeleteModalOpen(true)}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition cursor-pointer shrink-0"
+        >
+          <Trash2 className="w-4 h-4" />
+          <span>Delete My Account</span>
+        </button>
+      </div>
+
+      {/* Delete Account Confirmation & Animation Modal */}
+      {deleteModalOpen && (
+        <DeleteAccountModal
+          isOpen={deleteModalOpen}
+          profile={profile}
+          applications={getApplicantApplications(profile.email)}
+          savedVacancies={getHrVacancies().filter(
+            (v) =>
+              v.status === 'PUBLISHED' &&
+              getSavedVacancyIds(profile.email).includes(v.id)
+          )}
+          supportTicketsCount={getSupportTickets({ applicantEmail: profile.email }).length}
+          notificationsCount={
+            getNotificationsForUser('APPLICANT', profile.email).filter(
+              (n) => Boolean(n.targetEmail)
+            ).length
+          }
+          hasAvatar={Boolean(currentUser?.avatar)}
+          onClose={() => setDeleteModalOpen(false)}
+          onDeletedComplete={() => {
+            setDeleteModalOpen(false);
+            logout();
+            navigate('/login', { replace: true, state: { accountDeleted: true } });
           }}
         />
       )}
