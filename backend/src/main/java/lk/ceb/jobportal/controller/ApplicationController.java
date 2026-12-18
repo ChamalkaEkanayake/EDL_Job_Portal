@@ -5,6 +5,8 @@ import lk.ceb.jobportal.entity.*;
 import lk.ceb.jobportal.repository.ApplicationRepository;
 import lk.ceb.jobportal.repository.UserRepository;
 import lk.ceb.jobportal.repository.VacancyRepository;
+import lk.ceb.jobportal.service.EmailService;
+import lk.ceb.jobportal.service.EmailService.BoardApprovalEmailPayload;
 import lk.ceb.jobportal.service.PortalMapperService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -16,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +31,7 @@ public class ApplicationController {
     private final VacancyRepository vacancyRepository;
     private final UserRepository userRepository;
     private final PortalMapperService mapper;
+    private final EmailService emailService;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -320,6 +324,11 @@ public class ApplicationController {
                             || "Shortlisted".equalsIgnoreCase(saved.getStatus()),
                     "/applicant/applications?appId=" + saved.getId()
             );
+            if ("Approved".equalsIgnoreCase(saved.getStatus())) {
+                emailService.sendBoardApprovalEmail(
+                        buildApprovalEmailPayload(saved, saved.getBoardRemarks() != null ? saved.getBoardRemarks() : saved.getStatusRemark())
+                );
+            }
         }
 
         return ResponseEntity.ok(mapper.toHrApplicationDto(saved));
@@ -351,6 +360,8 @@ public class ApplicationController {
                 ? req.boardRemarks().trim()
                 : titleLabel;
 
+        List<BoardApprovalEmailPayload> approvalEmails = new ArrayList<>();
+
         for (ApplicationEntity app : targets) {
             app.setStatus(nextStatus);
             app.setBoardRemarks(remarks);
@@ -375,9 +386,14 @@ public class ApplicationController {
                         "/applicant/applications?appId=" + app.getId()
                 );
             }
+            if ("Approved".equals(req.decision())) {
+                approvalEmails.add(buildApprovalEmailPayload(app, remarks));
+            }
         }
 
         applicationRepository.saveAll(targets);
+
+        approvalEmails.forEach(emailService::sendBoardApprovalEmail);
 
         if (!targets.isEmpty()) {
             mapper.pushPortalNotification(
@@ -405,6 +421,19 @@ public class ApplicationController {
                         .stream()
                         .map(mapper::toHrApplicationDto)
                         .toList()
+        );
+    }
+
+    private BoardApprovalEmailPayload buildApprovalEmailPayload(ApplicationEntity app, String remarks) {
+        VacancyEntity vac = app.getVacancy();
+        return new BoardApprovalEmailPayload(
+                app.getCandidateEmail(),
+                app.getCandidateName(),
+                app.getReferenceNo(),
+                vac != null ? vac.getTitle() : "EDL Position",
+                vac != null ? vac.getDepartment() : "Electricity Distribution Lanka",
+                LocalDate.now().toString(),
+                remarks
         );
     }
 
