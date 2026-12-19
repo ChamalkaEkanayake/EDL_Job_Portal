@@ -8,6 +8,7 @@ import lk.ceb.jobportal.repository.NotificationTemplateRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -27,6 +28,9 @@ import java.util.Map;
 @Slf4j
 @Service
 public class EmailService {
+
+    private static final String INLINE_LOGO_CID = "edl-logo";
+    private static final ClassPathResource LOGO_RESOURCE = new ClassPathResource("edl-logo.png");
 
     public record BoardApprovalEmailPayload(
             String candidateEmail,
@@ -134,14 +138,7 @@ public class EmailService {
         String html = buildApprovalHtml(vars, body, footer);
 
         try {
-            MimeMessage mime = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mime, true, StandardCharsets.UTF_8.name());
-            helper.setFrom(new InternetAddress(resolveFromAddress(), senderName, StandardCharsets.UTF_8.name()));
-            helper.setTo(payload.candidateEmail().trim());
-            helper.setSubject(subject);
-            helper.setText(plainText, html);
-
-            mailSender.send(mime);
+            sendHtmlEmail(mailSender, payload.candidateEmail().trim(), subject, plainText, html);
             log.info("Board Approval email sent to {} (Ref: {}).", payload.candidateEmail(), payload.referenceNo());
         } catch (Exception ex) {
             log.error("Failed to send Board Approval email to {} (Ref: {}): {}",
@@ -176,14 +173,7 @@ public class EmailService {
         String html = buildRegistrationOtpHtml(recipientEmail, otpCode, expiryMinutes);
 
         try {
-            MimeMessage mime = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mime, true, StandardCharsets.UTF_8.name());
-            helper.setFrom(new InternetAddress(resolveFromAddress(), senderName, StandardCharsets.UTF_8.name()));
-            helper.setTo(recipientEmail.trim());
-            helper.setSubject(subject);
-            helper.setText(plainText, html);
-
-            mailSender.send(mime);
+            sendHtmlEmail(mailSender, recipientEmail.trim(), subject, plainText, html);
             log.info("Registration OTP email sent to {}.", recipientEmail);
         } catch (Exception ex) {
             log.error("Failed to send registration OTP email to {}: {}", recipientEmail, ex.getMessage());
@@ -192,6 +182,29 @@ public class EmailService {
                     "Failed to deliver verification code via email. Please double-check the email address and try again."
             );
         }
+    }
+
+    private void sendHtmlEmail(
+            JavaMailSender mailSender,
+            String recipientEmail,
+            String subject,
+            String plainText,
+            String html
+    ) throws Exception {
+        MimeMessage mime = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(
+                mime,
+                MimeMessageHelper.MULTIPART_MODE_RELATED,
+                StandardCharsets.UTF_8.name()
+        );
+        helper.setFrom(new InternetAddress(resolveFromAddress(), senderName, StandardCharsets.UTF_8.name()));
+        helper.setTo(recipientEmail);
+        helper.setSubject(subject);
+        helper.setText(plainText, html);
+        if (LOGO_RESOURCE.exists()) {
+            helper.addInline(INLINE_LOGO_CID, LOGO_RESOURCE, "image/png");
+        }
+        mailSender.send(mime);
     }
 
     private String resolveFromAddress() {
@@ -212,21 +225,47 @@ public class EmailService {
         return (value != null && !value.isBlank()) ? value.trim() : fallback;
     }
 
+    private static String buildEmailHeaderHtml(String fallbackColor, String gradientCss, String title) {
+        String logoCell = LOGO_RESOURCE.exists()
+                ? """
+                    <td style="vertical-align:middle;padding-right:14px;">
+                      <img src="cid:%s" alt="EDL Logo" width="48" height="48" style="display:block;width:48px;height:48px;border-radius:9999px;background-color:#ffffff;border:2px solid #bae6fd;" />
+                    </td>
+                  """.formatted(INLINE_LOGO_CID)
+                : "";
+
+        return """
+                <tr>
+                  <td style="background-color:%s;background:%s;padding:22px 28px;color:#ffffff;">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        %s
+                        <td style="vertical-align:middle;">
+                          <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#e0f2fe;">EDL Job &amp; Recruitment Portal</div>
+                          <h1 style="margin:4px 0 0;font-size:20px;font-weight:700;color:#ffffff;line-height:1.25;">%s</h1>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                """.formatted(fallbackColor, gradientCss, logoCell, HtmlUtils.htmlEscape(title));
+    }
+
     private static String buildApprovalHtml(Map<String, String> vars, String body, String footer) {
         String escapedBodyHtml = HtmlUtils.htmlEscape(body).replace("\n", "<br/>");
         String escapedFooter = HtmlUtils.htmlEscape(footer);
+        String headerHtml = buildEmailHeaderHtml(
+                "#0369a1",
+                "linear-gradient(135deg,#0369a1,#0284c7)",
+                "Director Board Appointment Approval"
+        );
 
         return """
                 <!DOCTYPE html>
                 <html lang="en">
                 <body style="margin:0;padding:24px;background-color:#eef3f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
                   <table role="presentation" width="100%%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;">
-                    <tr>
-                      <td style="background:linear-gradient(135deg,#0369a1,#0284c7);padding:24px 28px;color:#ffffff;">
-                        <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:0.88;">EDL Job &amp; Recruitment Portal</div>
-                        <h1 style="margin:6px 0 0;font-size:20px;font-weight:700;color:#ffffff;">Director Board Appointment Approval</h1>
-                      </td>
-                    </tr>
+                    %s
                     <tr>
                       <td style="padding:26px 28px;">
                         <table role="presentation" width="100%%" cellspacing="0" cellpadding="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:20px;">
@@ -255,6 +294,7 @@ public class EmailService {
                 </body>
                 </html>
                 """.formatted(
+                headerHtml,
                 HtmlUtils.htmlEscape(vars.get("referenceNo")),
                 HtmlUtils.htmlEscape(vars.get("jobTitle")),
                 HtmlUtils.htmlEscape(vars.get("division")),
@@ -268,17 +308,17 @@ public class EmailService {
     private static String buildRegistrationOtpHtml(String email, String otpCode, int expiryMinutes) {
         String spacedOtp = HtmlUtils.htmlEscape(otpCode);
         String escapedEmail = HtmlUtils.htmlEscape(email);
+        String headerHtml = buildEmailHeaderHtml(
+                "#0c2b4d",
+                "linear-gradient(135deg,#0c2b4d,#0369a1)",
+                "Verify Your Email Address"
+        );
         return """
                 <!DOCTYPE html>
                 <html lang="en">
                 <body style="margin:0;padding:24px;background-color:#eef3f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
                   <table role="presentation" width="100%%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #cbd5e1;">
-                    <tr>
-                      <td style="background:linear-gradient(135deg,#0c2b4d,#0369a1);padding:24px 28px;color:#ffffff;">
-                        <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:0.85;">EDL Job &amp; Recruitment Portal</div>
-                        <h1 style="margin:6px 0 0;font-size:20px;font-weight:700;color:#ffffff;">Verify Your Email Address</h1>
-                      </td>
-                    </tr>
+                    %s
                     <tr>
                       <td style="padding:28px;">
                         <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#334155;">
@@ -303,6 +343,6 @@ public class EmailService {
                   </table>
                 </body>
                 </html>
-                """.formatted(escapedEmail, spacedOtp, expiryMinutes);
+                """.formatted(headerHtml, escapedEmail, spacedOtp, expiryMinutes);
     }
 }
