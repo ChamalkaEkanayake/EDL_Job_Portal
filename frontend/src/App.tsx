@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { SeasonalBrandingProvider } from './contexts/SeasonalBrandingContext';
 import { ThemeEffectsOverlay } from './components/theme/ThemeEffectsOverlay';
 import { LoginPage } from './pages/public/LoginPage';
 import { RegisterPage } from './pages/public/RegisterPage';
@@ -35,7 +36,8 @@ import { StaffSupportInboxPage } from './pages/common/StaffSupportInboxPage';
 function App() {
   return (
     <ThemeProvider>
-      <LanguageProvider>
+      <SeasonalBrandingProvider>
+        <LanguageProvider>
         <AuthProvider>
           <ThemeEffectsOverlay />
           <Router>
@@ -103,6 +105,7 @@ function App() {
         </Router>
       </AuthProvider>
     </LanguageProvider>
+      </SeasonalBrandingProvider>
     </ThemeProvider>
   );
 }

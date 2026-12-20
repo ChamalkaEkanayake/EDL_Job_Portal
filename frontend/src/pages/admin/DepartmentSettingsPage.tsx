@@ -21,7 +21,9 @@ import {
   MessageSquare,
   RotateCcw,
   Eye,
+  Sparkles,
 } from 'lucide-react';
+import { SeasonalBrandingPanel } from '../../components/admin/SeasonalBrandingPanel';
 import {
   DEFAULT_NOTIFICATION_TEMPLATES,
   type DepartmentItem,
@@ -43,7 +45,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { translateApplicationStatus, translateDivisionStatus } from '../../i18n/helpers';
 
 type StatusFilter = 'ALL' | 'Active' | 'Inactive';
-type SettingsTab = 'DIVISIONS' | 'PORTAL_CONFIG' | 'TEMPLATES';
+type SettingsTab = 'DIVISIONS' | 'PORTAL_CONFIG' | 'TEMPLATES' | 'SEASONAL_BRANDING';
 
 const TEMPLATE_VARIABLES = [
   '{{candidateName}}',
@@ -503,6 +505,11 @@ export const DepartmentSettingsPage: React.FC = () => {
               label: t('admin.settings.tabTemplates'),
               icon: <Mail className="w-4 h-4" />,
               badge: templates.length,
+            },
+            {
+              id: 'SEASONAL_BRANDING',
+              label: 'Seasonal Branding',
+              icon: <Sparkles className="w-4 h-4" />,
             },
           ] as const
         ).map((tab) => {
@@ -1175,6 +1182,11 @@ export const DepartmentSettingsPage: React.FC = () => {
             )}
           </div>
         </div>
+      )}
+
+      {/* 7. Enterprise Seasonal Branding & Logo Ornaments Tab */}
+      {activeSettingsTab === 'SEASONAL_BRANDING' && (
+        <SeasonalBrandingPanel onNotify={showToast} />
       )}
 
       {/* MODAL: Add / Edit Division */}

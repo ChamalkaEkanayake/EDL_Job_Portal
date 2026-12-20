@@ -25,6 +25,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/useTheme';
 import { translateBreadcrumbSegment } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../common/EdlJobPortalLogo';
+import { SeasonalGreetingPill } from '../common/SeasonalOrnaments';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { NotificationModal } from './NotificationModal';
 import { ProfileMenu } from './ProfileMenu';
@@ -447,6 +448,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
             <span>&gt;</span>
             <span className="font-semibold text-slate-800">{breadcrumbPage}</span>
           </div>
+          <SeasonalGreetingPill className="hidden xl:inline-flex" />
         </div>
 
         {/* Right: Quick Search + Language Switcher + Notifications + User Avatar */}

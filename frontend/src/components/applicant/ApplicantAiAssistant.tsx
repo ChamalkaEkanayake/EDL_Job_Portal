@@ -10,6 +10,8 @@ import {
 import aiRobotIcon from '../../assets/ai-robot-only.png';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useSeasonalBranding } from '../../contexts/useSeasonalBranding';
+import { ChatbotSeasonalOrnament } from '../common/SeasonalOrnaments';
 import { apiClient } from '../../utils/apiClient';
 import type { AppLanguage } from '../../i18n/types';
 
@@ -274,6 +276,8 @@ export const ApplicantAiAssistant: React.FC = () => {
   const { currentUser } = useAuth();
   const { language } = useLanguage();
   const navigate = useNavigate();
+  const { effectivePreset, effectiveChatbotOrnamentEnabled } = useSeasonalBranding();
+  const showChatbotOrnament = effectivePreset !== 'DEFAULT' && effectiveChatbotOrnamentEnabled;
 
   const copy = UI_COPY[language] || UI_COPY.en;
 
@@ -506,13 +510,18 @@ export const ApplicantAiAssistant: React.FC = () => {
 
           {/* Smaller cute robot character only hopping inside */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <img
-              src={aiRobotIcon}
-              alt={copy.title}
-              draggable={false}
+            <div
               style={isDragging ? { animationPlayState: 'paused' } : undefined}
-              className="w-[38px] h-[38px] object-contain select-none animate-ai-cute-hop drop-shadow-[0_3px_5px_rgba(15,23,42,0.25)]"
-            />
+              className="relative w-[38px] h-[38px] animate-ai-cute-hop drop-shadow-[0_3px_5px_rgba(15,23,42,0.25)]"
+            >
+              <img
+                src={aiRobotIcon}
+                alt={copy.title}
+                draggable={false}
+                className="w-full h-full object-contain select-none"
+              />
+              {showChatbotOrnament && <ChatbotSeasonalOrnament preset={effectivePreset} />}
+            </div>
             <span
               style={isDragging ? { animationPlayState: 'paused' } : undefined}
               className="w-6 h-1 -mt-1 rounded-full bg-slate-900/30 blur-[1.5px] animate-ai-shadow-pulse"
@@ -537,12 +546,19 @@ export const ApplicantAiAssistant: React.FC = () => {
               </span>
               <span className="relative w-7 h-7 flex items-center justify-center shrink-0 mx-0.5">
                 <ShieldBackdropSvg className="w-7 h-7 drop-shadow-[0_2px_6px_rgba(0,0,0,0.4)]" />
-                <img
-                  src={aiRobotIcon}
-                  alt={copy.title}
-                  draggable={false}
-                  className="absolute w-[19px] h-[19px] object-contain"
-                />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="relative w-[19px] h-[19px] flex items-center justify-center">
+                    <img
+                      src={aiRobotIcon}
+                      alt={copy.title}
+                      draggable={false}
+                      className="w-full h-full object-contain"
+                    />
+                    {showChatbotOrnament && (
+                      <ChatbotSeasonalOrnament preset={effectivePreset} compact />
+                    )}
+                  </span>
+                </span>
               </span>
               <span className="text-[15px] font-extrabold tracking-tight text-[#ff9f2e] drop-shadow-[0_0_8px_rgba(255,159,46,0.6)]">
                 AI
@@ -577,13 +593,16 @@ export const ApplicantAiAssistant: React.FC = () => {
 
               {/* Initial welcome message with applicant's name */}
               <div className="flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[#004165] flex items-center justify-center shrink-0 mt-0.5 overflow-hidden p-1">
+                <div className="relative w-8 h-8 rounded-full bg-[#004165] flex items-center justify-center shrink-0 mt-0.5 p-1">
                   <img
                     src={aiRobotIcon}
                     alt={copy.title}
                     draggable={false}
                     className="w-full h-full object-contain"
                   />
+                  {showChatbotOrnament && (
+                    <ChatbotSeasonalOrnament preset={effectivePreset} compact />
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="inline-block max-w-[92%] rounded-md bg-[#004165] text-white px-3.5 py-2.5 text-[13px] leading-relaxed shadow-xs">
@@ -607,13 +626,16 @@ export const ApplicantAiAssistant: React.FC = () => {
                   </div>
                 ) : (
                   <div key={msg.id} className="flex items-start gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-[#004165] flex items-center justify-center shrink-0 mt-0.5 overflow-hidden p-1">
+                    <div className="relative w-8 h-8 rounded-full bg-[#004165] flex items-center justify-center shrink-0 mt-0.5 p-1">
                       <img
                         src={aiRobotIcon}
                         alt={copy.title}
                         draggable={false}
                         className="w-full h-full object-contain"
                       />
+                      {showChatbotOrnament && (
+                        <ChatbotSeasonalOrnament preset={effectivePreset} compact />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div
@@ -670,13 +692,16 @@ export const ApplicantAiAssistant: React.FC = () => {
 
               {isSending && (
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#004165] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                  <div className="relative w-8 h-8 rounded-full bg-[#004165] flex items-center justify-center shrink-0 p-1">
                     <img
                       src={aiRobotIcon}
                       alt={copy.title}
                       draggable={false}
                       className="w-full h-full object-contain"
                     />
+                    {showChatbotOrnament && (
+                      <ChatbotSeasonalOrnament preset={effectivePreset} compact />
+                    )}
                   </div>
                   <div className="inline-flex items-center gap-2 rounded-md bg-[#004165]/90 text-white px-3.5 py-2 text-xs">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

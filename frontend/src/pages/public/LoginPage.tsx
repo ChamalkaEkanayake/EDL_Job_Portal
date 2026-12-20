@@ -15,6 +15,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translateRoleLabel } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
+import { SeasonalGreetingPill } from '../../components/common/SeasonalOrnaments';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { ThemeBanner } from '../../components/theme/ThemeBanner';
 import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
@@ -102,6 +103,7 @@ export const LoginPage: React.FC = () => {
       <header className="bg-white border-b border-slate-300/80 px-4 sm:px-10 py-3.5 flex items-center justify-between shadow-xs">
         <div className="flex items-center gap-3">
           <EdlJobPortalLogo size="md" />
+          <SeasonalGreetingPill className="hidden sm:inline-flex" />
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Top-Right Corner Trilingual Language Selector */}
