@@ -845,6 +845,46 @@ html[data-theme="NEW_YEAR"] .text-sky-700 {
   }
 }
 
+@keyframes edl-brand-flicker {
+  0%, 100% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes edl-brand-twinkle {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.edl-brand-flicker {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: edl-brand-flicker 2.2s ease-in-out infinite;
+}
+
+.edl-brand-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: edl-brand-twinkle 2.6s ease-in-out infinite;
+}
+
+.edl-brand-twinkle-delayed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: edl-brand-twinkle 2.6s ease-in-out 1.1s infinite;
+}
+
 .edl-theme-effect-layer *,
 .edl-theme-effect-layer {
   pointer-events: none !important;
@@ -853,5 +893,10 @@ html[data-theme="NEW_YEAR"] .text-sky-700 {
 @media (prefers-reduced-motion: reduce) {
   .edl-theme-effect-layer {
     display: none !important;
+  }
+  .edl-brand-flicker,
+  .edl-brand-twinkle,
+  .edl-brand-twinkle-delayed {
+    animation: none !important;
   }
 }
