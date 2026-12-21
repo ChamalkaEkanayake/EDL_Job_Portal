@@ -41,9 +41,6 @@ public class PortalMapperService {
 
     public String resolveCallMode(VacancyEntity v, long applicantCount) {
         if (v == null) return "INTERVIEW";
-        String mode = v.getSelectionMode() != null ? v.getSelectionMode().trim().toUpperCase() : "AUTO";
-        if ("EXAM".equals(mode)) return "EXAM";
-        if ("INTERVIEW".equals(mode)) return "INTERVIEW";
         int threshold = (v.getExamThreshold() != null && v.getExamThreshold() > 0) ? v.getExamThreshold() : 50;
         return applicantCount > threshold ? "EXAM" : "INTERVIEW";
     }
