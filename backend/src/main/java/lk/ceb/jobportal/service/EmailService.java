@@ -147,6 +147,55 @@ public class EmailService {
     }
 
     public void sendRegistrationOtpEmail(String recipientEmail, String otpCode, int expiryMinutes) {
+        String subject = "EDL Job Portal — Your 6-Digit Email Verification Code: " + otpCode;
+        String plainText = String.format(
+                "EDL Job & Recruitment Portal — Email Verification%n%n"
+                        + "Your 6-digit verification code is: %s%n%n"
+                        + "Enter this code on the registration page to verify your email address (%s).%n"
+                        + "This code expires in %d minutes. Do not share this code with anyone.%n",
+                otpCode, recipientEmail, expiryMinutes
+        );
+        String html = buildOtpHtml(
+                "Verify Your Email Address",
+                "Use the 6-digit verification code below to verify <strong>%s</strong> and continue creating your applicant account:",
+                "If you did not request to register on the EDL Job Portal, you can safely ignore this email.",
+                recipientEmail,
+                otpCode,
+                expiryMinutes
+        );
+        dispatchOtpEmail(recipientEmail, subject, plainText, html, "registration OTP");
+    }
+
+    public void sendPasswordResetOtpEmail(String recipientEmail, String accountName, String otpCode, int expiryMinutes) {
+        String subject = "EDL Job Portal — Password Reset Code: " + otpCode;
+        String safeName = safe(accountName, "User");
+        String plainText = String.format(
+                "EDL Job & Recruitment Portal — Password Reset%n%n"
+                        + "Hello %s,%n%n"
+                        + "Your 6-digit password reset code is: %s%n%n"
+                        + "Enter this code on the login page to reset the password for %s.%n"
+                        + "This code expires in %d minutes. If you did not request a password reset, ignore this email.%n",
+                safeName, otpCode, recipientEmail, expiryMinutes
+        );
+        String html = buildOtpHtml(
+                "Reset Your Account Password",
+                "Hello " + HtmlUtils.htmlEscape(safeName)
+                        + ", use the 6-digit security code below to reset the password for <strong>%s</strong>:",
+                "If you did not request a password reset on the EDL Job Portal, please ignore this email and your password will remain unchanged.",
+                recipientEmail,
+                otpCode,
+                expiryMinutes
+        );
+        dispatchOtpEmail(recipientEmail, subject, plainText, html, "password reset OTP");
+    }
+
+    private void dispatchOtpEmail(
+            String recipientEmail,
+            String subject,
+            String plainText,
+            String html,
+            String emailKind
+    ) {
         if (!isConfigured()) {
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,
@@ -162,21 +211,11 @@ public class EmailService {
             );
         }
 
-        String subject = "EDL Job Portal — Your 6-Digit Email Verification Code: " + otpCode;
-        String plainText = String.format(
-                "EDL Job & Recruitment Portal — Email Verification%n%n"
-                        + "Your 6-digit verification code is: %s%n%n"
-                        + "Enter this code on the registration page to verify your email address (%s).%n"
-                        + "This code expires in %d minutes. Do not share this code with anyone.%n",
-                otpCode, recipientEmail, expiryMinutes
-        );
-        String html = buildRegistrationOtpHtml(recipientEmail, otpCode, expiryMinutes);
-
         try {
             sendHtmlEmail(mailSender, recipientEmail.trim(), subject, plainText, html);
-            log.info("Registration OTP email sent to {}.", recipientEmail);
+            log.info("Sent {} email to {}.", emailKind, recipientEmail);
         } catch (Exception ex) {
-            log.error("Failed to send registration OTP email to {}: {}", recipientEmail, ex.getMessage());
+            log.error("Failed to send {} email to {}: {}", emailKind, recipientEmail, ex.getMessage());
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
                     "Failed to deliver verification code via email. Please double-check the email address and try again."
@@ -305,13 +344,21 @@ public class EmailService {
         );
     }
 
-    private static String buildRegistrationOtpHtml(String email, String otpCode, int expiryMinutes) {
+    private static String buildOtpHtml(
+            String headerTitle,
+            String introTemplateWithPercentS,
+            String ignoreNotice,
+            String email,
+            String otpCode,
+            int expiryMinutes
+    ) {
         String spacedOtp = HtmlUtils.htmlEscape(otpCode);
         String escapedEmail = HtmlUtils.htmlEscape(email);
+        String introHtml = introTemplateWithPercentS.formatted(escapedEmail);
         String headerHtml = buildEmailHeaderHtml(
                 "#0c2b4d",
                 "linear-gradient(135deg,#0c2b4d,#0369a1)",
-                "Verify Your Email Address"
+                headerTitle
         );
         return """
                 <!DOCTYPE html>
@@ -322,16 +369,16 @@ public class EmailService {
                     <tr>
                       <td style="padding:28px;">
                         <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#334155;">
-                          Use the 6-digit verification code below to verify <strong>%s</strong> and continue creating your applicant account:
+                          %s
                         </p>
                         <div style="margin:22px 0;padding:18px 20px;background:#f0f9ff;border:1.5px dashed #38bdf8;border-radius:14px;text-align:center;">
                           <div style="font-size:34px;font-weight:800;letter-spacing:10px;color:#0c4a6e;font-family:'Courier New',Courier,monospace;">%s</div>
                         </div>
                         <p style="margin:0 0 8px;font-size:13px;color:#475569;line-height:1.5;">
-                          This verification code will expire in <strong>%d minutes</strong>.
+                          This security code will expire in <strong>%d minutes</strong>.
                         </p>
                         <p style="margin:0;font-size:12px;color:#64748b;line-height:1.5;">
-                          If you did not request to register on the EDL Job Portal, you can safely ignore this email.
+                          %s
                         </p>
                       </td>
                     </tr>
@@ -343,6 +390,12 @@ public class EmailService {
                   </table>
                 </body>
                 </html>
-                """.formatted(headerHtml, escapedEmail, spacedOtp, expiryMinutes);
+                """.formatted(
+                headerHtml,
+                introHtml,
+                spacedOtp,
+                expiryMinutes,
+                HtmlUtils.htmlEscape(ignoreNotice)
+        );
     }
 }

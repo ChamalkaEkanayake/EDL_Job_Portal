@@ -18,6 +18,7 @@ import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
 import { SeasonalGreetingPill } from '../../components/common/SeasonalOrnaments';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { ThemeBanner } from '../../components/theme/ThemeBanner';
+import { ForgotPasswordModal } from '../../components/auth/ForgotPasswordModal';
 import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
 import type { UserRole } from '../../types';
 
@@ -40,6 +41,8 @@ export const LoginPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [resetSuccessMsg, setResetSuccessMsg] = useState('');
+  const [isForgotOpen, setIsForgotOpen] = useState(false);
   const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
 
   const handleQuickFill = (accEmail: string) => {
@@ -182,6 +185,13 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
+            {resetSuccessMsg && (
+              <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{resetSuccessMsg}</span>
+              </div>
+            )}
+
             {portalSettings.maintenanceMode && (
               <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
                 <strong>{t('auth.maintenanceAlert')}</strong>
@@ -219,16 +229,16 @@ export const LoginPage: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700">
                     {t('auth.password')}
                   </label>
-                  <a
-                    href="#forgot"
-                      onClick={(e) => {
-                      e.preventDefault();
-                      alert(t('auth.forgotPasswordAlert'));
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErrorMsg('');
+                      setIsForgotOpen(true);
                     }}
-                    className="text-xs text-sky-600 hover:text-sky-700 font-medium"
+                    className="text-xs text-sky-600 hover:text-sky-700 font-medium cursor-pointer"
                   >
                     {t('auth.forgotPassword')}
-                  </a>
+                  </button>
                 </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -309,6 +319,21 @@ export const LoginPage: React.FC = () => {
       <footer className="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
         {t('brand.copyright')}
       </footer>
+
+      {isForgotOpen && (
+        <ForgotPasswordModal
+          isOpen={isForgotOpen}
+          initialEmail={usernameOrEmail}
+          onClose={() => setIsForgotOpen(false)}
+          onSuccess={(resetEmail, message) => {
+            setIsForgotOpen(false);
+            setUsernameOrEmail(resetEmail);
+            setPassword('');
+            setErrorMsg('');
+            setResetSuccessMsg(message);
+          }}
+        />
+      )}
     </div>
   );
 };

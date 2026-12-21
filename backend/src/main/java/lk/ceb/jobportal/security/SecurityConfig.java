@@ -49,6 +49,7 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/send-registration-otp",
                                 "/api/auth/verify-registration-otp",
+                                "/api/auth/forgot-password/**",
                                 "/api/push/**",
                                 "/error"
                         ).permitAll()
