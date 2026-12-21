@@ -15,11 +15,13 @@ import { ChatbotSeasonalOrnament } from '../common/SeasonalOrnaments';
 import { apiClient } from '../../utils/apiClient';
 import type { AppLanguage } from '../../i18n/types';
 
+/** Navigation link pill returned by the AI backend for quick portal routing. */
 interface SuggestedLink {
   label: string;
   path: string;
 }
 
+/** Response payload from POST /api/ai/applicant/chat. */
 interface AiChatResponse {
   reply: string;
   configured: boolean;
@@ -27,6 +29,7 @@ interface AiChatResponse {
   suggestedLinks: SuggestedLink[];
 }
 
+/** Single message bubble rendered inside the chat timeline. */
 interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -36,52 +39,15 @@ interface ChatMessage {
   isError?: boolean;
 }
 
+/** Formats a Date into a short local timestamp (e.g., "2:45 PM") for chat bubbles. */
 function formatMessageTime(date: Date = new Date()): string {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
-const LAUNCHER_SIZE = 56;
-const EDGE_MARGIN = 12;
-const POSITION_STORAGE_KEY = 'edl_ai_launcher_pos';
-
-interface LauncherPosition {
-  x: number;
-  y: number;
-}
-
-function clampPosition(x: number, y: number): LauncherPosition {
-  if (typeof window === 'undefined') {
-    return { x: 20, y: 20 };
-  }
-  const maxX = Math.max(EDGE_MARGIN, window.innerWidth - LAUNCHER_SIZE - EDGE_MARGIN);
-  const maxY = Math.max(EDGE_MARGIN, window.innerHeight - LAUNCHER_SIZE - EDGE_MARGIN);
-  return {
-    x: Math.min(Math.max(EDGE_MARGIN, x), maxX),
-    y: Math.min(Math.max(EDGE_MARGIN, y), maxY),
-  };
-}
-
-function getInitialLauncherPosition(): LauncherPosition {
-  if (typeof window === 'undefined') {
-    return { x: 20, y: 20 };
-  }
-  try {
-    const raw = window.localStorage.getItem(POSITION_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<LauncherPosition>;
-      if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
-        return clampPosition(parsed.x, parsed.y);
-      }
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return clampPosition(
-    window.innerWidth - LAUNCHER_SIZE - 20,
-    window.innerHeight - LAUNCHER_SIZE - 20
-  );
-}
-
+/**
+ * Stationary outer shield badge (blue, white, and amber) rendered as a crisp vector SVG
+ * behind the hopping robot character.
+ */
 function ShieldBackdropSvg({ className }: { className?: string }) {
   return (
     <svg
@@ -140,6 +106,7 @@ function ShieldBackdropSvg({ className }: { className?: string }) {
   );
 }
 
+/** Localized UI strings and starter prompts for English, Sinhala, and Tamil. */
 const UI_COPY: Record<
   AppLanguage,
   {
@@ -203,6 +170,9 @@ const UI_COPY: Record<
   },
 };
 
+/**
+ * Renders inline **bold** segments while stripping any leftover backticks or stray asterisks.
+ */
 function renderInlineBold(text: string): React.ReactNode {
   const clean = text.replace(/`/g, '');
   const parts = clean.split(/(\*\*[^*]+\*\*)/g);
@@ -218,6 +188,10 @@ function renderInlineBold(text: string): React.ReactNode {
   });
 }
 
+/**
+ * Formats multi-line AI replies into clean paragraphs, section titles, bullet lists,
+ * and numbered lists without displaying raw Markdown symbols.
+ */
 function renderFormattedText(text: string): React.ReactNode {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   return (
@@ -272,6 +246,10 @@ function renderFormattedText(text: string): React.ReactNode {
   );
 }
 
+/**
+ * Applicant-only floating AI Assistant widget powered by the backend Gemini endpoint.
+ * Fixed to the bottom-right corner of the viewport.
+ */
 export const ApplicantAiAssistant: React.FC = () => {
   const { currentUser } = useAuth();
   const { language } = useLanguage();
@@ -287,19 +265,18 @@ export const ApplicantAiAssistant: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [welcomeTime, setWelcomeTime] = useState<string>(() => formatMessageTime());
   const [isResetSpinning, setIsResetSpinning] = useState(false);
-  const [position, setPosition] = useState<LauncherPosition>(() => getInitialLauncherPosition());
-  const [isDragging, setIsDragging] = useState(false);
 
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const chatDialogRef = useRef<HTMLDivElement | null>(null);
-  const wasDraggedRef = useRef(false);
 
+  // Auto-scroll to the newest message whenever the conversation updates or the chat opens
   useEffect(() => {
     if (isOpen) {
       scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isSending, isOpen]);
 
+  // Close the chat panel when clicking anywhere outside it or pressing Escape
   useEffect(() => {
     if (!isOpen) return;
     const handleOutsidePointerDown = (e: PointerEvent) => {
@@ -320,18 +297,12 @@ export const ApplicantAiAssistant: React.FC = () => {
     };
   }, [isOpen]);
 
-  useEffect(() => {
-    const handleResize = () => {
-      setPosition((prev) => clampPosition(prev.x, prev.y));
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
+  // Restrict this widget strictly to Job Applicants
   if (currentUser?.role !== 'APPLICANT') {
     return null;
   }
 
+  /** Sends the user's message along with recent conversation history to the backend AI endpoint. */
   const sendMessage = async (rawText: string) => {
     const trimmed = rawText.trim();
     if (!trimmed || isSending) return;
@@ -343,6 +314,7 @@ export const ApplicantAiAssistant: React.FC = () => {
       timestamp: formatMessageTime(),
     };
 
+    // Include up to the last 8 non-error messages for multi-turn context
     const historyPayload = messages
       .filter((m) => !m.isError)
       .slice(-8)
@@ -396,6 +368,7 @@ export const ApplicantAiAssistant: React.FC = () => {
     currentUser?.name?.trim().split(/\s+/)[0] || 'Applicant';
   const welcomeMessage = copy.buildWelcome(applicantFirstName);
 
+  /** Clears the current conversation and refreshes the welcome timestamp. */
   const handleReset = () => {
     if (isSending) return;
     setIsResetSpinning(true);
@@ -404,6 +377,7 @@ export const ApplicantAiAssistant: React.FC = () => {
     window.setTimeout(() => setIsResetSpinning(false), 450);
   };
 
+  /** Submits on Enter while allowing Shift+Enter for multi-line input. */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -411,109 +385,23 @@ export const ApplicantAiAssistant: React.FC = () => {
     }
   };
 
-  const handleLauncherPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const originX = position.x;
-    const originY = position.y;
-    wasDraggedRef.current = false;
-
-    const onPointerMove = (moveEv: PointerEvent) => {
-      const dx = moveEv.clientX - startX;
-      const dy = moveEv.clientY - startY;
-      if (!wasDraggedRef.current && Math.hypot(dx, dy) > 5) {
-        wasDraggedRef.current = true;
-        setIsDragging(true);
-      }
-      if (wasDraggedRef.current) {
-        setPosition(clampPosition(originX + dx, originY + dy));
-      }
-    };
-
-    const onPointerUp = (upEv: PointerEvent) => {
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-      setIsDragging(false);
-
-      if (wasDraggedRef.current) {
-        const finalPos = clampPosition(
-          originX + (upEv.clientX - startX),
-          originY + (upEv.clientY - startY)
-        );
-        setPosition(finalPos);
-        try {
-          window.localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(finalPos));
-        } catch {
-          // ignore storage errors
-        }
-        window.setTimeout(() => {
-          wasDraggedRef.current = false;
-        }, 0);
-      }
-    };
-
-    window.addEventListener('pointermove', onPointerMove);
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
-  };
-
-  const handleLauncherClick = () => {
-    if (wasDraggedRef.current) {
-      wasDraggedRef.current = false;
-      return;
-    }
-    setIsOpen(true);
-  };
-
-  const getChatDialogStyle = (): React.CSSProperties | undefined => {
-    if (typeof window === 'undefined') return undefined;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const dialogW = Math.min(390, vw - 32);
-    const dialogH = Math.min(560, Math.round(vh * 0.78));
-    const preferredLeft = position.x + LAUNCHER_SIZE - dialogW;
-    const preferredTop = position.y + LAUNCHER_SIZE - dialogH;
-    const left = Math.min(Math.max(16, preferredLeft), Math.max(16, vw - dialogW - 16));
-    const top = Math.min(Math.max(16, preferredTop), Math.max(16, vh - dialogH - 16));
-    return {
-      left: `${left}px`,
-      top: `${top}px`,
-      width: `${dialogW}px`,
-      height: `${dialogH}px`,
-    };
-  };
-
   return (
     <>
+      {/* Fixed bottom-right launcher button */}
       {!isOpen && (
         <button
           type="button"
-          onPointerDown={handleLauncherPointerDown}
-          onClick={handleLauncherClick}
-          style={{
-            left: `${position.x}px`,
-            top: `${position.y}px`,
-            width: `${LAUNCHER_SIZE}px`,
-            height: `${LAUNCHER_SIZE}px`,
-          }}
-          className={`fixed z-40 flex items-center justify-center bg-transparent border-0 p-0 select-none touch-none focus:outline-none ${
-            isDragging ? 'cursor-grabbing scale-105' : 'cursor-grab hover:scale-105 transition-transform'
-          }`}
+          onClick={() => setIsOpen(true)}
+          className="fixed bottom-5 right-5 z-[999] w-14 h-14 flex items-center justify-center bg-transparent border-0 p-0 select-none cursor-pointer hover:scale-105 transition-transform focus:outline-none"
           aria-label={copy.title}
           title={copy.title}
         >
-          {/* Stationary outer blue/white/yellow sharp badge */}
+          {/* Stationary outer blue/white/amber shield badge */}
           <ShieldBackdropSvg className="w-14 h-14 pointer-events-none drop-shadow-[0_6px_12px_rgba(15,23,42,0.22)]" />
 
-          {/* Smaller cute robot character only hopping inside */}
+          {/* Hopping robot character centered inside the stationary badge */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <div
-              style={isDragging ? { animationPlayState: 'paused' } : undefined}
-              className="relative w-[38px] h-[38px] animate-ai-cute-hop drop-shadow-[0_3px_5px_rgba(15,23,42,0.25)]"
-            >
+            <div className="relative w-[38px] h-[38px] animate-ai-cute-hop drop-shadow-[0_3px_5px_rgba(15,23,42,0.25)]">
               <img
                 src={aiRobotIcon}
                 alt={copy.title}
@@ -522,19 +410,16 @@ export const ApplicantAiAssistant: React.FC = () => {
               />
               {showChatbotOrnament && <ChatbotSeasonalOrnament preset={effectivePreset} />}
             </div>
-            <span
-              style={isDragging ? { animationPlayState: 'paused' } : undefined}
-              className="w-6 h-1 -mt-1 rounded-full bg-slate-900/30 blur-[1.5px] animate-ai-shadow-pulse"
-            />
+            <span className="w-6 h-1 -mt-1 rounded-full bg-slate-900/30 blur-[1.5px] animate-ai-shadow-pulse" />
           </div>
         </button>
       )}
 
+      {/* Fixed bottom-right chat dialog */}
       {isOpen && (
         <div
           ref={chatDialogRef}
-          style={getChatDialogStyle()}
-          className="fixed z-40 flex flex-col rounded-xl border-[3px] border-[#004165] bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
+          className="fixed bottom-5 right-5 z-[999] w-[calc(100vw-2.5rem)] sm:w-[390px] h-[min(560px,78vh)] flex flex-col rounded-xl border-[3px] border-[#004165] bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
           role="dialog"
           aria-label={copy.title}
         >
