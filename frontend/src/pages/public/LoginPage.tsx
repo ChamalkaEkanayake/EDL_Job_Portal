@@ -114,8 +114,7 @@ export const LoginPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl border border-[#f59e0b] text-[#d97706] hover:bg-amber-50 transition shadow-xs"
           >
             <UserPlus className="w-4 h-4" />
-            <span className="hidden sm:inline">{t('auth.register18Plus')}</span>
-            <span className="sm:hidden">{t('auth.registerShort')}</span>
+            <span>{t('auth.registerShort')}</span>
           </Link>
         </div>
       </header>
