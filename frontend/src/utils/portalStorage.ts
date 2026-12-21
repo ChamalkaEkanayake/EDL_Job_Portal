@@ -1613,31 +1613,44 @@ export async function resubmitApplicantDocumentsWithFile(
   return updatedList;
 }
 
-export async function openApplicationDocumentFromBackend(
+function buildApplicationDocumentUrl(
   appId: string,
   options: { docId?: string; fileName?: string; download?: boolean }
-): Promise<void> {
+): string {
   const forceDownload = Boolean(options.download);
   if (options.docId && /^\d+$/.test(options.docId)) {
     const suffix = forceDownload ? '?download=true' : '';
-    await fetchAndPresentDocumentBlob(
-      `/api/applications/${encodeURIComponent(appId)}/documents/${encodeURIComponent(options.docId)}/download${suffix}`,
-      options.fileName || 'document.pdf',
-      forceDownload
-    );
-    return;
+    return `/api/applications/${encodeURIComponent(appId)}/documents/${encodeURIComponent(options.docId)}/download${suffix}`;
   }
 
   if (options.fileName) {
     const params = new URLSearchParams({ name: options.fileName });
     if (forceDownload) params.set('download', 'true');
-    await fetchAndPresentDocumentBlob(
-      `/api/applications/${encodeURIComponent(appId)}/documents/by-name/download?${params.toString()}`,
-      options.fileName,
-      forceDownload
-    );
-    return;
+    return `/api/applications/${encodeURIComponent(appId)}/documents/by-name/download?${params.toString()}`;
   }
 
   throw new Error('Document reference missing.');
+}
+
+export async function fetchApplicationDocumentBlob(
+  appId: string,
+  options: { docId?: string; fileName?: string }
+): Promise<{ blob: Blob; contentType: string }> {
+  const url = buildApplicationDocumentUrl(appId, { ...options, download: false });
+  const res = await apiClient.get<Blob>(url, { responseType: 'blob' });
+  const headerType =
+    typeof res.headers?.['content-type'] === 'string' ? res.headers['content-type'] : '';
+  return {
+    blob: res.data,
+    contentType: res.data.type || headerType || 'application/pdf',
+  };
+}
+
+export async function openApplicationDocumentFromBackend(
+  appId: string,
+  options: { docId?: string; fileName?: string; download?: boolean }
+): Promise<void> {
+  const forceDownload = Boolean(options.download);
+  const url = buildApplicationDocumentUrl(appId, options);
+  await fetchAndPresentDocumentBlob(url, options.fileName || 'document.pdf', forceDownload);
 }
