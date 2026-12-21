@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   Briefcase,
@@ -457,30 +458,31 @@ export const HrVacanciesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 5. Create / Edit Vacancy Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full my-8 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            {/* Modal Header */}
-            <div className="bg-[#07203b] px-6 py-4 text-white flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-base">
-                  {editingVacancy ? t('hr.vacancies.modalEditTitle') : t('hr.vacancies.modalCreateTitle')}
-                </h3>
-                <p className="text-xs text-sky-200">
-                  {t('hr.vacancies.modalSubtitle')}
-                </p>
+      {/* 5. Create / Edit Vacancy Modal (Portaled to document.body so it covers full viewport cleanly) */}
+      {isModalOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+              {/* Modal Header */}
+              <div className="bg-[#07203b] px-6 py-4 text-white flex items-center justify-between shrink-0">
+                <div>
+                  <h3 className="font-bold text-base">
+                    {editingVacancy ? t('hr.vacancies.modalEditTitle') : t('hr.vacancies.modalCreateTitle')}
+                  </h3>
+                  <p className="text-xs text-sky-200">
+                    {t('hr.vacancies.modalSubtitle')}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="p-1 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            {/* Modal Body Form */}
-            <form onSubmit={handleSaveVacancy} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+              {/* Modal Body Form */}
+              <form onSubmit={handleSaveVacancy} className="p-6 space-y-4 flex-1 min-h-0 overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -667,7 +669,8 @@ export const HrVacanciesPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
