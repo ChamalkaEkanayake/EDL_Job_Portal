@@ -81,4 +81,46 @@ public class AuthDtos {
             String token,
             UserSummaryDto user
     ) {}
+
+    public record SendPasswordResetOtpRequest(
+            @NotBlank(message = "Email is required")
+            @Email(message = "Please enter a valid email address")
+            String email
+    ) {}
+
+    public record SendPasswordResetOtpResponse(
+            String email,
+            int expiresInSeconds,
+            int resendCooldownSeconds,
+            String message
+    ) {}
+
+    public record VerifyPasswordResetOtpRequest(
+            @NotBlank(message = "Email is required")
+            @Email(message = "Invalid email format")
+            String email,
+
+            @NotBlank(message = "6-digit security code is required")
+            @Pattern(regexp = "\\d{6}", message = "Please enter a valid 6-digit security code")
+            String otp
+    ) {}
+
+    public record VerifyPasswordResetOtpResponse(
+            boolean verified,
+            String resetToken,
+            String message
+    ) {}
+
+    public record ResetPasswordRequest(
+            @NotBlank(message = "Email is required")
+            @Email(message = "Invalid email format")
+            String email,
+
+            @NotBlank(message = "Reset session token is required")
+            String resetToken,
+
+            @NotBlank(message = "New password is required")
+            @Size(min = 6, message = "Password must be at least 6 characters")
+            String newPassword
+    ) {}
 }
