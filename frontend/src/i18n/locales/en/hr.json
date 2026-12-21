@@ -106,7 +106,6 @@
       "locationLabel": "Location / Station *",
       "defaultLocation": "Head Office, Colombo / Substation Complex",
       "employmentTypeLabel": "Employment Type *",
-      "openingsCountLabel": "Number of Openings *",
       "closingDateLabel": "Application Closing Date *",
       "publishStatusLabel": "Publishing Status *",
       "statusPublishedOpt": "PUBLISHED (Active on Portal)",

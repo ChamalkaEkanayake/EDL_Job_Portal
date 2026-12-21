@@ -44,7 +44,6 @@ export const HrVacanciesPage: React.FC = () => {
   const [formDept, setFormDept] = useState('Transmission Division');
   const [formLocation, setFormLocation] = useState('Head Office, Colombo 02');
   const [formType, setFormType] = useState<'Permanent' | 'Contract' | 'Full-time'>('Permanent');
-  const [formCount, setFormCount] = useState<number>(2);
   const [formClosingDate, setFormClosingDate] = useState('2026-12-31');
   const [formDescription, setFormDescription] = useState('');
   const [formQualifications, setFormQualifications] = useState('');
@@ -88,7 +87,6 @@ export const HrVacanciesPage: React.FC = () => {
     setFormDept('Transmission Division');
     setFormLocation(t('hr.vacancies.defaultLocation'));
     setFormType('Permanent');
-    setFormCount(3);
     setFormClosingDate('2026-12-31');
     setFormDescription('');
     setFormQualifications(t('hr.vacancies.defaultQuals'));
@@ -106,7 +104,6 @@ export const HrVacanciesPage: React.FC = () => {
     setFormDept(vac.department);
     setFormLocation(vac.location);
     setFormType(vac.employmentType);
-    setFormCount(vac.vacanciesCount);
     setFormClosingDate(vac.closingDate);
     setFormDescription(vac.description);
     setFormQualifications(vac.qualifications.join('\n'));
@@ -148,7 +145,7 @@ export const HrVacanciesPage: React.FC = () => {
               department: formDept,
               location: formLocation,
               employmentType: formType,
-              vacanciesCount: Number(formCount) || 1,
+              vacanciesCount: v.vacanciesCount || 1,
               closingDate: formClosingDate,
               description: formDescription,
               qualifications: qualsArray,
@@ -177,7 +174,7 @@ export const HrVacanciesPage: React.FC = () => {
         department: formDept,
         location: formLocation,
         employmentType: formType,
-        vacanciesCount: Number(formCount) || 1,
+        vacanciesCount: 1,
         closingDate: formClosingDate,
         description: formDescription,
         qualifications: qualsArray,
@@ -197,7 +194,7 @@ export const HrVacanciesPage: React.FC = () => {
         target: `${formJobCode} (${formTitle})`,
         category: 'RECRUITMENT',
         severity: 'INFO',
-        details: `Published official vacancy under ${formDept} with ${formCount} openings.`,
+        details: `Published official vacancy under ${formDept} (${formType}).`,
       });
     }
 
@@ -537,7 +534,7 @@ export const HrVacanciesPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     {t('hr.vacancies.locationLabel')}
@@ -564,20 +561,6 @@ export const HrVacanciesPage: React.FC = () => {
                     <option value="Contract">{translateEmploymentType(t, 'Contract')}</option>
                     <option value="Full-time">{translateEmploymentType(t, 'Full-time')}</option>
                   </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    {t('hr.vacancies.openingsCountLabel')}
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    required
-                    value={formCount}
-                    onChange={(e) => setFormCount(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />
                 </div>
               </div>
 
