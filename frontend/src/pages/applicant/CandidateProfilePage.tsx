@@ -48,8 +48,11 @@ import {
   getSupportTickets,
   parseCvFromBackend,
   removeAvatarFromBackend,
+  removeVaultDocumentFileFromBackend,
   saveCandidateProfileToBackend,
   uploadAvatarToBackend,
+  uploadVaultDocumentToBackend,
+  openVaultDocumentFromBackend,
   type CvParseResult,
 } from '../../utils/portalStorage';
 import {
@@ -118,6 +121,8 @@ export const CandidateProfilePage: React.FC = () => {
   const [editingExp, setEditingExp] = useState<WorkExperienceEntry | null>(null);
   const [mapModalOpen, setMapModalOpen] = useState(false);
   const [isParsingCv, setIsParsingCv] = useState(false);
+  const [uploadingDocId, setUploadingDocId] = useState<string | null>(null);
+  const [openingDocId, setOpeningDocId] = useState<string | null>(null);
   const [cvParseResult, setCvParseResult] = useState<CvParseResult | null>(null);
   const [cvUploadedSize, setCvUploadedSize] = useState<string>('');
   const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
@@ -418,9 +423,9 @@ export const CandidateProfilePage: React.FC = () => {
     );
   };
 
-  // Document Vault handlers
+  // Document Vault handlers (Backblaze B2 Cloud Storage)
   const portalSettings = getPortalSettings();
-  const handleDocumentUpload = (docId: string, file: File | undefined) => {
+  const handleDocumentUpload = async (docId: string, file: File | undefined) => {
     if (!file) return;
     const maxBytes = portalSettings.maxUploadSizeMb * 1024 * 1024;
     if (file.size > maxBytes) {
@@ -428,35 +433,46 @@ export const CandidateProfilePage: React.FC = () => {
       return;
     }
 
-    const sizeFormatted =
-      file.size >= 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.max(1, Math.round(file.size / 1024))} KB`;
-
-    const updatedDocs = profile.documents.map((doc) =>
-      doc.id === docId
-        ? {
-            ...doc,
-            fileName: file.name,
-            uploadedDate: new Date().toISOString().split('T')[0],
-            fileSize: sizeFormatted,
-          }
-        : doc
-    );
-
-    persistProfile(
-      { ...profile, documents: updatedDocs },
-      t('profile.docUploadedToast', { file: file.name })
-    );
+    setUploadingDocId(docId);
+    try {
+      const updatedProfile = await uploadVaultDocumentToBackend(docId, file);
+      setProfile(updatedProfile);
+      showToast(t('profile.docUploadedToast', { file: file.name }));
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to upload document to Backblaze B2 storage.';
+      showToast(message, 'error');
+    } finally {
+      setUploadingDocId(null);
+    }
   };
 
-  const handleRemoveDocument = (docId: string) => {
-    const updatedDocs = profile.documents.map((doc) =>
-      doc.id === docId
-        ? { ...doc, fileName: undefined, uploadedDate: undefined, fileSize: undefined }
-        : doc
-    );
-    persistProfile({ ...profile, documents: updatedDocs }, t('profile.docRemovedToast'));
+  const handleOpenDocument = async (docId: string, fileName: string) => {
+    setOpeningDocId(docId);
+    try {
+      await openVaultDocumentFromBackend(docId, fileName, false);
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'No cloud file is attached to this document slot yet. Please re-upload it.';
+      showToast(message, 'error');
+    } finally {
+      setOpeningDocId(null);
+    }
+  };
+
+  const handleRemoveDocument = async (docId: string) => {
+    setUploadingDocId(docId);
+    try {
+      const updatedProfile = await removeVaultDocumentFileFromBackend(docId);
+      setProfile(updatedProfile);
+      showToast(t('profile.docRemovedToast'));
+    } catch {
+      showToast('Failed to remove document from cloud storage.', 'error');
+    } finally {
+      setUploadingDocId(null);
+    }
   };
 
   // Password Change handler
@@ -1184,18 +1200,22 @@ export const CandidateProfilePage: React.FC = () => {
                           <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
-                              onClick={() =>
-                                showToast(t('profile.downloadingToast', { file: doc.fileName }))
-                              }
-                              className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer"
+                              disabled={openingDocId === doc.id || uploadingDocId === doc.id}
+                              onClick={() => void handleOpenDocument(doc.id, doc.fileName || 'document.pdf')}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer disabled:opacity-50"
                               title={t('profile.downloadFileTooltip')}
                             >
-                              <Download className="w-3.5 h-3.5" />
+                              {openingDocId === doc.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600" />
+                              ) : (
+                                <Download className="w-3.5 h-3.5" />
+                              )}
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleRemoveDocument(doc.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                              disabled={uploadingDocId === doc.id}
+                              onClick={() => void handleRemoveDocument(doc.id)}
+                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer disabled:opacity-50"
                               title={t('profile.removeFileTooltip')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1205,17 +1225,30 @@ export const CandidateProfilePage: React.FC = () => {
                       )}
                     </div>
 
-                    <label className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition">
-                      <UploadCloud className="w-3.5 h-3.5 text-sky-600" />
+                    <label
+                      className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer transition ${
+                        uploadingDocId === doc.id ? 'opacity-60 pointer-events-none' : ''
+                      }`}
+                    >
+                      {uploadingDocId === doc.id ? (
+                        <Loader2 className="w-3.5 h-3.5 text-sky-600 animate-spin" />
+                      ) : (
+                        <UploadCloud className="w-3.5 h-3.5 text-sky-600" />
+                      )}
                       <span>
-                        {isUploaded ? t('profile.replaceDocBtn') : t('profile.uploadPdfScanBtn')}
+                        {uploadingDocId === doc.id
+                          ? 'Uploading to B2 Cloud...'
+                          : isUploaded
+                          ? t('profile.replaceDocBtn')
+                          : t('profile.uploadPdfScanBtn')}
                       </span>
                       <input
                         type="file"
                         accept=".pdf,.jpg,.jpeg,.png"
+                        disabled={uploadingDocId === doc.id}
                         className="hidden"
                         onChange={(e) => {
-                          handleDocumentUpload(doc.id, e.target.files?.[0]);
+                          void handleDocumentUpload(doc.id, e.target.files?.[0]);
                           e.target.value = '';
                         }}
                       />

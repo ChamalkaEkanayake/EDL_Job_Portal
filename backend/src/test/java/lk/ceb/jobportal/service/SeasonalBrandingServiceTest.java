@@ -47,7 +47,7 @@ class SeasonalBrandingServiceTest {
                 broadcasts.add(response);
             }
         };
-        PortalMapperService mapper = new PortalMapperService(null, null, null, null, null) {
+        PortalMapperService mapper = new PortalMapperService(null, null, null, null, null, null) {
             @Override
             public void appendAudit(
                     String actorName,

@@ -116,7 +116,8 @@ public class PortalMapperService {
                                 d.getName(),
                                 d.getDocType(),
                                 d.getStatus(),
-                                d.getFileSize() != null ? d.getFileSize() : "1.0 MB"
+                                d.getFileSize() != null ? d.getFileSize() : "1.0 MB",
+                                d.getStoredPath() != null && !d.getStoredPath().isBlank()
                         ))
                         .toList(),
                 buildCallLetter(a),
@@ -228,7 +229,8 @@ public class PortalMapperService {
                                 Boolean.TRUE.equals(d.getRequired()),
                                 d.getFileName(),
                                 d.getFileSize(),
-                                d.getUploadedDate() != null ? d.getUploadedDate().toString() : null
+                                d.getUploadedDate() != null ? d.getUploadedDate().toString() : null,
+                                d.getStoredPath() != null && !d.getStoredPath().isBlank()
                         ))
                         .toList()
         );
