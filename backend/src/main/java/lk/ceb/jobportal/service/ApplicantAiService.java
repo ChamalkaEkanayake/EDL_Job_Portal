@@ -42,11 +42,16 @@ public class ApplicantAiService {
 
     private final RestClient restClient = RestClient.builder().build();
 
+    /** Returns whether a Gemini API key is configured and which model will be used. */
     public AiStatusResponse getStatus(String userEmail) {
         requireApplicant(userEmail);
         return new AiStatusResponse(isConfigured(), resolveModel());
     }
 
+    /**
+     * Builds live applicant/vacancy context from PostgreSQL and calls the Gemini API
+     * to generate a concise, localized reply.
+     */
     @Transactional(readOnly = true)
     public AiChatResponse chat(AiChatRequest request, String userEmail) {
         UserEntity applicant = requireApplicant(userEmail);
@@ -124,6 +129,7 @@ public class ApplicantAiService {
         }
     }
 
+    /** Ensures the authenticated caller exists and holds the APPLICANT role. */
     private UserEntity requireApplicant(String email) {
         UserEntity user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
@@ -149,6 +155,7 @@ public class ApplicantAiService {
         return "en";
     }
 
+    /** Builds the Gemini system instruction with live portal settings, profile, vacancies, and applications. */
     private String buildSystemPrompt(
             UserEntity applicant,
             String lang,
@@ -260,6 +267,7 @@ public class ApplicantAiService {
         return sb.toString();
     }
 
+    /** Converts recent chat turns and the latest user message into Gemini's contents array. */
     private List<Map<String, Object>> buildContents(List<ChatTurn> history, String latestMessage) {
         List<Map<String, Object>> contents = new ArrayList<>();
         if (history != null && !history.isEmpty()) {
@@ -283,6 +291,7 @@ public class ApplicantAiService {
         return contents;
     }
 
+    /** Extracts concatenated text parts from the first Gemini candidate response. */
     private String extractReplyText(JsonNode response) {
         if (response == null) return null;
         JsonNode candidates = response.path("candidates");
@@ -300,6 +309,7 @@ public class ApplicantAiService {
         return out.toString();
     }
 
+    /** Suggests relevant applicant portal routes based on keywords in the user's message. */
     private List<SuggestedLink> inferSuggestedLinks(
             String message,
             List<ApplicationEntity> myApps,
@@ -369,6 +379,7 @@ public class ApplicantAiService {
         return val.replaceAll("\\s+", " ").trim();
     }
 
+    /** Strips raw Markdown headings, dividers, and backticks so replies render cleanly in the chat UI. */
     private String sanitizeReply(String raw) {
         if (raw == null) return null;
         String[] lines = raw.replace("\r\n", "\n").split("\n");
