@@ -15,7 +15,8 @@ public enum SeasonalBrandPreset {
     VESAK("Vesak & Poson Festival"),
     EID("Ramadan / Eid Mubarak"),
     INDEPENDENCE("National Independence Day"),
-    NEW_YEAR("New Year Celebration");
+    NEW_YEAR("New Year Celebration"),
+    MONSOON("Monsoon Season");
 
     private final String displayName;
 

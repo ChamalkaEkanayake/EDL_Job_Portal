@@ -91,10 +91,16 @@ class SeasonalBrandingServiceTest {
         assertThat(broadcasts).hasSize(1);
         assertThat(broadcasts.get(0).activePreset()).isEqualTo("CHRISTMAS");
 
+        AdminSeasonalBrandingResponse monsoon = service.updateBranding(
+                new SeasonalBrandingUpdateRequest("MONSOON", true, true, true, ""),
+                admin
+        );
+        assertThat(monsoon.activePreset()).isEqualTo("MONSOON");
+
         AdminSeasonalBrandingResponse reset = service.resetToDefault(admin);
         assertThat(reset.activePreset()).isEqualTo("DEFAULT");
         assertThat(reset.customGreeting()).isEmpty();
-        assertThat(broadcasts).hasSize(2);
+        assertThat(broadcasts).hasSize(3);
     }
 
     @Test
