@@ -61,10 +61,12 @@ export const DirectorDashboardPage: React.FC = () => {
   const pendingBoardQueue = useMemo(() => {
     return applications
       .filter((a) => a.status === 'Forwarded to Director Board')
-      .sort(
-        (a, b) =>
-          (b.examMarks || 0) + (b.interviewMarks || 0) - ((a.examMarks || 0) + (a.interviewMarks || 0))
-      );
+      .sort((a, b) => {
+        if ((b.experienceYears || 0) !== (a.experienceYears || 0)) {
+          return (b.experienceYears || 0) - (a.experienceYears || 0);
+        }
+        return (a.appliedDate || '').localeCompare(b.appliedDate || '');
+      });
   }, [applications]);
 
   const recentBoardActivity = useMemo(() => {
@@ -359,9 +361,6 @@ export const DirectorDashboardPage: React.FC = () => {
           ) : (
             <div className="space-y-3">
               {pendingBoardQueue.map((app) => {
-                const exam = app.examMarks || 0;
-                const interview = app.interviewMarks || 0;
-                const total = exam + interview;
                 return (
                   <div
                     key={app.id}
@@ -378,7 +377,10 @@ export const DirectorDashboardPage: React.FC = () => {
                           </span>
                         )}
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                          {t('director.scoreLine', { total, exam, interview })}
+                          {t('director.expDocsSummary', {
+                            years: app.experienceYears,
+                            docs: app.documents.length,
+                          })}
                         </span>
                       </div>
 

@@ -16,6 +16,10 @@ import {
   appendAuditLog,
   pushNotification,
 } from '../../utils/portalStorage';
+import {
+  resolveVacancySelectionRule,
+  type VacancySelectionEvaluation,
+} from '../../utils/vacancySelectionRule';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translateApplicationStatus } from '../../i18n/helpers';
 
@@ -31,18 +35,14 @@ export const HrShortlistPage: React.FC = () => {
   // Modals
   const [isCallLetterModalOpen, setIsCallLetterModalOpen] = useState(false);
   const [isBoardModalOpen, setIsBoardModalOpen] = useState(false);
-  const [editingMarksApp, setEditingMarksApp] = useState<HrApplication | null>(null);
+  const [callRuleContext, setCallRuleContext] = useState<VacancySelectionEvaluation | null>(null);
 
   // Call letter form
   const [clType, setClType] = useState(t('hr.shortlist.clTypeDefault'));
   const [clDate, setClDate] = useState('2026-12-15');
   const [clTime, setClTime] = useState(t('hr.shortlist.clTimeDefault'));
-  const [clVenue, setClVenue] = useState(
-    t('hr.shortlist.clVenueDefault')
-  );
-  const [clInstructions, setClInstructions] = useState(
-    t('hr.shortlist.clInstructionsDefault')
-  );
+  const [clVenue, setClVenue] = useState(t('hr.shortlist.clVenueDefault'));
+  const [clInstructions, setClInstructions] = useState(t('hr.shortlist.clInstructionsDefault'));
 
   // Board docket form
   const [boardSignOffOfficer, setBoardSignOffOfficer] = useState(
@@ -51,10 +51,6 @@ export const HrShortlistPage: React.FC = () => {
   const [boardMemo, setBoardMemo] = useState(
     t('hr.shortlist.boardMemoDefault')
   );
-
-  // Marks modal form
-  const [inputExamMarks, setInputExamMarks] = useState<number>(80);
-  const [inputInterviewMarks, setInputInterviewMarks] = useState<number>(85);
 
   // Filtered eligible / shortlisted / board candidates
   const eligibleCandidates = useMemo(() => {
@@ -69,9 +65,10 @@ export const HrShortlistPage: React.FC = () => {
         return matchesVac && validStatus;
       })
       .sort((a, b) => {
-        const scoreA = (a.examMarks || 0) + (a.interviewMarks || 0);
-        const scoreB = (b.examMarks || 0) + (b.interviewMarks || 0);
-        return scoreB - scoreA;
+        if ((b.experienceYears || 0) !== (a.experienceYears || 0)) {
+          return (b.experienceYears || 0) - (a.experienceYears || 0);
+        }
+        return (a.appliedDate || '').localeCompare(b.appliedDate || '');
       });
   }, [applications, selectedVacancyId]);
 
@@ -90,6 +87,36 @@ export const HrShortlistPage: React.FC = () => {
     );
   };
 
+  const handleOpenCallLetterModal = () => {
+    if (selectedCandidateIds.length === 0) {
+      alert(t('hr.shortlist.alertSelectCallLetter'));
+      return;
+    }
+
+    const firstSelected = applications.find((a) => selectedCandidateIds.includes(a.id));
+    const targetVacId =
+      selectedVacancyId !== 'ALL' ? selectedVacancyId : firstSelected?.vacancyId;
+    const vac = vacancies.find((v) => v.id === targetVacId);
+
+    if (vac) {
+      const evaluated = resolveVacancySelectionRule(vac, applications);
+      setCallRuleContext(evaluated);
+      if (evaluated.resolvedCallMode === 'INTERVIEW') {
+        setClType(t('hr.shortlist.clInterviewTypeDefault'));
+        setClVenue(t('hr.shortlist.clInterviewVenueDefault'));
+        setClInstructions(t('hr.shortlist.clInterviewInstructionsDefault'));
+      } else {
+        setClType(t('hr.shortlist.clTypeDefault'));
+        setClVenue(t('hr.shortlist.clVenueDefault'));
+        setClInstructions(t('hr.shortlist.clInstructionsDefault'));
+      }
+    } else {
+      setCallRuleContext(null);
+    }
+
+    setIsCallLetterModalOpen(true);
+  };
+
   // Dispatch Call Letters
   const handleDispatchCallLetters = (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,7 +132,11 @@ export const HrShortlistPage: React.FC = () => {
 
     const updated = applications.map((app) => {
       if (selectedCandidateIds.includes(app.id)) {
-        const indexNo = `EDL-EXAM-2026-${app.referenceNo.split('-').pop() || '001'}`;
+        const isInterview =
+          callRuleContext?.resolvedCallMode === 'INTERVIEW' ||
+          /interview/i.test(clType);
+        const prefix = isInterview ? 'EDL-INT-2026' : 'EDL-EXAM-2026';
+        const indexNo = `${prefix}-${app.referenceNo.split('-').pop() || '001'}`;
         return {
           ...app,
           status: 'Shortlisted' as const,
@@ -213,27 +244,6 @@ export const HrShortlistPage: React.FC = () => {
     setSelectedCandidateIds([]);
   };
 
-  // Save Marks
-  const handleSaveMarks = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingMarksApp) return;
-
-    const updated = applications.map((app) => {
-      if (app.id === editingMarksApp.id) {
-        return {
-          ...app,
-          examMarks: Number(inputExamMarks) || 0,
-          interviewMarks: Number(inputInterviewMarks) || 0,
-        };
-      }
-      return app;
-    });
-
-    setApplications(updated);
-    saveHrApplications(updated);
-    setEditingMarksApp(null);
-  };
-
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* 1. Header Banner */}
@@ -254,13 +264,7 @@ export const HrShortlistPage: React.FC = () => {
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
           <button
-            onClick={() => {
-              if (selectedCandidateIds.length === 0) {
-                alert(t('hr.shortlist.alertSelectCallLetter'));
-                return;
-              }
-              setIsCallLetterModalOpen(true);
-            }}
+            onClick={handleOpenCallLetterModal}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-2xs transition cursor-pointer"
           >
             <Calendar className="w-4 h-4" />
@@ -364,25 +368,21 @@ export const HrShortlistPage: React.FC = () => {
                 <th className="py-3.5 px-3">{t('hr.shortlist.colRank')}</th>
                 <th className="py-3.5 px-4">{t('hr.shortlist.colCandidateRef')}</th>
                 <th className="py-3.5 px-4">{t('hr.shortlist.colVacancyDivision')}</th>
-                <th className="py-3.5 px-4 text-center">{t('hr.shortlist.colExam')}</th>
-                <th className="py-3.5 px-4 text-center">{t('hr.shortlist.colInterview')}</th>
-                <th className="py-3.5 px-4 text-center">{t('hr.shortlist.colTotalScore')}</th>
+                <th className="py-3.5 px-4">{t('hr.shortlist.colQualExp')}</th>
                 <th className="py-3.5 px-4">{t('hr.shortlist.colCallLetter')}</th>
                 <th className="py-3.5 px-4">{t('hr.shortlist.colStageStatus')}</th>
-                <th className="py-3.5 px-5 text-right">{t('hr.shortlist.colScores')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
               {eligibleCandidates.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-400">
+                  <td colSpan={7} className="py-12 text-center text-slate-400">
                     {t('hr.shortlist.empty')}
                   </td>
                 </tr>
               ) : (
                 eligibleCandidates.map((cand, idx) => {
                   const isSelected = selectedCandidateIds.includes(cand.id);
-                  const totalScore = (cand.examMarks || 0) + (cand.interviewMarks || 0);
 
                   return (
                     <tr
@@ -428,17 +428,12 @@ export const HrShortlistPage: React.FC = () => {
                         <span className="text-[11px] text-slate-500">{cand.department}</span>
                       </td>
 
-                      <td className="py-3.5 px-4 text-center font-mono font-bold text-slate-800">
-                        {cand.examMarks !== undefined ? `${cand.examMarks}` : '-'}
-                      </td>
-
-                      <td className="py-3.5 px-4 text-center font-mono font-bold text-slate-800">
-                        {cand.interviewMarks !== undefined ? `${cand.interviewMarks}` : '-'}
-                      </td>
-
-                      <td className="py-3.5 px-4 text-center">
-                        <span className="font-black text-sm text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200 font-mono">
-                          {totalScore > 0 ? `${totalScore} / 200` : t('hr.shortlist.pendingScore')}
+                      <td className="py-3.5 px-4 max-w-[240px]">
+                        <span className="font-medium text-slate-800 block line-clamp-1">
+                          {cand.educationSummary || '—'}
+                        </span>
+                        <span className="text-[11px] text-sky-700 font-semibold">
+                          {t('hr.shortlist.expSummaryYears', { years: cand.experienceYears || 0 })}
                         </span>
                       </td>
 
@@ -475,19 +470,6 @@ export const HrShortlistPage: React.FC = () => {
                           {translateApplicationStatus(t, cand.status)}
                         </span>
                       </td>
-
-                      <td className="py-3.5 px-5 text-right">
-                        <button
-                          onClick={() => {
-                            setEditingMarksApp(cand);
-                            setInputExamMarks(cand.examMarks || 75);
-                            setInputInterviewMarks(cand.interviewMarks || 80);
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-slate-700 font-semibold text-xs transition cursor-pointer"
-                        >
-                          {t('hr.shortlist.enterMarksBtn')}
-                        </button>
-                      </td>
                     </tr>
                   );
                 })
@@ -517,6 +499,26 @@ export const HrShortlistPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleDispatchCallLetters} className="p-6 space-y-4">
+              {callRuleContext && (
+                <div
+                  className={`p-3 rounded-xl border text-xs font-medium ${
+                    callRuleContext.resolvedCallMode === 'INTERVIEW'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-sky-50 border-sky-200 text-sky-900'
+                  }`}
+                >
+                  {t(
+                    callRuleContext.resolvedCallMode === 'INTERVIEW'
+                      ? 'hr.shortlist.ruleCallBannerInterview'
+                      : 'hr.shortlist.ruleCallBannerExam',
+                    {
+                      count: callRuleContext.applicantCount,
+                      threshold: callRuleContext.threshold,
+                    }
+                  )}
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   {t('hr.shortlist.clTypeLabel')}
@@ -666,81 +668,6 @@ export const HrShortlistPage: React.FC = () => {
                   className="px-5 py-2 rounded-xl bg-[#07203b] hover:bg-[#0c2b4d] text-white font-bold text-xs shadow-2xs transition cursor-pointer"
                 >
                   {t('hr.shortlist.boardSubmitBtn')}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* 7. Modal: Enter Assessment Marks */}
-      {editingMarksApp && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="bg-[#07203b] px-5 py-4 text-white flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm">{t('hr.shortlist.marksModalTitle')}</h3>
-                <p className="text-[11px] text-sky-200">{editingMarksApp.candidateName}</p>
-              </div>
-              <button
-                onClick={() => setEditingMarksApp(null)}
-                className="p-1 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveMarks} className="p-5 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {t('hr.shortlist.examMarksLabel')}
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  required
-                  value={inputExamMarks}
-                  onChange={(e) => setInputExamMarks(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  {t('hr.shortlist.interviewMarksLabel')}
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  required
-                  value={inputInterviewMarks}
-                  onChange={(e) => setInputInterviewMarks(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                />
-              </div>
-
-              <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs flex justify-between font-bold">
-                <span className="text-slate-600">{t('hr.shortlist.combinedTotalLabel')}</span>
-                <span className="text-sky-700 font-mono">
-                  {Number(inputExamMarks) + Number(inputInterviewMarks)} / 200
-                </span>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingMarksApp(null)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition cursor-pointer"
-                >
-                  {t('common.cancel')}
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-2xs transition cursor-pointer"
-                >
-                  {t('hr.shortlist.saveMarksBtn')}
                 </button>
               </div>
             </form>

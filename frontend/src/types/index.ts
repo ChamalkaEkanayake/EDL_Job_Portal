@@ -20,6 +20,9 @@ export type ApplicationStatus =
   | 'Approved'
   | 'Rejected';
 
+export type VacancySelectionMode = 'AUTO' | 'EXAM' | 'INTERVIEW';
+export type ResolvedCallMode = 'EXAM' | 'INTERVIEW';
+
 export interface JobVacancy {
   id: string;
   jobCode: string;
@@ -34,6 +37,10 @@ export interface JobVacancy {
   requirements: string[];
   status: 'DRAFT' | 'PUBLISHED' | 'CLOSED';
   createdAt: string;
+  examThreshold?: number | null;
+  selectionMode?: VacancySelectionMode | null;
+  applicantCount?: number | null;
+  resolvedCallMode?: ResolvedCallMode | null;
 }
 
 export interface HrDocumentItem {

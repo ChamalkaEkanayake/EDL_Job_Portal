@@ -104,10 +104,12 @@ export const DirectorShortlistedPage: React.FC = () => {
 
         return matchesSearch && matchesDept && matchesVac;
       })
-      .sort(
-        (a, b) =>
-          (b.examMarks || 0) + (b.interviewMarks || 0) - ((a.examMarks || 0) + (a.interviewMarks || 0))
-      );
+      .sort((a, b) => {
+        if ((b.experienceYears || 0) !== (a.experienceYears || 0)) {
+          return (b.experienceYears || 0) - (a.experienceYears || 0);
+        }
+        return (a.appliedDate || '').localeCompare(b.appliedDate || '');
+      });
   }, [applications, activeTab, searchQuery, selectedDepartment, selectedJobCode]);
 
   const selectableIds = useMemo(
@@ -336,9 +338,7 @@ export const DirectorShortlistedPage: React.FC = () => {
                 </th>
                 <th className="py-3.5 px-4 font-bold">{t('director.shortlisted.table.candidateRef')}</th>
                 <th className="py-3.5 px-4 font-bold">{t('director.shortlisted.table.positionDivision')}</th>
-                <th className="py-3.5 px-4 font-bold text-center">{t('director.shortlisted.table.exam')}</th>
-                <th className="py-3.5 px-4 font-bold text-center">{t('director.shortlisted.table.interview')}</th>
-                <th className="py-3.5 px-4 font-bold text-center">{t('director.shortlisted.table.meritScore')}</th>
+                <th className="py-3.5 px-4 font-bold">{t('director.shortlisted.table.qualifications')}</th>
                 <th className="py-3.5 px-4 font-bold">{t('director.shortlisted.table.status')}</th>
                 <th className="py-3.5 px-5 font-bold text-right">{t('director.shortlisted.table.action')}</th>
               </tr>
@@ -346,14 +346,12 @@ export const DirectorShortlistedPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {filteredList.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-500">
+                  <td colSpan={6} className="py-12 text-center text-slate-500">
                     {t('director.shortlisted.table.empty')}
                   </td>
                 </tr>
               ) : (
                 filteredList.map((app) => {
-                  const total = (app.examMarks || 0) + (app.interviewMarks || 0);
-                  const pct = Math.min(100, Math.round((total / 200) * 100));
                   const canDecide = app.status === 'Forwarded to Director Board';
                   const isChecked = selectedIds.includes(app.id);
                   return (
@@ -415,30 +413,13 @@ export const DirectorShortlistedPage: React.FC = () => {
                         </p>
                       </td>
 
-                      <td className="py-3.5 px-4 text-center font-bold text-slate-700">
-                        {app.examMarks ?? '—'}
-                      </td>
-
-                      <td className="py-3.5 px-4 text-center font-bold text-slate-700">
-                        {app.interviewMarks ?? '—'}
-                      </td>
-
-                      <td className="py-3.5 px-4 text-center">
-                        {total > 0 ? (
-                          <div className="inline-flex flex-col items-center gap-1">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#07203b] text-white font-black text-xs">
-                              {total}/200
-                            </span>
-                            <div className="w-16 h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                              <div
-                                className="h-full bg-emerald-500"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 font-semibold">—</span>
-                        )}
+                      <td className="py-3.5 px-4 max-w-[260px]">
+                        <p className="font-medium text-slate-800 line-clamp-1">
+                          {app.educationSummary || '—'}
+                        </p>
+                        <p className="text-[11px] text-sky-700 font-semibold mt-0.5">
+                          {t('director.modal.experienceYears', { years: app.experienceYears })}
+                        </p>
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap">

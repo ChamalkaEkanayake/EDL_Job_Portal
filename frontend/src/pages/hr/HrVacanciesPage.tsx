@@ -14,19 +14,22 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-import type { JobVacancy } from '../../types';
+import type { JobVacancy, VacancySelectionMode } from '../../types';
 import {
   getHrVacancies,
   saveHrVacancies,
+  getHrApplications,
   appendAuditLog,
   pushNotification,
 } from '../../utils/portalStorage';
+import { resolveVacancySelectionRule } from '../../utils/vacancySelectionRule';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translateEmploymentType, translateVacancyStatus } from '../../i18n/helpers';
 
 export const HrVacanciesPage: React.FC = () => {
   const { t } = useLanguage();
   const [vacancies, setVacancies] = useState<JobVacancy[]>(() => getHrVacancies());
+  const applications = useMemo(() => getHrApplications(), []);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState<'ALL' | 'PUBLISHED' | 'DRAFT' | 'CLOSED'>('ALL');
@@ -47,6 +50,8 @@ export const HrVacanciesPage: React.FC = () => {
   const [formQualifications, setFormQualifications] = useState('');
   const [formRequirements, setFormRequirements] = useState('');
   const [formStatus, setFormStatus] = useState<'DRAFT' | 'PUBLISHED' | 'CLOSED'>('PUBLISHED');
+  const [formSelectionMode, setFormSelectionMode] = useState<VacancySelectionMode>('AUTO');
+  const [formExamThreshold, setFormExamThreshold] = useState<number>(50);
 
   // Stats
   const publishedCount = vacancies.filter((v) => v.status === 'PUBLISHED').length;
@@ -89,6 +94,8 @@ export const HrVacanciesPage: React.FC = () => {
     setFormQualifications(t('hr.vacancies.defaultQuals'));
     setFormRequirements(t('hr.vacancies.defaultReqs'));
     setFormStatus('PUBLISHED');
+    setFormSelectionMode('AUTO');
+    setFormExamThreshold(50);
     setIsModalOpen(true);
   };
 
@@ -105,6 +112,8 @@ export const HrVacanciesPage: React.FC = () => {
     setFormQualifications(vac.qualifications.join('\n'));
     setFormRequirements(vac.requirements.join('\n'));
     setFormStatus(vac.status);
+    setFormSelectionMode(vac.selectionMode || 'AUTO');
+    setFormExamThreshold(vac.examThreshold && vac.examThreshold > 0 ? vac.examThreshold : 50);
     setIsModalOpen(true);
   };
 
@@ -127,6 +136,8 @@ export const HrVacanciesPage: React.FC = () => {
 
     let updated: JobVacancy[];
 
+    const cleanThreshold = Math.max(1, Number(formExamThreshold) || 50);
+
     if (editingVacancy) {
       updated = vacancies.map((v) =>
         v.id === editingVacancy.id
@@ -143,6 +154,8 @@ export const HrVacanciesPage: React.FC = () => {
               qualifications: qualsArray,
               requirements: reqsArray,
               status: formStatus,
+              examThreshold: cleanThreshold,
+              selectionMode: formSelectionMode,
             }
           : v
       );
@@ -171,6 +184,8 @@ export const HrVacanciesPage: React.FC = () => {
         requirements: reqsArray,
         status: formStatus,
         createdAt: new Date().toISOString().slice(0, 10),
+        examThreshold: cleanThreshold,
+        selectionMode: formSelectionMode,
       };
 
       updated = [newVac, ...vacancies];
@@ -341,12 +356,15 @@ export const HrVacanciesPage: React.FC = () => {
                 <th className="py-3.5 px-4">{t('hr.vacancies.colDivisionLocation')}</th>
                 <th className="py-3.5 px-4">{t('hr.vacancies.colPostsType')}</th>
                 <th className="py-3.5 px-4">{t('hr.vacancies.colClosingDate')}</th>
+                <th className="py-3.5 px-4">{t('hr.vacancies.colSelectionRule')}</th>
                 <th className="py-3.5 px-4">{t('hr.vacancies.colStatus')}</th>
                 <th className="py-3.5 px-5 text-right">{t('hr.vacancies.colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
-              {filteredVacancies.map((vac) => (
+              {filteredVacancies.map((vac) => {
+                const rule = resolveVacancySelectionRule(vac, applications);
+                return (
                 <tr key={vac.id} className="hover:bg-slate-50/80 transition">
                   <td className="py-4 px-5">
                     <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 block w-fit mb-1">
@@ -380,6 +398,27 @@ export const HrVacanciesPage: React.FC = () => {
                       <Calendar className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                       <span>{vac.closingDate}</span>
                     </div>
+                  </td>
+
+                  <td className="py-4 px-4">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        rule.resolvedCallMode === 'INTERVIEW'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-sky-50 text-sky-700 border-sky-200'
+                      }`}
+                    >
+                      {rule.resolvedCallMode === 'INTERVIEW'
+                        ? t('hr.vacancies.resolvedInterviewPill', { count: rule.applicantCount })
+                        : t('hr.vacancies.resolvedExamPill', { count: rule.applicantCount })}
+                    </span>
+                    <span className="block text-[10px] text-slate-500 mt-1">
+                      {rule.selectionMode === 'INTERVIEW'
+                        ? t('hr.vacancies.ruleManualInterview')
+                        : rule.selectionMode === 'EXAM'
+                          ? t('hr.vacancies.ruleManualExam')
+                          : t('hr.vacancies.ruleAutoSummary', { threshold: rule.threshold })}
+                    </span>
                   </td>
 
                   <td className="py-4 px-4">
@@ -421,7 +460,8 @@ export const HrVacanciesPage: React.FC = () => {
                     </button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -568,6 +608,49 @@ export const HrVacanciesPage: React.FC = () => {
                     <option value="DRAFT">{t('hr.vacancies.statusDraftOpt')}</option>
                     <option value="CLOSED">{t('hr.vacancies.statusClosedOpt')}</option>
                   </select>
+                </div>
+              </div>
+
+              {/* Internal Selection Rule (Hidden from Applicants) */}
+              <div className="p-4 rounded-xl border border-sky-200/80 bg-sky-50/50 space-y-3">
+                <div>
+                  <h4 className="text-xs font-bold text-sky-950">
+                    {t('hr.vacancies.selectionRuleCardTitle')}
+                  </h4>
+                  <p className="text-[11px] text-sky-900/80 mt-0.5 leading-relaxed">
+                    {t('hr.vacancies.selectionRuleCardHint', { threshold: formExamThreshold || 50 })}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      {t('hr.vacancies.selectionModeLabel')}
+                    </label>
+                    <select
+                      value={formSelectionMode}
+                      onChange={(e) => setFormSelectionMode(e.target.value as VacancySelectionMode)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    >
+                      <option value="AUTO">{t('hr.vacancies.selectionModeAuto')}</option>
+                      <option value="INTERVIEW">{t('hr.vacancies.selectionModeInterview')}</option>
+                      <option value="EXAM">{t('hr.vacancies.selectionModeExam')}</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      {t('hr.vacancies.examThresholdLabel')}
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      disabled={formSelectionMode !== 'AUTO'}
+                      value={formExamThreshold}
+                      onChange={(e) => setFormExamThreshold(Math.max(1, Number(e.target.value) || 50))}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    />
+                  </div>
                 </div>
               </div>
 

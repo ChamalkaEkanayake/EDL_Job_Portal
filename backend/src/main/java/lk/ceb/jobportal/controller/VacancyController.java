@@ -43,7 +43,8 @@ public class VacancyController {
         List<VacancyEntity> rows = staff
                 ? vacancyRepository.findAllByOrderByCreatedAtDescIdDesc()
                 : vacancyRepository.findByStatusOrderByClosingDateAsc("PUBLISHED");
-        return ResponseEntity.ok(rows.stream().map(mapper::toVacancyDto).toList());
+        final boolean includeRule = staff;
+        return ResponseEntity.ok(rows.stream().map(v -> mapper.toVacancyDto(v, includeRule)).toList());
     }
 
     @GetMapping("/published")
@@ -51,7 +52,7 @@ public class VacancyController {
         return ResponseEntity.ok(
                 vacancyRepository.findByStatusOrderByClosingDateAsc("PUBLISHED")
                         .stream()
-                        .map(mapper::toVacancyDto)
+                        .map(v -> mapper.toVacancyDto(v, false))
                         .toList()
         );
     }
@@ -64,6 +65,8 @@ public class VacancyController {
     ) {
         UserEntity actor = requireStaff(authentication);
         String status = req.status() != null ? req.status() : "DRAFT";
+        int examThreshold = (req.examThreshold() != null && req.examThreshold() > 0) ? req.examThreshold() : 50;
+        String selectionMode = normalizeSelectionMode(req.selectionMode());
 
         VacancyEntity saved = vacancyRepository.save(VacancyEntity.builder()
                 .jobCode(req.jobCode().trim())
@@ -78,6 +81,8 @@ public class VacancyController {
                 .requirements(mapper.joinLines(req.requirements()))
                 .status(status)
                 .createdAt(LocalDate.now())
+                .examThreshold(examThreshold)
+                .selectionMode(selectionMode)
                 .build());
 
         mapper.appendAudit(
@@ -102,7 +107,7 @@ public class VacancyController {
             );
         }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toVacancyDto(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toVacancyDto(saved, true));
     }
 
     @PutMapping("/{id}")
@@ -130,6 +135,10 @@ public class VacancyController {
         if (req.qualifications() != null) vac.setQualifications(mapper.joinLines(req.qualifications()));
         if (req.requirements() != null) vac.setRequirements(mapper.joinLines(req.requirements()));
         if (req.status() != null) vac.setStatus(req.status());
+        if (req.examThreshold() != null && req.examThreshold() > 0) vac.setExamThreshold(req.examThreshold());
+        if (req.selectionMode() != null && !req.selectionMode().isBlank()) {
+            vac.setSelectionMode(normalizeSelectionMode(req.selectionMode()));
+        }
 
         VacancyEntity saved = vacancyRepository.save(vac);
 
@@ -155,7 +164,7 @@ public class VacancyController {
                 "Updated vacancy details (status: " + saved.getStatus() + ")."
         );
 
-        return ResponseEntity.ok(mapper.toVacancyDto(saved));
+        return ResponseEntity.ok(mapper.toVacancyDto(saved, true));
     }
 
     @PatchMapping("/{id}/status")
@@ -196,7 +205,7 @@ public class VacancyController {
                 prevStatus + " -> " + nextStatus
         );
 
-        return ResponseEntity.ok(mapper.toVacancyDto(saved));
+        return ResponseEntity.ok(mapper.toVacancyDto(saved, true));
     }
 
     @PostMapping("/{id}/toggle-save")
@@ -228,6 +237,15 @@ public class VacancyController {
                 .toList();
 
         return ResponseEntity.ok(Map.of("savedIds", savedIds, "isSaved", isSaved));
+    }
+
+    private String normalizeSelectionMode(String mode) {
+        if (mode == null) return "AUTO";
+        String clean = mode.trim().toUpperCase();
+        if ("EXAM".equals(clean) || "INTERVIEW".equals(clean)) {
+            return clean;
+        }
+        return "AUTO";
     }
 
     private UserEntity requireStaff(Authentication auth) {

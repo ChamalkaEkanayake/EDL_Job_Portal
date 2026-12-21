@@ -736,8 +736,6 @@ export function saveHrApplications(nextApps: HrApplication[]): void {
           ineligibleReason: app.ineligibleReason,
           requestedDocLabel: app.requestedDocLabel,
           requestedInfoNote: app.requestedInfoNote,
-          examMarks: app.examMarks,
-          interviewMarks: app.interviewMarks,
           meritRank: app.meritRank,
           hrRemarks: app.hrRemarks,
           boardRemarks: app.boardRemarks,

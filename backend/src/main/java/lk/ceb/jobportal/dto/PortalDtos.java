@@ -22,7 +22,11 @@ public final class PortalDtos {
             List<String> qualifications,
             List<String> requirements,
             String status,
-            String createdAt
+            String createdAt,
+            Integer examThreshold,
+            String selectionMode,
+            Integer applicantCount,
+            String resolvedCallMode
     ) {
     }
 
@@ -37,7 +41,9 @@ public final class PortalDtos {
             String description,
             List<String> qualifications,
             List<String> requirements,
-            String status
+            String status,
+            Integer examThreshold,
+            String selectionMode
     ) {
     }
 

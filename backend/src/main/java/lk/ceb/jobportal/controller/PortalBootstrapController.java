@@ -57,7 +57,7 @@ public class PortalBootstrapController {
                 ? vacancyRepository.findByStatusOrderByClosingDateAsc("PUBLISHED")
                 : vacancyRepository.findAllByOrderByCreatedAtDescIdDesc())
                 .stream()
-                .map(mapper::toVacancyDto)
+                .map(v -> mapper.toVacancyDto(v, !isApplicant))
                 .toList();
 
         List<HrApplicationDto> hrApps = isApplicant

@@ -54,6 +54,12 @@ public class VacancyEntity {
     @Column(name = "created_at", nullable = false)
     private LocalDate createdAt;
 
+    @Column(name = "exam_threshold", nullable = false)
+    private Integer examThreshold;
+
+    @Column(name = "selection_mode", nullable = false, length = 20)
+    private String selectionMode;
+
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) {
@@ -64,6 +70,12 @@ public class VacancyEntity {
         }
         if (status == null) {
             status = "DRAFT";
+        }
+        if (examThreshold == null || examThreshold < 1) {
+            examThreshold = 50;
+        }
+        if (selectionMode == null || selectionMode.isBlank()) {
+            selectionMode = "AUTO";
         }
     }
 }
