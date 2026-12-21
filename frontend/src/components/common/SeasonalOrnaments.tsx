@@ -193,6 +193,37 @@ export const LogoSeasonalOrnament: React.FC<OrnamentProps> = ({ preset, classNam
           <circle cx="54" cy="22" r="3.5" fill="#fbbf24" className="edl-brand-twinkle-delayed" />
         </g>
       )}
+
+      {preset === 'MONSOON' && (
+        <g transform="translate(88 46) rotate(8)">
+          {/* Tiny falling raindrops above canopy */}
+          <path d="M -38,-44 C -36,-38 -33,-34 -38,-31 C -43,-34 -40,-38 -38,-44 Z" fill="#38bdf8" className="edl-brand-twinkle" />
+          <path d="M 34,-40 C 36,-35 38,-31 34,-28 C 30,-31 32,-35 34,-40 Z" fill="#0ea5e9" className="edl-brand-twinkle-delayed" />
+          <path d="M 2,-50 C 4,-44 6,-40 2,-37 C -2,-40 0,-44 2,-50 Z" fill="#7dd3fc" className="edl-brand-twinkle" />
+
+          {/* Umbrella tip & shaft resting beside orb */}
+          <line x1="0" y1="-34" x2="0" y2="34" stroke="#1e293b" strokeWidth="3.8" strokeLinecap="round" />
+          <path d="M 0,34 C 0,43 13,43 13,34" fill="none" stroke="#1e293b" strokeWidth="3.8" strokeLinecap="round" />
+
+          {/* Open two-tone corporate blue + gold umbrella canopy */}
+          <path
+            d="M -56,6 C -54,-22 -28,-32 0,-32 C 28,-32 54,-22 56,6 C 46,0 32,0 24,6 C 14,0 6,0 0,6 C -6,0 -14,0 -24,6 C -32,0 -46,0 -56,6 Z"
+            fill="#0284c7"
+            stroke="#0c4a6e"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          {/* Center sky-blue/amber panel accent */}
+          <path
+            d="M -24,6 C -20,-18 -10,-32 0,-32 C 10,-32 20,-18 24,6 C 14,0 6,0 0,6 C -6,0 -14,0 -24,6 Z"
+            fill="#38bdf8"
+            stroke="#0c4a6e"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <circle cx="0" cy="-34" r="3" fill="#f59e0b" />
+        </g>
+      )}
     </svg>
   );
 };
@@ -317,6 +348,52 @@ export const ChatbotSeasonalOrnament: React.FC<OrnamentProps & { compact?: boole
             fill="#fde047"
             className="edl-brand-twinkle-delayed"
           />
+        </g>
+      )}
+
+      {preset === 'MONSOON' && (
+        <g>
+          {/* Tilted umbrella held up by the robot's right hand */}
+          <g transform="translate(36 4) rotate(10)">
+            {/* Subtle raindrops */}
+            <path d="M -20,-17 C -19,-14 -18,-12 -20,-11 C -22,-12 -21,-14 -20,-17 Z" fill="#7dd3fc" className="edl-brand-twinkle" />
+            <path d="M 18,-15 C 19,-12 20,-10 18,-9 C 16,-10 17,-12 18,-15 Z" fill="#38bdf8" className="edl-brand-twinkle-delayed" />
+
+            {/* Umbrella handle shaft extending down toward robot's right hand */}
+            <line
+              x1="4"
+              y1="-12"
+              x2="13"
+              y2="37"
+              stroke="#1e293b"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 13,37 C 13.5,41.5 18.5,41 18,36.5"
+              fill="none"
+              stroke="#1e293b"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+            />
+
+            {/* Canopy shielding the robot's head without covering its smiling face */}
+            <path
+              d="M -25,4 C -24,-9 -11,-13 3,-12 C 16,-11 26,-4 27,8 C 21,4 14,3 10,6 C 5,3 0,3 -4,6 C -9,2 -17,2 -25,4 Z"
+              fill="#0284c7"
+              stroke="#0c4a6e"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M -10,5 C -8,-7 -3,-12 3,-12 C 9,-12 12,-5 10,6 C 5,3 0,3 -10,5 Z"
+              fill="#38bdf8"
+              stroke="#0c4a6e"
+              strokeWidth="1"
+              strokeLinejoin="round"
+            />
+            <circle cx="3" cy="-13" r="1.8" fill="#fbbf24" />
+          </g>
         </g>
       )}
     </svg>

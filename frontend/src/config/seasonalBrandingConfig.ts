@@ -5,7 +5,8 @@ export type SeasonalBrandPresetId =
   | 'VESAK'
   | 'EID'
   | 'INDEPENDENCE'
-  | 'NEW_YEAR';
+  | 'NEW_YEAR'
+  | 'MONSOON';
 
 export interface SeasonalBrandPresetDefinition {
   id: SeasonalBrandPresetId;
@@ -29,6 +30,7 @@ export const ALL_BRAND_PRESET_IDS: SeasonalBrandPresetId[] = [
   'EID',
   'INDEPENDENCE',
   'NEW_YEAR',
+  'MONSOON',
 ];
 
 export const SEASONAL_BRAND_PRESETS: Record<SeasonalBrandPresetId, SeasonalBrandPresetDefinition> = {
@@ -122,6 +124,19 @@ export const SEASONAL_BRAND_PRESETS: Record<SeasonalBrandPresetId, SeasonalBrand
     badgeBorderClass: 'border-indigo-200',
     logoDetail: 'Golden celebration sparkles',
     chatbotDetail: 'Festive golden crown & sparkles',
+  },
+  MONSOON: {
+    id: 'MONSOON',
+    name: 'Monsoon Season',
+    shortDescription: 'Protective umbrella over the EDL emblem and AI Assistant mascot.',
+    defaultGreeting: 'Monsoon Season',
+    badgeEmoji: '☂️',
+    accentColor: '#0284c7',
+    badgeBgClass: 'bg-sky-50',
+    badgeTextClass: 'text-sky-800',
+    badgeBorderClass: 'border-sky-200',
+    logoDetail: 'Umbrella & raindrops over EDL orb',
+    chatbotDetail: 'AI robot holding an umbrella',
   },
 };
 
