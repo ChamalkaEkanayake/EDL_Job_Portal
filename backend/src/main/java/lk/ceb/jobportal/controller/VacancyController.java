@@ -66,7 +66,6 @@ public class VacancyController {
         UserEntity actor = requireStaff(authentication);
         String status = req.status() != null ? req.status() : "DRAFT";
         int examThreshold = (req.examThreshold() != null && req.examThreshold() > 0) ? req.examThreshold() : 50;
-        String selectionMode = normalizeSelectionMode(req.selectionMode());
 
         VacancyEntity saved = vacancyRepository.save(VacancyEntity.builder()
                 .jobCode(req.jobCode().trim())
@@ -82,7 +81,7 @@ public class VacancyController {
                 .status(status)
                 .createdAt(LocalDate.now())
                 .examThreshold(examThreshold)
-                .selectionMode(selectionMode)
+                .selectionMode("AUTO")
                 .build());
 
         mapper.appendAudit(
@@ -136,9 +135,7 @@ public class VacancyController {
         if (req.requirements() != null) vac.setRequirements(mapper.joinLines(req.requirements()));
         if (req.status() != null) vac.setStatus(req.status());
         if (req.examThreshold() != null && req.examThreshold() > 0) vac.setExamThreshold(req.examThreshold());
-        if (req.selectionMode() != null && !req.selectionMode().isBlank()) {
-            vac.setSelectionMode(normalizeSelectionMode(req.selectionMode()));
-        }
+        vac.setSelectionMode("AUTO");
 
         VacancyEntity saved = vacancyRepository.save(vac);
 
@@ -237,15 +234,6 @@ public class VacancyController {
                 .toList();
 
         return ResponseEntity.ok(Map.of("savedIds", savedIds, "isSaved", isSaved));
-    }
-
-    private String normalizeSelectionMode(String mode) {
-        if (mode == null) return "AUTO";
-        String clean = mode.trim().toUpperCase();
-        if ("EXAM".equals(clean) || "INTERVIEW".equals(clean)) {
-            return clean;
-        }
-        return "AUTO";
     }
 
     private UserEntity requireStaff(Authentication auth) {

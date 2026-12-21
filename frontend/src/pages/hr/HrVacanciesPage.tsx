@@ -14,7 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-import type { JobVacancy, VacancySelectionMode } from '../../types';
+import type { JobVacancy } from '../../types';
 import {
   getHrVacancies,
   saveHrVacancies,
@@ -49,7 +49,6 @@ export const HrVacanciesPage: React.FC = () => {
   const [formQualifications, setFormQualifications] = useState('');
   const [formRequirements, setFormRequirements] = useState('');
   const [formStatus, setFormStatus] = useState<'DRAFT' | 'PUBLISHED' | 'CLOSED'>('PUBLISHED');
-  const [formSelectionMode, setFormSelectionMode] = useState<VacancySelectionMode>('AUTO');
   const [formExamThreshold, setFormExamThreshold] = useState<number>(50);
 
   // Stats
@@ -92,7 +91,6 @@ export const HrVacanciesPage: React.FC = () => {
     setFormQualifications(t('hr.vacancies.defaultQuals'));
     setFormRequirements(t('hr.vacancies.defaultReqs'));
     setFormStatus('PUBLISHED');
-    setFormSelectionMode('AUTO');
     setFormExamThreshold(50);
     setIsModalOpen(true);
   };
@@ -109,7 +107,6 @@ export const HrVacanciesPage: React.FC = () => {
     setFormQualifications(vac.qualifications.join('\n'));
     setFormRequirements(vac.requirements.join('\n'));
     setFormStatus(vac.status);
-    setFormSelectionMode(vac.selectionMode || 'AUTO');
     setFormExamThreshold(vac.examThreshold && vac.examThreshold > 0 ? vac.examThreshold : 50);
     setIsModalOpen(true);
   };
@@ -152,7 +149,7 @@ export const HrVacanciesPage: React.FC = () => {
               requirements: reqsArray,
               status: formStatus,
               examThreshold: cleanThreshold,
-              selectionMode: formSelectionMode,
+              selectionMode: 'AUTO',
             }
           : v
       );
@@ -182,7 +179,7 @@ export const HrVacanciesPage: React.FC = () => {
         status: formStatus,
         createdAt: new Date().toISOString().slice(0, 10),
         examThreshold: cleanThreshold,
-        selectionMode: formSelectionMode,
+        selectionMode: 'AUTO',
       };
 
       updated = [newVac, ...vacancies];
@@ -410,11 +407,7 @@ export const HrVacanciesPage: React.FC = () => {
                         : t('hr.vacancies.resolvedExamPill', { count: rule.applicantCount })}
                     </span>
                     <span className="block text-[10px] text-slate-500 mt-1">
-                      {rule.selectionMode === 'INTERVIEW'
-                        ? t('hr.vacancies.ruleManualInterview')
-                        : rule.selectionMode === 'EXAM'
-                          ? t('hr.vacancies.ruleManualExam')
-                          : t('hr.vacancies.ruleAutoSummary', { threshold: rule.threshold })}
+                      {t('hr.vacancies.ruleAutoSummary', { threshold: rule.threshold })}
                     </span>
                   </td>
 
@@ -595,45 +588,27 @@ export const HrVacanciesPage: React.FC = () => {
               </div>
 
               {/* Internal Selection Rule (Hidden from Applicants) */}
-              <div className="p-4 rounded-xl border border-sky-200/80 bg-sky-50/50 space-y-3">
-                <div>
+              <div className="p-4 rounded-xl border border-sky-200/80 bg-sky-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-0.5">
                   <h4 className="text-xs font-bold text-sky-950">
                     {t('hr.vacancies.selectionRuleCardTitle')}
                   </h4>
-                  <p className="text-[11px] text-sky-900/80 mt-0.5 leading-relaxed">
+                  <p className="text-[11px] text-sky-900/80 leading-relaxed">
                     {t('hr.vacancies.selectionRuleCardHint', { threshold: formExamThreshold || 50 })}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      {t('hr.vacancies.selectionModeLabel')}
-                    </label>
-                    <select
-                      value={formSelectionMode}
-                      onChange={(e) => setFormSelectionMode(e.target.value as VacancySelectionMode)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    >
-                      <option value="AUTO">{t('hr.vacancies.selectionModeAuto')}</option>
-                      <option value="INTERVIEW">{t('hr.vacancies.selectionModeInterview')}</option>
-                      <option value="EXAM">{t('hr.vacancies.selectionModeExam')}</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      {t('hr.vacancies.examThresholdLabel')}
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      disabled={formSelectionMode !== 'AUTO'}
-                      value={formExamThreshold}
-                      onChange={(e) => setFormExamThreshold(Math.max(1, Number(e.target.value) || 50))}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white disabled:bg-slate-100 disabled:text-slate-400 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
+                <div className="sm:w-56 shrink-0">
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    {t('hr.vacancies.examThresholdLabel')}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={formExamThreshold}
+                    onChange={(e) => setFormExamThreshold(Math.max(1, Number(e.target.value) || 50))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
                 </div>
               </div>
 

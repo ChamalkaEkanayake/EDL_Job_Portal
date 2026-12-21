@@ -1,15 +1,14 @@
-import type { HrApplication, JobVacancy, ResolvedCallMode, VacancySelectionMode } from '../types';
+import type { HrApplication, JobVacancy, ResolvedCallMode } from '../types';
 
 export interface VacancySelectionEvaluation {
   threshold: number;
-  selectionMode: VacancySelectionMode;
   applicantCount: number;
   resolvedCallMode: ResolvedCallMode;
 }
 
 /**
  * Evaluates HR's internal vacancy selection rule (hidden from applicants).
- * Uses applications submitted on or before the vacancy closing date when available.
+ * Strictly compares applications received on or before the closing date against examThreshold.
  */
 export function resolveVacancySelectionRule(
   vacancy: JobVacancy | undefined,
@@ -17,7 +16,6 @@ export function resolveVacancySelectionRule(
 ): VacancySelectionEvaluation {
   const threshold =
     vacancy?.examThreshold && vacancy.examThreshold > 0 ? vacancy.examThreshold : 50;
-  const selectionMode: VacancySelectionMode = vacancy?.selectionMode || 'AUTO';
 
   const localCount = vacancy
     ? applications.filter(
@@ -32,20 +30,10 @@ export function resolveVacancySelectionRule(
       ? Math.max(vacancy.applicantCount, localCount)
       : localCount;
 
-  let resolvedCallMode: ResolvedCallMode;
-  if (selectionMode === 'EXAM') {
-    resolvedCallMode = 'EXAM';
-  } else if (selectionMode === 'INTERVIEW') {
-    resolvedCallMode = 'INTERVIEW';
-  } else if (vacancy?.resolvedCallMode && localCount <= (vacancy.applicantCount ?? 0)) {
-    resolvedCallMode = vacancy.resolvedCallMode;
-  } else {
-    resolvedCallMode = applicantCount > threshold ? 'EXAM' : 'INTERVIEW';
-  }
+  const resolvedCallMode: ResolvedCallMode = applicantCount > threshold ? 'EXAM' : 'INTERVIEW';
 
   return {
     threshold,
-    selectionMode,
     applicantCount,
     resolvedCallMode,
   };
