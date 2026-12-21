@@ -3,6 +3,7 @@ package lk.ceb.jobportal.service;
 import lk.ceb.jobportal.dto.PortalDtos.*;
 import lk.ceb.jobportal.dto.PushDtos.SendPushRequest;
 import lk.ceb.jobportal.entity.*;
+import lk.ceb.jobportal.repository.ApplicationRepository;
 import lk.ceb.jobportal.repository.AuditLogRepository;
 import lk.ceb.jobportal.repository.CandidateProfileRepository;
 import lk.ceb.jobportal.repository.NotificationRepository;
@@ -26,10 +27,47 @@ public class PortalMapperService {
     private final AuditLogRepository auditLogRepository;
     private final NotificationRepository notificationRepository;
     private final CandidateProfileRepository candidateProfileRepository;
+    private final ApplicationRepository applicationRepository;
     private final FcmPushService fcmPushService;
     private final PortalEventBroadcaster eventBroadcaster;
 
+    public long countApplicantsForVacancy(VacancyEntity v) {
+        if (v == null || v.getId() == null) return 0;
+        if (v.getClosingDate() != null) {
+            return applicationRepository.countByVacancyIdAndAppliedDateLessThanEqual(v.getId(), v.getClosingDate());
+        }
+        return applicationRepository.countByVacancyId(v.getId());
+    }
+
+    public String resolveCallMode(VacancyEntity v, long applicantCount) {
+        if (v == null) return "INTERVIEW";
+        String mode = v.getSelectionMode() != null ? v.getSelectionMode().trim().toUpperCase() : "AUTO";
+        if ("EXAM".equals(mode)) return "EXAM";
+        if ("INTERVIEW".equals(mode)) return "INTERVIEW";
+        int threshold = (v.getExamThreshold() != null && v.getExamThreshold() > 0) ? v.getExamThreshold() : 50;
+        return applicantCount > threshold ? "EXAM" : "INTERVIEW";
+    }
+
     public VacancyDto toVacancyDto(VacancyEntity v) {
+        return toVacancyDto(v, false);
+    }
+
+    public VacancyDto toVacancyDto(VacancyEntity v, boolean includeInternalRule) {
+        Integer examThreshold = null;
+        String selectionMode = null;
+        Integer applicantCount = null;
+        String resolvedCallMode = null;
+
+        if (includeInternalRule) {
+            long count = countApplicantsForVacancy(v);
+            examThreshold = (v.getExamThreshold() != null && v.getExamThreshold() > 0) ? v.getExamThreshold() : 50;
+            selectionMode = (v.getSelectionMode() != null && !v.getSelectionMode().isBlank())
+                    ? v.getSelectionMode().trim().toUpperCase()
+                    : "AUTO";
+            applicantCount = Math.toIntExact(count);
+            resolvedCallMode = resolveCallMode(v, count);
+        }
+
         return new VacancyDto(
                 String.valueOf(v.getId()),
                 v.getJobCode(),
@@ -43,7 +81,11 @@ public class PortalMapperService {
                 splitLines(v.getQualifications()),
                 splitLines(v.getRequirements()),
                 v.getStatus(),
-                v.getCreatedAt() != null ? v.getCreatedAt().toString() : ""
+                v.getCreatedAt() != null ? v.getCreatedAt().toString() : "",
+                examThreshold,
+                selectionMode,
+                applicantCount,
+                resolvedCallMode
         );
     }
 

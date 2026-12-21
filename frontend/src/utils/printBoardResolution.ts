@@ -7,7 +7,6 @@ export function printOfficialBoardResolution(application: HrApplication): void {
     return;
   }
 
-  const totalScore = (application.examMarks || 0) + (application.interviewMarks || 0);
   const isApproved = application.status === 'Approved';
   const minuteCode = `EDL/BOD/RES/2026/${application.referenceNo.split('-').pop() || '001'}`;
   const issuedDate = new Date().toLocaleDateString('en-GB', {
@@ -314,21 +313,6 @@ export function printOfficialBoardResolution(application: HrApplication): void {
         <td>${application.educationSummary} (${application.experienceYears} yrs experience)</td>
       </tr>
     </table>
-
-    <div class="scores-grid">
-      <div class="score-box">
-        <div class="lbl">Written Exam Score</div>
-        <div class="val">${application.examMarks ?? '—'} / 100</div>
-      </div>
-      <div class="score-box">
-        <div class="lbl">Structured Interview</div>
-        <div class="val">${application.interviewMarks ?? '—'} / 100</div>
-      </div>
-      <div class="score-box total">
-        <div class="lbl">Combined Merit Score</div>
-        <div class="val">${totalScore > 0 ? totalScore : '—'} / 200</div>
-      </div>
-    </div>
 
     ${
       application.hrRemarks

@@ -83,10 +83,12 @@ const DirectorEvaluationModalContent: React.FC<{
   };
 
   const canDecide = application.status === 'Forwarded to Director Board' && Boolean(onDecision);
-  const examMarks = application.examMarks || 0;
-  const interviewMarks = application.interviewMarks || 0;
-  const totalMarks = examMarks + interviewMarks;
-  const totalPercent = Math.min(100, Math.round((totalMarks / 200) * 100));
+  const verifiedDocsCount = application.documents.filter((d) => d.status === 'Verified').length;
+  const callTypeLabel = application.callLetter
+    ? /interview/i.test(application.callLetter.type)
+      ? t('director.modal.callTypeDirect')
+      : t('director.modal.callTypeExam')
+    : t('director.modal.callTypePending');
 
   const handleRequestDecision = (decision: BoardDecisionType) => {
     setValidationError('');
@@ -213,62 +215,33 @@ const DirectorEvaluationModalContent: React.FC<{
           <div className="md:col-span-5 bg-slate-50 rounded-2xl border border-slate-200/80 p-4 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between">
               <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                {t('director.modal.scoreBreakdown')}
+                {t('director.modal.dossierSummaryTitle')}
               </h3>
-              {totalMarks > 0 && (
-                <span className="text-[11px] font-bold text-sky-700">
-                  {t('director.modal.overallPercent', { percent: totalPercent })}
-                </span>
-              )}
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="bg-white rounded-xl border border-slate-200 p-2.5">
-                <span className="text-[10px] text-slate-400 block">{t('director.modal.exam')}</span>
-                <span className="text-base font-black text-slate-900">
-                  {application.examMarks ?? '—'}
+                <span className="text-[10px] text-slate-400 block">
+                  {t('director.modal.experienceShortLabel')}
                 </span>
-                <span className="text-[10px] text-slate-400 block">/100</span>
+                <span className="text-base font-black text-slate-900">
+                  {application.experienceYears}y
+                </span>
               </div>
               <div className="bg-white rounded-xl border border-slate-200 p-2.5">
-                <span className="text-[10px] text-slate-400 block">{t('director.modal.interview')}</span>
-                <span className="text-base font-black text-slate-900">
-                  {application.interviewMarks ?? '—'}
+                <span className="text-[10px] text-slate-400 block">
+                  {t('director.modal.verifiedDocsCountLabel')}
                 </span>
-                <span className="text-[10px] text-slate-400 block">/100</span>
+                <span className="text-base font-black text-emerald-700">
+                  {verifiedDocsCount}/{application.documents.length}
+                </span>
               </div>
-              <div className="bg-[#07203b] rounded-xl p-2.5 text-white">
-                <span className="text-[10px] text-sky-200 block">{t('director.modal.total')}</span>
-                <span className="text-base font-black">
-                  {totalMarks > 0 ? totalMarks : '—'}
+              <div className="bg-[#07203b] rounded-xl p-2.5 text-white flex flex-col justify-center">
+                <span className="text-[10px] text-sky-200 block">
+                  {t('director.modal.callStageLabel')}
                 </span>
-                <span className="text-[10px] text-sky-200 block">/200</span>
+                <span className="text-xs font-bold mt-0.5 truncate">{callTypeLabel}</span>
               </div>
             </div>
-
-            {totalMarks > 0 && (
-              <div className="space-y-1.5 pt-1">
-                <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden flex">
-                  <div
-                    className="bg-sky-600 h-full"
-                    style={{ width: `${Math.round((examMarks / 200) * 100)}%` }}
-                    title={`${t('director.modal.exam')}: ${examMarks}/100`}
-                  />
-                  <div
-                    className="bg-emerald-500 h-full"
-                    style={{ width: `${Math.round((interviewMarks / 200) * 100)}%` }}
-                    title={`${t('director.modal.interview')}: ${interviewMarks}/100`}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[10px] text-slate-500">
-                  <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-sky-600" /> {t('director.modal.exam')} ({examMarks})
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> {t('director.modal.interview')} ({interviewMarks})
-                  </span>
-                </div>
-              </div>
-            )}
 
             <p className="text-[11px] text-slate-500">
               {t('director.modal.appliedDate')} <strong className="text-slate-700">{application.appliedDate}</strong>

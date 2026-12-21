@@ -144,10 +144,10 @@ export const HrDashboardPage: React.FC = () => {
 
   const handleExportSummary = () => {
     const summaryCsv = [
-      'Reference No,Candidate Name,NIC,Age,Job Title,Department,Status,Exam Marks,Interview Marks',
+      'Reference No,Candidate Name,NIC,Age,Job Title,Department,Status,Experience Years',
       ...applications.map(
         (a) =>
-          `"${a.referenceNo}","${a.candidateName}","${a.candidateNic}",${a.age},"${a.jobTitle}","${a.department}","${a.status}",${a.examMarks || '-'},${a.interviewMarks || '-'}`
+          `"${a.referenceNo}","${a.candidateName}","${a.candidateNic}",${a.age},"${a.jobTitle}","${a.department}","${a.status}",${a.experienceYears || 0}`
       ),
     ].join('\n');
 

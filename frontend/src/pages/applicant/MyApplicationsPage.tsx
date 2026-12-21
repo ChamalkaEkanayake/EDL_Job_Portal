@@ -504,11 +504,17 @@ export const MyApplicationsPage: React.FC = () => {
                       <div
                         className={`rounded-xl px-3.5 py-2.5 border text-xs flex items-start gap-2 ${isActionNeeded
                           ? 'bg-amber-50 border-amber-200 text-amber-900'
-                          : 'bg-slate-50 border-slate-200/80 text-slate-600'
+                          : app.status === 'Eligible'
+                            ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
+                            : 'bg-slate-50 border-slate-200/80 text-slate-600'
                           }`}
                       >
                         <Info
-                          className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${isActionNeeded ? 'text-amber-600' : 'text-sky-600'
+                          className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${isActionNeeded
+                            ? 'text-amber-600'
+                            : app.status === 'Eligible'
+                              ? 'text-emerald-600'
+                              : 'text-sky-600'
                             }`}
                         />
                         <p className="leading-relaxed">

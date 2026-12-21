@@ -314,14 +314,30 @@ public class ApplicationController {
         ApplicationEntity saved = applicationRepository.save(app);
 
         if (statusChanged) {
+            String notifTitle = "Application " + saved.getReferenceNo() + " Status: " + saved.getStatus();
+            if ("Eligible".equalsIgnoreCase(saved.getStatus())) {
+                String callMode = mapper.resolveCallMode(
+                        saved.getVacancy(),
+                        mapper.countApplicantsForVacancy(saved.getVacancy())
+                );
+                notifTitle = "INTERVIEW".equals(callMode)
+                        ? "CV Approved (" + saved.getReferenceNo() + "): Selected directly for the Selection Interview (no exam required). Your call letter will follow shortly."
+                        : "CV Approved (" + saved.getReferenceNo() + "): Selected for the Competitive Written Examination. Your exam call letter will follow shortly.";
+            } else if ("Requires Further Information".equalsIgnoreCase(saved.getStatus())
+                    && saved.getRequestedDocLabel() != null
+                    && !saved.getRequestedDocLabel().isBlank()) {
+                notifTitle = "Action Required (" + saved.getReferenceNo() + "): " + saved.getRequestedDocLabel();
+            }
+
             mapper.pushPortalNotification(
                     "APPLICANT",
                     saved.getCandidateEmail(),
-                    "Application " + saved.getReferenceNo() + " Status: " + saved.getStatus(),
+                    notifTitle,
                     "Application",
                     saved.getStatus(),
                     "Requires Further Information".equalsIgnoreCase(saved.getStatus())
-                            || "Shortlisted".equalsIgnoreCase(saved.getStatus()),
+                            || "Shortlisted".equalsIgnoreCase(saved.getStatus())
+                            || "Eligible".equalsIgnoreCase(saved.getStatus()),
                     "/applicant/applications?appId=" + saved.getId()
             );
             if ("Approved".equalsIgnoreCase(saved.getStatus())) {

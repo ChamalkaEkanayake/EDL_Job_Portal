@@ -19,6 +19,10 @@ import {
   appendAuditLog,
   pushNotification,
 } from '../../utils/portalStorage';
+import {
+  getCandidateApprovalStatusRemark,
+  resolveVacancySelectionRule,
+} from '../../utils/vacancySelectionRule';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translateApplicationStatus } from '../../i18n/helpers';
 
@@ -102,6 +106,12 @@ export const HrApplicationsReviewPage: React.FC = () => {
     }
   };
 
+  const selectedVacancyRule = useMemo(() => {
+    if (!selectedApp) return null;
+    const vac = vacancies.find((v) => v.id === selectedApp.vacancyId);
+    return resolveVacancySelectionRule(vac, applications);
+  }, [selectedApp, vacancies, applications]);
+
   // Submit Decision
   const handleApplyDecision = (newStatus: ApplicationStatus) => {
     if (!selectedApp) return;
@@ -110,9 +120,10 @@ export const HrApplicationsReviewPage: React.FC = () => {
     let ineligibleMsg: string | undefined = undefined;
     let reqDocLabel: string | undefined = undefined;
     let reqNote: string | undefined = undefined;
+    const resolvedCallMode = selectedVacancyRule?.resolvedCallMode || 'EXAM';
 
     if (newStatus === 'Eligible') {
-      remark = remark || 'Candidate meets all SOR educational, experience, and age criteria. Approved for Written Competitive Examination.';
+      remark = remark || getCandidateApprovalStatusRemark(resolvedCallMode);
     } else if (newStatus === 'Ineligible') {
       ineligibleMsg = rejectionReason;
       remark = remark || `Application rejected: ${rejectionReason}`;
@@ -138,18 +149,27 @@ export const HrApplicationsReviewPage: React.FC = () => {
     setApplications(updated);
     saveHrApplications(updated);
 
-    pushNotification({
-      targetRole: 'APPLICANT',
-      targetEmail: selectedApp.candidateEmail,
-      title:
-        newStatus === 'Requires Further Information'
-          ? `Action Required (${selectedApp.referenceNo}): ${infoRequestDocLabel}`
-          : `Application ${selectedApp.referenceNo} marked as ${newStatus}`,
-      category: 'Application',
-      statusTag: newStatus,
-      actionRequired: newStatus === 'Requires Further Information',
-      actionPath: '/applicant/applications',
-    });
+    // Persisted DB applications receive the condition-aware notification directly from ApplicationController.
+    if (!/^\d+$/.test(selectedApp.id)) {
+      const notifTitle =
+        newStatus === 'Eligible'
+          ? resolvedCallMode === 'INTERVIEW'
+            ? `CV Approved (${selectedApp.referenceNo}): Next Step — Direct Interview Call (No Written Exam). Your call letter will follow shortly.`
+            : `CV Approved (${selectedApp.referenceNo}): Next Step — Competitive Written Exam Call. Your exam call letter will follow shortly.`
+          : newStatus === 'Requires Further Information'
+            ? `Action Required (${selectedApp.referenceNo}): ${infoRequestDocLabel}`
+            : `Application ${selectedApp.referenceNo} marked as ${newStatus}`;
+
+      pushNotification({
+        targetRole: 'APPLICANT',
+        targetEmail: selectedApp.candidateEmail,
+        title: notifTitle,
+        category: 'Application',
+        statusTag: newStatus,
+        actionRequired: newStatus === 'Requires Further Information' || newStatus === 'Eligible',
+        actionPath: '/applicant/applications',
+      });
+    }
 
     appendAuditLog({
       actorName: 'Nimali Senanayake (HR)',
@@ -589,7 +609,17 @@ export const HrApplicationsReviewPage: React.FC = () => {
                   {activeDecisionTab === 'ELIGIBLE' && (
                     <div className="space-y-2 pt-1">
                       <p className="text-[11px] text-emerald-800 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200 leading-relaxed">
-                        {t('hr.review.eligibleNotice')}
+                        {selectedVacancyRule
+                          ? t(
+                              selectedVacancyRule.resolvedCallMode === 'INTERVIEW'
+                                ? 'hr.review.ruleOutcomeInterview'
+                                : 'hr.review.ruleOutcomeExam',
+                              {
+                                count: selectedVacancyRule.applicantCount,
+                                threshold: selectedVacancyRule.threshold,
+                              }
+                            )
+                          : t('hr.review.eligibleNotice')}
                       </p>
                       <label className="block text-[11px] font-bold text-slate-600">
                         {t('hr.review.notesLabel')}

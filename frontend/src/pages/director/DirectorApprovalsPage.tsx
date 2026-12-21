@@ -71,7 +71,7 @@ export const DirectorApprovalsPage: React.FC = () => {
       'JobCode',
       'JobTitle',
       'Division',
-      'TotalScore',
+      'ExperienceYears',
       'Decision',
       'BoardRemarks',
     ];
@@ -82,7 +82,7 @@ export const DirectorApprovalsPage: React.FC = () => {
       a.jobCode,
       `"${a.jobTitle}"`,
       `"${a.department}"`,
-      (a.examMarks || 0) + (a.interviewMarks || 0),
+      a.experienceYears || 0,
       a.status,
       `"${(a.boardRemarks || a.statusRemark || '').replace(/"/g, '""')}"`,
     ]);
@@ -263,7 +263,7 @@ export const DirectorApprovalsPage: React.FC = () => {
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider">
                 <th className="py-3.5 px-5 font-bold">{t('director.approvals.table.candidateRef')}</th>
                 <th className="py-3.5 px-4 font-bold">{t('director.approvals.table.positionDivision')}</th>
-                <th className="py-3.5 px-4 font-bold text-center">{t('director.approvals.table.score')}</th>
+                <th className="py-3.5 px-4 font-bold text-center">{t('director.approvals.table.experience')}</th>
                 <th className="py-3.5 px-4 font-bold">{t('director.approvals.table.decision')}</th>
                 <th className="py-3.5 px-4 font-bold">{t('director.approvals.table.boardRemarks')}</th>
                 <th className="py-3.5 px-5 font-bold text-right">{t('director.approvals.table.resolution')}</th>
@@ -278,7 +278,6 @@ export const DirectorApprovalsPage: React.FC = () => {
                 </tr>
               ) : (
                 filteredDecisions.map((app) => {
-                  const total = (app.examMarks || 0) + (app.interviewMarks || 0);
                   const isApproved = app.status === 'Approved';
                   return (
                     <tr key={app.id} className="hover:bg-slate-50/70 transition">
@@ -298,7 +297,9 @@ export const DirectorApprovalsPage: React.FC = () => {
                       </td>
 
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                        <span className="font-bold text-slate-800">{total}/200</span>
+                        <span className="font-semibold text-slate-700">
+                          {t('director.modal.experienceYears', { years: app.experienceYears })}
+                        </span>
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
@@ -392,9 +393,9 @@ export const DirectorApprovalsPage: React.FC = () => {
                 <span className="font-semibold text-slate-800">{resolutionApp.department}</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-slate-500">{t('director.approvals.resolutionModal.combinedScore')}</span>
+                <span className="text-slate-500">{t('director.approvals.resolutionModal.experience')}</span>
                 <span className="font-bold text-slate-900">
-                  {(resolutionApp.examMarks || 0) + (resolutionApp.interviewMarks || 0)} / 200
+                  {t('director.modal.experienceYears', { years: resolutionApp.experienceYears })}
                 </span>
               </div>
               <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
