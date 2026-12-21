@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
   User,
@@ -10,6 +10,9 @@ import {
   Briefcase,
   FileText,
   Eye,
+  Download,
+  ExternalLink,
+  Loader2,
   CheckCircle2,
   XCircle,
   AlertTriangle,
@@ -19,7 +22,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { HrApplication, HrDocumentItem } from '../../types';
-import type { BoardDecisionType } from '../../utils/portalStorage';
+import {
+  fetchApplicationDocumentBlob,
+  openApplicationDocumentFromBackend,
+  type BoardDecisionType,
+} from '../../utils/portalStorage';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translateApplicationStatus } from '../../i18n/helpers';
 
@@ -68,6 +75,95 @@ const DirectorEvaluationModalContent: React.FC<{
   const [pendingAction, setPendingAction] = useState<BoardDecisionType | null>(null);
   const [validationError, setValidationError] = useState('');
   const [previewDoc, setPreviewDoc] = useState<HrDocumentItem | null>(null);
+  const [previewBlobUrl, setPreviewBlobUrl] = useState<string | null>(null);
+  const [previewContentType, setPreviewContentType] = useState<string>('');
+  const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+  const [previewLoadError, setPreviewLoadError] = useState<string | null>(null);
+  const [downloadingDocId, setDownloadingDocId] = useState<string | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
+  const activeInspectIdRef = useRef<string | null>(null);
+
+  const revokeActivePreviewUrl = () => {
+    if (previewUrlRef.current) {
+      window.URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      activeInspectIdRef.current = null;
+      if (previewUrlRef.current) {
+        window.URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleClosePreview = () => {
+    activeInspectIdRef.current = null;
+    revokeActivePreviewUrl();
+    setPreviewDoc(null);
+    setPreviewBlobUrl(null);
+    setPreviewContentType('');
+    setPreviewLoadError(null);
+    setIsLoadingPreview(false);
+  };
+
+  const handleToggleInspect = async (doc: HrDocumentItem) => {
+    if (previewDoc?.id === doc.id) {
+      handleClosePreview();
+      return;
+    }
+
+    activeInspectIdRef.current = doc.id;
+    revokeActivePreviewUrl();
+    setPreviewDoc(doc);
+    setPreviewBlobUrl(null);
+    setPreviewContentType('');
+    setPreviewLoadError(null);
+    setIsLoadingPreview(true);
+    onToast?.(t('director.modal.inspectDocToast', { name: doc.name }));
+
+    try {
+      const { blob, contentType } = await fetchApplicationDocumentBlob(application.id, {
+        docId: doc.id,
+        fileName: doc.name,
+      });
+      const objectUrl = window.URL.createObjectURL(blob);
+      if (activeInspectIdRef.current !== doc.id) {
+        window.URL.revokeObjectURL(objectUrl);
+        return;
+      }
+      previewUrlRef.current = objectUrl;
+      setPreviewBlobUrl(objectUrl);
+      setPreviewContentType(contentType);
+    } catch {
+      if (activeInspectIdRef.current !== doc.id) return;
+      setPreviewLoadError(
+        'No cloud file is stored yet for this document (legacy/placeholder entry).'
+      );
+    } finally {
+      if (activeInspectIdRef.current === doc.id) {
+        setIsLoadingPreview(false);
+      }
+    }
+  };
+
+  const handleDownloadDocument = async (doc: HrDocumentItem, download = true) => {
+    setDownloadingDocId(doc.id);
+    try {
+      await openApplicationDocumentFromBackend(application.id, {
+        docId: doc.id,
+        fileName: doc.name,
+        download,
+      });
+    } catch {
+      onToast?.(`No cloud file stored yet for "${doc.name}".`);
+    } finally {
+      setDownloadingDocId(null);
+    }
+  };
 
   const remarkPresets = [
     t('director.modal.presets.merit'),
@@ -287,43 +383,76 @@ const DirectorEvaluationModalContent: React.FC<{
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPreviewDoc(isSelected ? null : doc);
-                      if (!isSelected && onToast) {
-                        onToast(t('director.modal.inspectDocToast', { name: doc.name }));
-                      }
-                    }}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer shrink-0 ${
-                      isSelected
-                        ? 'bg-sky-600 text-white'
-                        : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50 border border-slate-200 bg-white'
-                    }`}
-                    title={t('director.modal.inspectDocTitle')}
-                  >
-                    <Eye className="w-3 h-3" />
-                    <span>{isSelected ? t('director.modal.hide') : t('director.modal.inspect')}</span>
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleInspect(doc)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                        isSelected
+                          ? 'bg-sky-600 text-white'
+                          : 'text-slate-600 hover:text-sky-700 hover:bg-sky-50 border border-slate-200 bg-white'
+                      }`}
+                      title={t('director.modal.inspectDocTitle')}
+                    >
+                      <Eye className="w-3 h-3" />
+                      <span>{isSelected ? t('director.modal.hide') : t('director.modal.inspect')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={downloadingDocId === doc.id}
+                      onClick={() => void handleDownloadDocument(doc, true)}
+                      title={`Download ${doc.name}`}
+                      aria-label={`Download ${doc.name}`}
+                      className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer disabled:opacity-50"
+                    >
+                      {downloadingDocId === doc.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               );
             })}
           </div>
 
           {previewDoc && (
-            <div className="p-4 rounded-2xl bg-slate-900 text-slate-100 border border-slate-700 text-xs space-y-2">
-              <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-                <div className="flex items-center gap-2">
+            <div className="p-4 rounded-2xl bg-slate-900 text-slate-100 border border-slate-700 text-xs space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+                <div className="flex items-center gap-2 min-w-0">
                   <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="font-bold text-white">{previewDoc.name}</span>
+                  <span className="font-bold text-white truncate">{previewDoc.name}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setPreviewDoc(null)}
-                  className="text-slate-400 hover:text-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={isLoadingPreview || Boolean(previewLoadError)}
+                    onClick={() => void handleDownloadDocument(previewDoc, false)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[11px] font-semibold transition cursor-pointer disabled:opacity-40"
+                    title="Open in new tab"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    <span>Open Tab</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={downloadingDocId === previewDoc.id || Boolean(previewLoadError)}
+                    onClick={() => void handleDownloadDocument(previewDoc, true)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold transition cursor-pointer disabled:opacity-40"
+                    title="Download file"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Download</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClosePreview}
+                    className="p-1 text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
                 <p>
@@ -336,13 +465,44 @@ const DirectorEvaluationModalContent: React.FC<{
                   {t('director.modal.docHrScrutiny')} <strong className="text-emerald-400">{previewDoc.status}</strong>
                 </p>
               </div>
-              <p className="text-[11px] text-slate-300 leading-relaxed pt-1">
-                {t('director.modal.docVerificationNote', {
-                  name: application.candidateName,
-                  nic: application.candidateNic,
-                  jobCode: application.jobCode,
-                })}
-              </p>
+
+              {isLoadingPreview && (
+                <div className="py-10 flex flex-col items-center justify-center gap-2 text-slate-300 bg-slate-950/60 rounded-xl border border-slate-800">
+                  <Loader2 className="w-5 h-5 animate-spin text-sky-400" />
+                  <span className="text-[11px]">Loading document from cloud storage...</span>
+                </div>
+              )}
+
+              {!isLoadingPreview && previewBlobUrl && (
+                <div className="rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+                  {previewContentType.startsWith('image/') ? (
+                    <img
+                      src={previewBlobUrl}
+                      alt={previewDoc.name}
+                      className="max-h-96 w-full object-contain bg-white p-2"
+                    />
+                  ) : (
+                    <iframe
+                      src={previewBlobUrl}
+                      title={previewDoc.name}
+                      className="w-full h-96 bg-white"
+                    />
+                  )}
+                </div>
+              )}
+
+              {!isLoadingPreview && previewLoadError && (
+                <div className="p-3 rounded-xl bg-amber-950/50 border border-amber-800/70 text-[11px] text-amber-200 space-y-1">
+                  <p className="font-semibold">{previewLoadError}</p>
+                  <p className="text-slate-300 leading-relaxed">
+                    {t('director.modal.docVerificationNote', {
+                      name: application.candidateName,
+                      nic: application.candidateNic,
+                      jobCode: application.jobCode,
+                    })}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>
