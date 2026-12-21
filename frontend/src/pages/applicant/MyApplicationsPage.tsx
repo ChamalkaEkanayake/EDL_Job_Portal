@@ -28,6 +28,8 @@ import {
   getPortalSettings,
   getApplicantApplications,
   resubmitApplicantDocuments,
+  resubmitApplicantDocumentsWithFile,
+  openApplicationDocumentFromBackend,
   withdrawApplicantApplication,
 } from '../../utils/portalStorage';
 import { printOfficialCallLetter } from '../../utils/printCallLetter';
@@ -141,6 +143,8 @@ export const MyApplicationsPage: React.FC = () => {
 
   // Re-upload modal form state
   const [selectedDocFile, setSelectedDocFile] = useState<string>('');
+  const [selectedFileObj, setSelectedFileObj] = useState<File | null>(null);
+  const [isResubmitting, setIsResubmitting] = useState(false);
   const [applicantNote, setApplicantNote] = useState('');
 
   // Summary metrics
@@ -186,27 +190,59 @@ export const MyApplicationsPage: React.FC = () => {
   const openResubmitModal = (app: ApplicantApplication) => {
     setResubmitApp(app);
     setSelectedDocFile('');
+    setSelectedFileObj(null);
     setApplicantNote('');
   };
 
-  const handleResubmitSubmit = (e: React.FormEvent) => {
+  const handleResubmitSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resubmitApp) return;
+    if (!resubmitApp || isResubmitting) return;
 
-    const uploadedFile = selectedDocFile.trim() || 'Certified_Degree_Copy_JP.pdf';
-    const updated = resubmitApplicantDocuments(
-      resubmitApp.id,
-      uploadedFile,
-      applicantNote,
-      currentUser?.name || 'Applicant',
-      currentUser?.email
-    );
-    setApplications(updated);
+    const actorName = currentUser?.name || 'Applicant';
+    setIsResubmitting(true);
+    try {
+      let updated: ApplicantApplication[];
+      let uploadedLabel = selectedDocFile.trim() || 'Certified_Degree_Copy_JP.pdf';
 
-    showToast(
-      t('applications.resubmitToast', { file: uploadedFile, ref: resubmitApp.referenceNo })
-    );
-    setResubmitApp(null);
+      if (selectedFileObj) {
+        uploadedLabel = selectedFileObj.name;
+        updated = await resubmitApplicantDocumentsWithFile(
+          resubmitApp.id,
+          selectedFileObj,
+          applicantNote,
+          actorName
+        );
+      } else {
+        updated = resubmitApplicantDocuments(
+          resubmitApp.id,
+          uploadedLabel,
+          applicantNote,
+          actorName,
+          currentUser?.email
+        );
+      }
+      setApplications(updated);
+      showToast(
+        t('applications.resubmitToast', { file: uploadedLabel, ref: resubmitApp.referenceNo })
+      );
+      setResubmitApp(null);
+      setSelectedFileObj(null);
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to upload clarification document. Please try again.';
+      showToast(message);
+    } finally {
+      setIsResubmitting(false);
+    }
+  };
+
+  const handleOpenApplicationDocument = async (appId: string, docName: string) => {
+    try {
+      await openApplicationDocumentFromBackend(appId, { fileName: docName, download: false });
+    } catch {
+      showToast(`No cloud file stored yet for "${docName}". Upload via Profile Vault or Resubmit.`);
+    }
   };
 
   const handleWithdrawApplication = (appId: string) => {
@@ -674,7 +710,7 @@ export const MyApplicationsPage: React.FC = () => {
                       </div>
                       <button
                         type="button"
-                        onClick={() => showToast(t('applications.previewDocToast', { doc: docName }))}
+                        onClick={() => void handleOpenApplicationDocument(detailApp.id, docName)}
                         className="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition cursor-pointer shrink-0"
                         title={t('applications.downloadDocTooltip')}
                       >
@@ -822,6 +858,7 @@ export const MyApplicationsPage: React.FC = () => {
                         );
                         return;
                       }
+                      setSelectedFileObj(file);
                       setSelectedDocFile(file.name);
                     }
                   }}
@@ -852,9 +889,10 @@ export const MyApplicationsPage: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
+                disabled={isResubmitting}
+                className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer disabled:opacity-60"
               >
-                {t('applications.submitResumeBtn')}
+                {isResubmitting ? 'Uploading...' : t('applications.submitResumeBtn')}
               </button>
             </div>
           </form>

@@ -67,6 +67,7 @@ export interface VaultDocument {
   fileName?: string;
   uploadedDate?: string;
   fileSize?: string;
+  hasFile?: boolean;
 }
 
 export interface CandidateProfile {

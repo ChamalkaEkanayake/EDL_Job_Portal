@@ -12,6 +12,7 @@ import lk.ceb.jobportal.repository.NotificationRepository;
 import lk.ceb.jobportal.repository.SavedVacancyRepository;
 import lk.ceb.jobportal.repository.SupportTicketRepository;
 import lk.ceb.jobportal.repository.UserRepository;
+import lk.ceb.jobportal.service.B2StorageService;
 import lk.ceb.jobportal.service.CvParserService;
 import lk.ceb.jobportal.service.PortalEventBroadcaster;
 import lk.ceb.jobportal.service.PortalMapperService;
@@ -28,9 +29,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/profile")
@@ -48,6 +53,7 @@ public class ProfileController {
     private final PasswordEncoder passwordEncoder;
     private final PortalMapperService mapper;
     private final CvParserService cvParserService;
+    private final B2StorageService b2StorageService;
     private final PortalEventBroadcaster eventBroadcaster;
 
     @GetMapping
@@ -120,20 +126,53 @@ public class ProfileController {
         }
 
         if (dto.documents() != null) {
+            Map<String, CandidateVaultDocumentEntity> previousById = new HashMap<>();
+            Map<String, CandidateVaultDocumentEntity> previousBySlot = new HashMap<>();
+            for (CandidateVaultDocumentEntity existing : profile.getDocuments()) {
+                if (existing.getId() != null) {
+                    previousById.put(String.valueOf(existing.getId()), existing);
+                }
+                if (existing.getSlotKey() != null) {
+                    previousBySlot.put(existing.getSlotKey(), existing);
+                }
+            }
+
+            List<String> keysToDelete = new ArrayList<>();
             profile.getDocuments().clear();
-            dto.documents().forEach(doc -> profile.getDocuments().add(
-                    CandidateVaultDocumentEntity.builder()
-                            .profile(profile)
-                            .slotKey(doc.slotKey())
-                            .label(doc.label())
-                            .required(doc.required())
-                            .fileName(doc.fileName())
-                            .fileSize(doc.fileSize())
-                            .uploadedDate(doc.uploadedDate() != null && !doc.uploadedDate().isBlank()
-                                    ? LocalDate.parse(doc.uploadedDate())
-                                    : null)
-                            .build()
-            ));
+            dto.documents().forEach(doc -> {
+                CandidateVaultDocumentEntity prev = doc.id() != null
+                        ? previousById.get(doc.id())
+                        : null;
+                if (prev == null && doc.slotKey() != null) {
+                    prev = previousBySlot.get(doc.slotKey());
+                }
+
+                String preservedStoredPath = null;
+                if (prev != null && prev.getStoredPath() != null && !prev.getStoredPath().isBlank()) {
+                    if (doc.fileName() != null && doc.fileName().equals(prev.getFileName())) {
+                        preservedStoredPath = prev.getStoredPath();
+                    } else {
+                        keysToDelete.add(prev.getStoredPath());
+                    }
+                }
+
+                profile.getDocuments().add(
+                        CandidateVaultDocumentEntity.builder()
+                                .profile(profile)
+                                .slotKey(doc.slotKey())
+                                .label(doc.label())
+                                .required(doc.required())
+                                .fileName(doc.fileName())
+                                .fileSize(doc.fileSize())
+                                .storedPath(preservedStoredPath)
+                                .uploadedDate(doc.uploadedDate() != null && !doc.uploadedDate().isBlank()
+                                        ? LocalDate.parse(doc.uploadedDate())
+                                        : null)
+                                .build()
+                );
+            });
+
+            keysToDelete.forEach(b2StorageService::deleteFile);
         }
 
         CandidateProfileEntity saved = profileRepository.save(profile);
@@ -180,6 +219,105 @@ public class ProfileController {
         userRepository.findByEmailIgnoreCase(authentication.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
         return ResponseEntity.ok(cvParserService.parseCv(file));
+    }
+
+    @PostMapping(value = "/documents/{docId}/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public ResponseEntity<CandidateProfileDto> uploadVaultDocument(
+            @PathVariable String docId,
+            @RequestParam("file") MultipartFile file,
+            Authentication authentication
+    ) {
+        UserEntity user = userRepository.findByEmailIgnoreCase(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+        CandidateProfileEntity profile = mapper.getOrCreateProfile(user);
+        CandidateVaultDocumentEntity targetDoc = findVaultDoc(profile, docId);
+
+        String previousPath = targetDoc.getStoredPath();
+        String folder = "vault/user-" + user.getId() + "/" + targetDoc.getSlotKey().toLowerCase();
+        B2StorageService.StoredObjectInfo stored = b2StorageService.uploadFile(folder, file);
+
+        targetDoc.setFileName(stored.originalFilename());
+        targetDoc.setFileSize(stored.formattedSize());
+        targetDoc.setStoredPath(stored.objectKey());
+        targetDoc.setUploadedDate(LocalDate.now());
+
+        CandidateProfileEntity saved = profileRepository.save(profile);
+        if (previousPath != null && !previousPath.isBlank() && !previousPath.equals(stored.objectKey())) {
+            b2StorageService.deleteFile(previousPath);
+        }
+
+        mapper.appendAudit(
+                user.getName(),
+                user.getRole().name(),
+                "Uploaded Vault Document",
+                targetDoc.getLabel(),
+                "USER_ADMIN",
+                "INFO",
+                "Uploaded " + stored.originalFilename() + " (" + stored.formattedSize() + ") to Backblaze B2."
+        );
+
+        return ResponseEntity.ok(mapper.toProfileDto(saved, user));
+    }
+
+    @GetMapping("/documents/{docId}/download")
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> downloadVaultDocument(
+            @PathVariable String docId,
+            @RequestParam(value = "download", defaultValue = "false") boolean download,
+            Authentication authentication
+    ) {
+        UserEntity user = userRepository.findByEmailIgnoreCase(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+        CandidateProfileEntity profile = mapper.getOrCreateProfile(user);
+        CandidateVaultDocumentEntity doc = findVaultDoc(profile, docId);
+
+        if (doc.getStoredPath() == null || doc.getStoredPath().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No file has been uploaded for this document slot yet."
+            );
+        }
+
+        B2StorageService.DownloadedObject obj = b2StorageService.downloadFile(doc.getStoredPath());
+        return B2StorageService.buildHttpResponse(
+                obj,
+                doc.getFileName() != null ? doc.getFileName() : doc.getSlotKey() + ".pdf",
+                download
+        );
+    }
+
+    @DeleteMapping("/documents/{docId}/file")
+    @Transactional
+    public ResponseEntity<CandidateProfileDto> removeVaultDocumentFile(
+            @PathVariable String docId,
+            Authentication authentication
+    ) {
+        UserEntity user = userRepository.findByEmailIgnoreCase(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+        CandidateProfileEntity profile = mapper.getOrCreateProfile(user);
+        CandidateVaultDocumentEntity doc = findVaultDoc(profile, docId);
+
+        String previousPath = doc.getStoredPath();
+        doc.setFileName(null);
+        doc.setFileSize(null);
+        doc.setStoredPath(null);
+        doc.setUploadedDate(null);
+
+        CandidateProfileEntity saved = profileRepository.save(profile);
+        if (previousPath != null && !previousPath.isBlank()) {
+            b2StorageService.deleteFile(previousPath);
+        }
+
+        return ResponseEntity.ok(mapper.toProfileDto(saved, user));
+    }
+
+    private CandidateVaultDocumentEntity findVaultDoc(CandidateProfileEntity profile, String docId) {
+        return profile.getDocuments().stream()
+                .filter(d -> (d.getId() != null && String.valueOf(d.getId()).equals(docId))
+                        || (d.getSlotKey() != null && d.getSlotKey().equalsIgnoreCase(docId)))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vault document slot not found."));
     }
 
     @PostMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -270,6 +408,23 @@ public class ProfileController {
 
         List<ApplicationEntity> userApplications = applicationRepository
                 .findDistinctByApplicantUserIdOrCandidateEmailIgnoreCase(user.getId(), email);
+
+        Set<String> b2KeysToDelete = new LinkedHashSet<>();
+        for (ApplicationEntity app : userApplications) {
+            for (ApplicationDocumentEntity appDoc : app.getDocuments()) {
+                if (appDoc.getStoredPath() != null && !appDoc.getStoredPath().isBlank()) {
+                    b2KeysToDelete.add(appDoc.getStoredPath());
+                }
+            }
+        }
+        profileRepository.findByUserId(user.getId()).ifPresent(profile -> {
+            for (CandidateVaultDocumentEntity vaultDoc : profile.getDocuments()) {
+                if (vaultDoc.getStoredPath() != null && !vaultDoc.getStoredPath().isBlank()) {
+                    b2KeysToDelete.add(vaultDoc.getStoredPath());
+                }
+            }
+        });
+
         int deletedApplications = userApplications.size();
         if (!userApplications.isEmpty()) {
             applicationRepository.deleteAll(userApplications);
@@ -287,6 +442,8 @@ public class ProfileController {
 
         userRepository.delete(user);
         entityManager.flush();
+
+        b2KeysToDelete.forEach(b2StorageService::deleteFile);
 
         mapper.appendAudit(
                 name,

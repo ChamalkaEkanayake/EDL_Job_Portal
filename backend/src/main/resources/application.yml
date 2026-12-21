@@ -56,6 +56,13 @@ app:
     expiration-ms: 86400000
   storage:
     upload-dir: ./uploads
+    b2:
+      enabled: ${B2_ENABLED:false}
+      endpoint: ${B2_ENDPOINT:https://s3.eu-central-003.backblazeb2.com}
+      region: ${B2_REGION:eu-central-003}
+      bucket: ${B2_BUCKET:edl-job-portal-docs-2026}
+      key-id: ${B2_KEY_ID:}
+      application-key: ${B2_APPLICATION_KEY:}
   firebase:
     enabled: ${FIREBASE_ENABLED:true}
     credentials-path: ${FIREBASE_CREDENTIALS_PATH:./firebase-service-account.json}

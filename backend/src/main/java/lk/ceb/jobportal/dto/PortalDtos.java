@@ -52,7 +52,8 @@ public final class PortalDtos {
             String name,
             String type,
             String status,
-            String size
+            String size,
+            boolean hasFile
     ) {
     }
 
@@ -129,13 +130,29 @@ public final class PortalDtos {
     ) {
     }
 
+    public record UploadedDocumentRef(
+            String name,
+            String docType,
+            String size,
+            String storedPath
+    ) {
+    }
+
+    public record UploadedFileResponse(
+            String fileName,
+            String fileSize,
+            String storedPath
+    ) {
+    }
+
     public record SubmitApplicationRequest(
             String vacancyId,
             String candidateName,
             String candidateEmail,
             String qualificationSummary,
             Integer experienceYears,
-            List<String> documentsSubmitted
+            List<String> documentsSubmitted,
+            List<UploadedDocumentRef> uploadedDocuments
     ) {
     }
 
@@ -210,7 +227,8 @@ public final class PortalDtos {
             boolean required,
             String fileName,
             String fileSize,
-            String uploadedDate
+            String uploadedDate,
+            boolean hasFile
     ) {
     }
 
