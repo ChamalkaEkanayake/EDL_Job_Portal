@@ -18,6 +18,7 @@ import {
   getHrVacancies,
   appendAuditLog,
   pushNotification,
+  openApplicationDocumentFromBackend,
 } from '../../utils/portalStorage';
 import {
   getCandidateApprovalStatusRemark,
@@ -554,7 +555,15 @@ export const HrApplicationsReviewPage: React.FC = () => {
                           </button>
 
                           <button
-                            onClick={() => alert(t('hr.review.previewAlert', { name: doc.name }))}
+                            onClick={() => {
+                              void openApplicationDocumentFromBackend(selectedApp.id, {
+                                docId: doc.id,
+                                fileName: doc.name,
+                                download: false,
+                              }).catch(() => {
+                                alert(t('hr.review.previewAlert', { name: doc.name }));
+                              });
+                            }}
                             title={t('hr.review.previewFileTitle')}
                             className="p-1 rounded-md text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition cursor-pointer"
                           >

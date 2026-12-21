@@ -33,6 +33,7 @@ import { type ApplicantApplication } from '../../data/mockRecruitmentData';
 import {
   getPortalSettings,
   getApplicantApplications,
+  openApplicationDocumentFromBackend,
 } from '../../utils/portalStorage';
 import { printOfficialCallLetter } from '../../utils/printCallLetter';
 
@@ -727,7 +728,14 @@ export const ApplicantDashboard: React.FC = () => {
                       <span className="text-xs font-medium text-slate-800 truncate">{doc}</span>
                     </div>
                     <button
-                      onClick={() => alert(t('applicantDash.downloadingDocAlert', { doc }))}
+                      onClick={() => {
+                        void openApplicationDocumentFromBackend(selectedApplication.id, {
+                          fileName: doc,
+                          download: false,
+                        }).catch(() => {
+                          alert(t('applicantDash.downloadingDocAlert', { doc }));
+                        });
+                      }}
                       title={t('applicantDash.downloadPdfTitle')}
                       className="p-1 text-slate-400 hover:text-sky-600 hover:bg-sky-50 rounded-md transition cursor-pointer"
                     >

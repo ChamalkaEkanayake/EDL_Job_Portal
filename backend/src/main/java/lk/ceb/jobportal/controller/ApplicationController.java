@@ -3,22 +3,27 @@ package lk.ceb.jobportal.controller;
 import lk.ceb.jobportal.dto.PortalDtos.*;
 import lk.ceb.jobportal.entity.*;
 import lk.ceb.jobportal.repository.ApplicationRepository;
+import lk.ceb.jobportal.repository.CandidateProfileRepository;
 import lk.ceb.jobportal.repository.UserRepository;
 import lk.ceb.jobportal.repository.VacancyRepository;
+import lk.ceb.jobportal.service.B2StorageService;
 import lk.ceb.jobportal.service.EmailService;
 import lk.ceb.jobportal.service.EmailService.BoardApprovalEmailPayload;
 import lk.ceb.jobportal.service.PortalMapperService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,8 +35,10 @@ public class ApplicationController {
     private final ApplicationRepository applicationRepository;
     private final VacancyRepository vacancyRepository;
     private final UserRepository userRepository;
+    private final CandidateProfileRepository candidateProfileRepository;
     private final PortalMapperService mapper;
     private final EmailService emailService;
+    private final B2StorageService b2StorageService;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -97,19 +104,58 @@ public class ApplicationController {
                 .appliedDate(LocalDate.now())
                 .build();
 
-        List<String> docs = (req.documentsSubmitted() != null && !req.documentsSubmitted().isEmpty())
-                ? req.documentsSubmitted()
-                : List.of("Candidate_CV.pdf");
-
-        for (int i = 0; i < docs.size(); i++) {
-            app.getDocuments().add(ApplicationDocumentEntity.builder()
-                    .application(app)
-                    .name(docs.get(i))
-                    .docType(i == 0 ? "CV" : "Supporting")
-                    .status("Pending")
-                    .fileSize("1.2 MB")
-                    .build());
+        Map<String, CandidateVaultDocumentEntity> vaultByFileName = new HashMap<>();
+        for (CandidateVaultDocumentEntity vaultDoc : profile.getDocuments()) {
+            if (vaultDoc.getFileName() != null && !vaultDoc.getFileName().isBlank()) {
+                vaultByFileName.putIfAbsent(vaultDoc.getFileName().trim().toLowerCase(), vaultDoc);
+            }
         }
+
+        if (req.uploadedDocuments() != null && !req.uploadedDocuments().isEmpty()) {
+            for (int i = 0; i < req.uploadedDocuments().size(); i++) {
+                UploadedDocumentRef docRef = req.uploadedDocuments().get(i);
+                if (docRef.name() == null || docRef.name().isBlank()) continue;
+                String trimmedName = docRef.name().trim();
+                CandidateVaultDocumentEntity vaultMatch = vaultByFileName.get(trimmedName.toLowerCase());
+
+                String safeStoredPath = resolveOwnedStoredPath(docRef.storedPath(), user.getId(), vaultMatch);
+                String safeSize = (docRef.size() != null && !docRef.size().isBlank())
+                        ? docRef.size()
+                        : (vaultMatch != null && vaultMatch.getFileSize() != null ? vaultMatch.getFileSize() : "—");
+
+                app.getDocuments().add(ApplicationDocumentEntity.builder()
+                        .application(app)
+                        .name(trimmedName)
+                        .docType(docRef.docType() != null && !docRef.docType().isBlank()
+                                ? docRef.docType()
+                                : (i == 0 ? "CV" : "Supporting"))
+                        .status("Pending")
+                        .fileSize(safeSize)
+                        .storedPath(safeStoredPath)
+                        .build());
+            }
+        } else {
+            List<String> docs = (req.documentsSubmitted() != null && !req.documentsSubmitted().isEmpty())
+                    ? req.documentsSubmitted()
+                    : List.of("Candidate_CV.pdf");
+
+            for (int i = 0; i < docs.size(); i++) {
+                String docName = docs.get(i);
+                CandidateVaultDocumentEntity vaultMatch = docName != null
+                        ? vaultByFileName.get(docName.trim().toLowerCase())
+                        : null;
+                app.getDocuments().add(ApplicationDocumentEntity.builder()
+                        .application(app)
+                        .name(docName)
+                        .docType(i == 0 ? "CV" : "Supporting")
+                        .status("Pending")
+                        .fileSize(vaultMatch != null && vaultMatch.getFileSize() != null ? vaultMatch.getFileSize() : "—")
+                        .storedPath(vaultMatch != null ? vaultMatch.getStoredPath() : null)
+                        .build());
+            }
+        }
+
+        int docCount = app.getDocuments().size();
 
         app.getTimeline().add(ApplicationTimelineEntity.builder()
                 .application(app)
@@ -147,10 +193,56 @@ public class ApplicationController {
                 refNo + " (" + vacancy.getTitle() + ")",
                 "RECRUITMENT",
                 "INFO",
-                "Submitted " + docs.size() + " document(s) for " + vacancy.getJobCode() + "."
+                "Submitted " + docCount + " document(s) for " + vacancy.getJobCode() + "."
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toApplicantApplicationDto(saved));
+    }
+
+    @PostMapping(value = "/documents/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<UploadedFileResponse> uploadApplicationDocument(
+            @RequestParam("file") MultipartFile file,
+            Authentication authentication
+    ) {
+        UserEntity user = requireUser(authentication);
+        String folder = "applications/user-" + user.getId();
+        B2StorageService.StoredObjectInfo stored = b2StorageService.uploadFile(folder, file);
+        return ResponseEntity.ok(new UploadedFileResponse(
+                stored.originalFilename(),
+                stored.formattedSize(),
+                stored.objectKey()
+        ));
+    }
+
+    @PostMapping(value = "/{id}/resubmit-file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional
+    public ResponseEntity<ApplicantApplicationDto> resubmitWithFile(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "applicantNote", required = false) String applicantNote,
+            @RequestParam(value = "actorName", required = false) String actorName,
+            Authentication authentication
+    ) {
+        UserEntity user = requireUser(authentication);
+        ApplicationEntity app = applicationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found"));
+
+        if (!app.getCandidateEmail().equalsIgnoreCase(user.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not your application");
+        }
+
+        String folder = "applications/user-" + user.getId() + "/app-" + app.getId();
+        B2StorageService.StoredObjectInfo stored = b2StorageService.uploadFile(folder, file);
+
+        return applyResubmission(
+                app,
+                user,
+                stored.originalFilename(),
+                stored.formattedSize(),
+                stored.objectKey(),
+                applicantNote,
+                actorName
+        );
     }
 
     @PostMapping("/{id}/resubmit")
@@ -168,11 +260,31 @@ public class ApplicationController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not your application");
         }
 
+        return applyResubmission(
+                app,
+                user,
+                req.uploadedFile(),
+                "—",
+                null,
+                req.applicantNote(),
+                req.actorName()
+        );
+    }
+
+    private ResponseEntity<ApplicantApplicationDto> applyResubmission(
+            ApplicationEntity app,
+            UserEntity user,
+            String fileName,
+            String fileSize,
+            String storedPath,
+            String applicantNote,
+            String actorName
+    ) {
         app.setStatus("Under HR Review");
         app.setStatusRemark(
-                "Candidate uploaded: " + req.uploadedFile() +
-                        (req.applicantNote() != null && !req.applicantNote().isBlank()
-                                ? " — \"" + req.applicantNote().trim() + "\""
+                "Candidate uploaded: " + fileName +
+                        (applicantNote != null && !applicantNote.isBlank()
+                                ? " — \"" + applicantNote.trim() + "\""
                                 : "")
         );
         app.setRequestedDocLabel(null);
@@ -180,10 +292,11 @@ public class ApplicationController {
 
         app.getDocuments().add(ApplicationDocumentEntity.builder()
                 .application(app)
-                .name(req.uploadedFile())
+                .name(fileName)
                 .docType("Clarification Upload")
                 .status("Under Review")
-                .fileSize("1.1 MB")
+                .fileSize(fileSize)
+                .storedPath(storedPath)
                 .build());
 
         app.getTimeline().add(ApplicationTimelineEntity.builder()
@@ -191,8 +304,8 @@ public class ApplicationController {
                 .eventTime(LocalDateTime.now())
                 .status("Under HR Review")
                 .title("Supporting Documents Re-submitted")
-                .note("Uploaded " + req.uploadedFile() + " for HR review.")
-                .actor(user.getName())
+                .note("Uploaded " + fileName + " for HR review.")
+                .actor(actorName != null && !actorName.isBlank() ? actorName : user.getName())
                 .build());
 
         ApplicationEntity saved = applicationRepository.save(app);
@@ -200,7 +313,7 @@ public class ApplicationController {
         mapper.pushPortalNotification(
                 "HR",
                 null,
-                "Candidate Re-submitted Documents (" + saved.getReferenceNo() + "): " + req.uploadedFile(),
+                "Candidate Re-submitted Documents (" + saved.getReferenceNo() + "): " + fileName,
                 "Application",
                 "Needs Scrutiny",
                 true,
@@ -210,13 +323,58 @@ public class ApplicationController {
                 user.getName(),
                 "APPLICANT",
                 "Re-submitted Application Documents",
-                saved.getReferenceNo() + " (" + req.uploadedFile() + ")",
+                saved.getReferenceNo() + " (" + fileName + ")",
                 "RECRUITMENT",
                 "INFO",
                 "Clarification document uploaded for HR review."
         );
 
         return ResponseEntity.ok(mapper.toApplicantApplicationDto(saved));
+    }
+
+    @GetMapping("/{appId}/documents/{docId}/download")
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> downloadApplicationDocument(
+            @PathVariable Long appId,
+            @PathVariable Long docId,
+            @RequestParam(value = "download", defaultValue = "false") boolean download,
+            Authentication authentication
+    ) {
+        UserEntity user = requireUser(authentication);
+        ApplicationEntity app = applicationRepository.findById(appId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found"));
+        ensureDocumentAccess(user, app);
+
+        ApplicationDocumentEntity doc = app.getDocuments().stream()
+                .filter(d -> d.getId() != null && d.getId().equals(docId))
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found"));
+
+        return streamApplicationDocument(app, doc.getName(), doc.getStoredPath(), download);
+    }
+
+    @GetMapping("/{appId}/documents/by-name/download")
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> downloadApplicationDocumentByName(
+            @PathVariable Long appId,
+            @RequestParam("name") String name,
+            @RequestParam(value = "download", defaultValue = "false") boolean download,
+            Authentication authentication
+    ) {
+        UserEntity user = requireUser(authentication);
+        ApplicationEntity app = applicationRepository.findById(appId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found"));
+        ensureDocumentAccess(user, app);
+
+        String targetName = name != null ? name.trim() : "";
+        ApplicationDocumentEntity doc = app.getDocuments().stream()
+                .filter(d -> d.getName() != null && d.getName().equalsIgnoreCase(targetName))
+                .findFirst()
+                .orElse(null);
+
+        String storedPath = doc != null ? doc.getStoredPath() : null;
+        String fileName = doc != null ? doc.getName() : targetName;
+        return streamApplicationDocument(app, fileName, storedPath, download);
     }
 
     @PostMapping("/{id}/withdraw")
@@ -235,7 +393,14 @@ public class ApplicationController {
 
         String ref = app.getReferenceNo();
         String title = app.getVacancy().getTitle();
+        String appFolderPrefix = "applications/user-" + user.getId() + "/";
+        List<String> keysToDelete = app.getDocuments().stream()
+                .map(ApplicationDocumentEntity::getStoredPath)
+                .filter(p -> p != null && p.startsWith(appFolderPrefix))
+                .toList();
+
         applicationRepository.delete(app);
+        keysToDelete.forEach(b2StorageService::deleteFile);
 
         mapper.appendAudit(
                 user.getName(),
@@ -283,14 +448,29 @@ public class ApplicationController {
         }
 
         if (req.documents() != null) {
+            Map<String, ApplicationDocumentEntity> prevById = new HashMap<>();
+            Map<String, ApplicationDocumentEntity> prevByName = new HashMap<>();
+            for (ApplicationDocumentEntity existing : app.getDocuments()) {
+                if (existing.getId() != null) {
+                    prevById.put(String.valueOf(existing.getId()), existing);
+                }
+                if (existing.getName() != null) {
+                    prevByName.putIfAbsent(existing.getName().toLowerCase(), existing);
+                }
+            }
             app.getDocuments().clear();
             for (HrDocumentDto d : req.documents()) {
+                ApplicationDocumentEntity prev = d.id() != null ? prevById.get(d.id()) : null;
+                if (prev == null && d.name() != null) {
+                    prev = prevByName.get(d.name().toLowerCase());
+                }
                 app.getDocuments().add(ApplicationDocumentEntity.builder()
                         .application(app)
                         .name(d.name())
                         .docType(d.type())
                         .status(d.status())
                         .fileSize(d.size())
+                        .storedPath(prev != null ? prev.getStoredPath() : null)
                         .build());
             }
         }
@@ -451,6 +631,61 @@ public class ApplicationController {
                 LocalDate.now().toString(),
                 remarks
         );
+    }
+
+    private void ensureDocumentAccess(UserEntity user, ApplicationEntity app) {
+        if (user.getRole() != UserRole.APPLICANT) {
+            return;
+        }
+        boolean ownsByUserId = app.getApplicantUser() != null && app.getApplicantUser().getId().equals(user.getId());
+        boolean ownsByEmail = app.getCandidateEmail() != null && app.getCandidateEmail().equalsIgnoreCase(user.getEmail());
+        if (!ownsByUserId && !ownsByEmail) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not authorized to access this document.");
+        }
+    }
+
+    private ResponseEntity<byte[]> streamApplicationDocument(
+            ApplicationEntity app,
+            String fileName,
+            String storedPath,
+            boolean download
+    ) {
+        String resolvedPath = storedPath;
+        if ((resolvedPath == null || resolvedPath.isBlank()) && app.getApplicantUser() != null && fileName != null) {
+            resolvedPath = candidateProfileRepository.findByUserId(app.getApplicantUser().getId())
+                    .flatMap(profile -> profile.getDocuments().stream()
+                            .filter(vd -> vd.getFileName() != null && vd.getFileName().equalsIgnoreCase(fileName))
+                            .map(CandidateVaultDocumentEntity::getStoredPath)
+                            .filter(p -> p != null && !p.isBlank())
+                            .findFirst())
+                    .orElse(null);
+        }
+
+        if (resolvedPath == null || resolvedPath.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No uploaded file is stored for \"" + fileName + "\"."
+            );
+        }
+
+        B2StorageService.DownloadedObject obj = b2StorageService.downloadFile(resolvedPath);
+        return B2StorageService.buildHttpResponse(obj, fileName, download);
+    }
+
+    private String resolveOwnedStoredPath(
+            String requestedPath,
+            Long userId,
+            CandidateVaultDocumentEntity vaultMatch
+    ) {
+        if (requestedPath != null && !requestedPath.isBlank()) {
+            String trimmed = requestedPath.trim();
+            if (trimmed.startsWith("applications/user-" + userId + "/")
+                    || trimmed.startsWith("vault/user-" + userId + "/")) {
+                return trimmed;
+            }
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid document storage reference.");
+        }
+        return vaultMatch != null ? vaultMatch.getStoredPath() : null;
     }
 
     private UserEntity requireUser(Authentication auth) {

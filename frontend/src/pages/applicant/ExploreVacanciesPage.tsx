@@ -21,13 +21,16 @@ import {
 import {
   getHrVacancies,
   getApplicantApplications,
-  submitApplicantApplication,
+  submitApplicantApplicationToBackend,
+  uploadApplicationFileToBackend,
   getSavedVacancyIds,
   toggleSavedVacancy,
   getDaysUntilClosing,
   getCachedCandidateProfile,
+  getPortalSettings,
   SAVED_VACANCIES_UPDATED_EVENT,
   PORTAL_DATA_SYNCED_EVENT,
+  type UploadedDocumentPayloadRef,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -89,7 +92,11 @@ export const ExploreVacanciesPage: React.FC = () => {
   const [qualificationSummary, setQualificationSummary] = useState('');
   const [experienceYears, setExperienceYears] = useState('2');
   const [uploadedCvName, setUploadedCvName] = useState(() => profileCv || 'Candidate_CV.pdf');
+  const [cvFile, setCvFile] = useState<File | null>(null);
   const [extraDocName, setExtraDocName] = useState('');
+  const [extraDocFile, setExtraDocFile] = useState<File | null>(null);
+  const [isSubmittingApplication, setIsSubmittingApplication] = useState(false);
+  const [applyError, setApplyError] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(true);
 
   const departments = useMemo(() => {
@@ -158,34 +165,99 @@ export const ExploreVacanciesPage: React.FC = () => {
     setModalStep(startInApply ? 'APPLY' : 'DETAILS');
     setQualificationSummary('');
     setExtraDocName('');
+    setCvFile(null);
+    setExtraDocFile(null);
+    setApplyError(null);
   };
 
   const closeModal = () => {
     setManualVacancy(null);
     setModalStep('DETAILS');
+    setCvFile(null);
+    setExtraDocFile(null);
+    setApplyError(null);
     if (urlVacancyId) {
       setSearchParams({}, { replace: true });
     }
   };
 
-  const handleApplicationSubmit = (e: React.FormEvent) => {
+  const handleApplicationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeVacancy || !agreed) return;
+    if (!activeVacancy || !agreed || isSubmittingApplication) return;
 
-    const docs = [uploadedCvName, extraDocName].filter((d) => Boolean(d && d.trim()));
-    const { referenceNo } = submitApplicantApplication({
-      vacancy: activeVacancy,
-      candidateName: currentUser?.name || 'Chamalka Ekanayaka',
-      candidateEmail: currentUser?.email || 'applicant@edl.lk',
-      qualificationSummary,
-      experienceYears: Number(experienceYears) || 0,
-      documentsSubmitted: docs,
-    });
-    setSubmittedRef(referenceNo);
-    setAppliedVacancyIds((prev) =>
-      prev.includes(activeVacancy.id) ? prev : [...prev, activeVacancy.id]
-    );
-    setModalStep('SUCCESS');
+    const maxBytes = getPortalSettings().maxUploadSizeMb * 1024 * 1024;
+    if (cvFile && cvFile.size > maxBytes) {
+      setApplyError(`CV file exceeds ${getPortalSettings().maxUploadSizeMb} MB limit.`);
+      return;
+    }
+    if (extraDocFile && extraDocFile.size > maxBytes) {
+      setApplyError(`Supporting document exceeds ${getPortalSettings().maxUploadSizeMb} MB limit.`);
+      return;
+    }
+
+    setIsSubmittingApplication(true);
+    setApplyError(null);
+    try {
+      const uploadedDocuments: UploadedDocumentPayloadRef[] = [];
+
+      if (cvFile) {
+        const res = await uploadApplicationFileToBackend(cvFile);
+        uploadedDocuments.push({
+          name: res.fileName,
+          docType: 'CV',
+          size: res.fileSize,
+          storedPath: res.storedPath,
+        });
+      } else if (uploadedCvName && uploadedCvName.trim()) {
+        uploadedDocuments.push({
+          name: uploadedCvName.trim(),
+          docType: 'CV',
+          size: '',
+          storedPath: '',
+        });
+      }
+
+      if (extraDocFile) {
+        const res = await uploadApplicationFileToBackend(extraDocFile);
+        uploadedDocuments.push({
+          name: res.fileName,
+          docType: 'Supporting',
+          size: res.fileSize,
+          storedPath: res.storedPath,
+        });
+      } else if (extraDocName && extraDocName.trim()) {
+        uploadedDocuments.push({
+          name: extraDocName.trim(),
+          docType: 'Supporting',
+          size: '',
+          storedPath: '',
+        });
+      }
+
+      const docs = uploadedDocuments.map((d) => d.name).filter(Boolean);
+      const { referenceNo } = await submitApplicantApplicationToBackend({
+        vacancy: activeVacancy,
+        candidateName: currentUser?.name || 'Applicant',
+        candidateEmail: currentUser?.email || 'applicant@edl.lk',
+        qualificationSummary,
+        experienceYears: Number(experienceYears) || 0,
+        documentsSubmitted: docs,
+        uploadedDocuments,
+      });
+
+      setSubmittedRef(referenceNo);
+      setAppliedVacancyIds((prev) =>
+        prev.includes(activeVacancy.id) ? prev : [...prev, activeVacancy.id]
+      );
+      setModalStep('SUCCESS');
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to submit application or upload documents. Please try again.';
+      setApplyError(message);
+    } finally {
+      setIsSubmittingApplication(false);
+    }
   };
 
   return (
@@ -675,11 +747,14 @@ export const ExploreVacanciesPage: React.FC = () => {
                       </span>
                       <input
                         type="file"
-                        accept=".pdf"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         className="hidden"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if (file) setUploadedCvName(file.name);
+                          if (file) {
+                            setCvFile(file);
+                            setUploadedCvName(file.name);
+                          }
                         }}
                       />
                     </label>
@@ -700,15 +775,24 @@ export const ExploreVacanciesPage: React.FC = () => {
                       </span>
                       <input
                         type="file"
-                        accept=".pdf"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         className="hidden"
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if (file) setExtraDocName(file.name);
+                          if (file) {
+                            setExtraDocFile(file);
+                            setExtraDocName(file.name);
+                          }
                         }}
                       />
                     </label>
                   </div>
+
+                  {applyError && (
+                    <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                      {applyError}
+                    </div>
+                  )}
 
                   {/* Declaration */}
                   <label className="flex items-start gap-2 pt-1 cursor-pointer">
@@ -784,9 +868,10 @@ export const ExploreVacanciesPage: React.FC = () => {
                   <button
                     type="submit"
                     form="vacancy-apply-form"
-                    className="px-5 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white shadow-xs cursor-pointer"
+                    disabled={isSubmittingApplication}
+                    className="px-5 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white shadow-xs cursor-pointer disabled:opacity-60"
                   >
-                    {t('common.submit')}
+                    {isSubmittingApplication ? 'Uploading & Submitting...' : t('common.submit')}
                   </button>
                 </>
               )}

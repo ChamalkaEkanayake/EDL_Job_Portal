@@ -49,6 +49,7 @@ export interface HrDocumentItem {
   type: string;
   status: 'Verified' | 'Under Review' | 'Pending' | 'Rejected';
   size: string;
+  hasFile?: boolean;
 }
 
 export interface HrApplication {

@@ -89,6 +89,7 @@ interface BackendProfileDto {
     fileName?: string | null;
     fileSize?: string | null;
     uploadedDate?: string | null;
+    hasFile?: boolean;
   }>;
 }
 
@@ -201,6 +202,7 @@ function mapProfileFromBackend(dto: BackendProfileDto | null): CandidateProfile 
     fileName: d.fileName || undefined,
     fileSize: d.fileSize || undefined,
     uploadedDate: d.uploadedDate || undefined,
+    hasFile: Boolean(d.hasFile),
   }));
 
   return {
@@ -1446,4 +1448,196 @@ export function respondToSupportTicket(input: {
   }
 
   return next;
+}
+
+// ==========================================
+// CLOUD DOCUMENT STORAGE (BACKBLAZE B2)
+// ==========================================
+
+export interface UploadedDocumentPayloadRef {
+  name: string;
+  docType: string;
+  size: string;
+  storedPath: string;
+}
+
+async function fetchAndPresentDocumentBlob(
+  apiUrl: string,
+  fileName: string,
+  forceDownload = false
+): Promise<void> {
+  const res = await apiClient.get<Blob>(apiUrl, { responseType: 'blob' });
+  const blobUrl = window.URL.createObjectURL(res.data);
+
+  if (forceDownload) {
+    const anchor = document.createElement('a');
+    anchor.href = blobUrl;
+    anchor.download = fileName || 'document.pdf';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => window.URL.revokeObjectURL(blobUrl), 15000);
+    return;
+  }
+
+  const opened = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  if (!opened) {
+    const anchor = document.createElement('a');
+    anchor.href = blobUrl;
+    anchor.download = fileName || 'document.pdf';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  }
+  window.setTimeout(() => window.URL.revokeObjectURL(blobUrl), 60000);
+}
+
+export async function uploadVaultDocumentToBackend(
+  docId: string,
+  file: File
+): Promise<CandidateProfile> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await apiClient.post<BackendProfileDto>(
+    `/api/profile/documents/${encodeURIComponent(docId)}/upload`,
+    formData,
+    { headers: { 'Content-Type': 'multipart/form-data' } }
+  );
+  const mapped = mapProfileFromBackend(res.data);
+  if (!mapped) {
+    throw new Error('Failed to parse updated profile response.');
+  }
+  portalState = { ...portalState, profile: mapped };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  return mapped;
+}
+
+export async function removeVaultDocumentFileFromBackend(
+  docId: string
+): Promise<CandidateProfile> {
+  const res = await apiClient.delete<BackendProfileDto>(
+    `/api/profile/documents/${encodeURIComponent(docId)}/file`
+  );
+  const mapped = mapProfileFromBackend(res.data);
+  if (!mapped) {
+    throw new Error('Failed to parse updated profile response.');
+  }
+  portalState = { ...portalState, profile: mapped };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  return mapped;
+}
+
+export async function openVaultDocumentFromBackend(
+  docId: string,
+  fileName: string,
+  forceDownload = false
+): Promise<void> {
+  const suffix = forceDownload ? '?download=true' : '';
+  await fetchAndPresentDocumentBlob(
+    `/api/profile/documents/${encodeURIComponent(docId)}/download${suffix}`,
+    fileName,
+    forceDownload
+  );
+}
+
+export async function uploadApplicationFileToBackend(file: File): Promise<{
+  fileName: string;
+  fileSize: string;
+  storedPath: string;
+}> {
+  const formData = new FormData();
+  formData.append('file', file);
+  const res = await apiClient.post<{
+    fileName: string;
+    fileSize: string;
+    storedPath: string;
+  }>('/api/applications/documents/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+}
+
+export async function submitApplicantApplicationToBackend(
+  input: SubmitApplicationInput & { uploadedDocuments?: UploadedDocumentPayloadRef[] }
+): Promise<{ referenceNo: string; applicantApp: ApplicantApplication }> {
+  const docs =
+    input.documentsSubmitted.length > 0 ? input.documentsSubmitted : ['Candidate_CV.pdf'];
+
+  const res = await apiClient.post<ApplicantApplication>('/api/applications', {
+    vacancyId: input.vacancy.id,
+    candidateName: input.candidateName,
+    candidateEmail: input.candidateEmail,
+    qualificationSummary: input.qualificationSummary,
+    experienceYears: input.experienceYears,
+    documentsSubmitted: docs,
+    uploadedDocuments: input.uploadedDocuments,
+  });
+
+  const saved = res.data;
+  portalState = {
+    ...portalState,
+    applicantApplications: [
+      saved,
+      ...portalState.applicantApplications.filter((a) => a.id !== saved.id),
+    ],
+  };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  syncSavedVacancyDeadlineNotifications(input.candidateEmail);
+
+  return { referenceNo: saved.referenceNo, applicantApp: saved };
+}
+
+export async function resubmitApplicantDocumentsWithFile(
+  appId: string,
+  file: File,
+  applicantNote: string,
+  actorName: string
+): Promise<ApplicantApplication[]> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('applicantNote', applicantNote);
+  formData.append('actorName', actorName);
+
+  const res = await apiClient.post<ApplicantApplication>(
+    `/api/applications/${encodeURIComponent(appId)}/resubmit-file`,
+    formData,
+    { headers: { 'Content-Type': 'multipart/form-data' } }
+  );
+
+  const updatedApp = res.data;
+  const updatedList = portalState.applicantApplications.map((a) =>
+    a.id === appId ? updatedApp : a
+  );
+  portalState = { ...portalState, applicantApplications: updatedList };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+  return updatedList;
+}
+
+export async function openApplicationDocumentFromBackend(
+  appId: string,
+  options: { docId?: string; fileName?: string; download?: boolean }
+): Promise<void> {
+  const forceDownload = Boolean(options.download);
+  if (options.docId && /^\d+$/.test(options.docId)) {
+    const suffix = forceDownload ? '?download=true' : '';
+    await fetchAndPresentDocumentBlob(
+      `/api/applications/${encodeURIComponent(appId)}/documents/${encodeURIComponent(options.docId)}/download${suffix}`,
+      options.fileName || 'document.pdf',
+      forceDownload
+    );
+    return;
+  }
+
+  if (options.fileName) {
+    const params = new URLSearchParams({ name: options.fileName });
+    if (forceDownload) params.set('download', 'true');
+    await fetchAndPresentDocumentBlob(
+      `/api/applications/${encodeURIComponent(appId)}/documents/by-name/download?${params.toString()}`,
+      options.fileName,
+      forceDownload
+    );
+    return;
+  }
+
+  throw new Error('Document reference missing.');
 }
