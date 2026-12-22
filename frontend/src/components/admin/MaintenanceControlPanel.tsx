@@ -56,7 +56,9 @@ export const MaintenanceControlPanel: React.FC = () => {
     scheduleMaintenance,
     activateEmergencyMaintenance,
     endOrCancelMaintenance,
+    setMaintenanceBannerEnabled,
   } = useMaintenance();
+  const [togglingBanner, setTogglingBanner] = useState(false);
 
   const [startLocal, setStartLocal] = useState<string>(() =>
     toLocalInputValue(new Date(Date.now() + 15 * 60 * 1000))
@@ -134,6 +136,7 @@ export const MaintenanceControlPanel: React.FC = () => {
         scheduledEndAt: endIso,
         message: noticeMessage.trim(),
         notifyUsers,
+        showBanner: status.showBanner,
       });
       setConfirmEmergency(false);
       setFeedback({
@@ -166,6 +169,7 @@ export const MaintenanceControlPanel: React.FC = () => {
         scheduledEndAt: endIso,
         message: noticeMessage.trim(),
         notifyUsers,
+        showBanner: status.showBanner,
       });
       setConfirmEmergency(false);
       setFeedback({
@@ -444,6 +448,48 @@ export const MaintenanceControlPanel: React.FC = () => {
               placeholder="e.g., Database & Backblaze storage upgrade in progress. Please submit pending applications before downtime begins."
               className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-800"
             />
+          </div>
+
+          <div className="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-800">
+                Show Full Top Warning Banner (Optional)
+              </p>
+              <p className="text-[11px] text-slate-500">
+                {status.showBanner
+                  ? 'Full notice banner + compact top-right countdown timer are shown.'
+                  : 'Off by default — only the compact top-right countdown timer is shown.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={status.showBanner}
+              disabled={togglingBanner || isSubmitting}
+              onClick={async () => {
+                setTogglingBanner(true);
+                setFeedback(null);
+                try {
+                  await setMaintenanceBannerEnabled(!status.showBanner);
+                } catch (err) {
+                  setFeedback({
+                    type: 'error',
+                    text: extractErrorMsg(err, 'Failed to update banner switch.'),
+                  });
+                } finally {
+                  setTogglingBanner(false);
+                }
+              }}
+              className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors cursor-pointer disabled:opacity-60 ${
+                status.showBanner ? 'bg-amber-500' : 'bg-slate-300'
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-xs transform transition ${
+                  status.showBanner ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">

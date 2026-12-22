@@ -63,6 +63,7 @@ public class MaintenanceEventService {
                 Objects.toString(response.state(), ""),
                 Boolean.toString(response.maintenanceMode()),
                 Boolean.toString(response.scheduled()),
+                Boolean.toString(response.showBanner()),
                 Objects.toString(response.message(), ""),
                 Objects.toString(response.scheduledStartAt(), ""),
                 Objects.toString(response.scheduledEndAt(), ""),

@@ -58,4 +58,7 @@ public class PortalSettingsEntity {
 
     @Column(name = "maintenance_updated_at")
     private LocalDateTime maintenanceUpdatedAt;
+
+    @Column(name = "maintenance_show_banner", nullable = false)
+    private Boolean maintenanceShowBanner;
 }

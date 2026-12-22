@@ -70,8 +70,7 @@ export const RegisterPage: React.FC = () => {
     return () => window.clearTimeout(id);
   }, [resendCooldown]);
 
-  const maintenanceActive =
-    maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode;
+  const maintenanceActive = maintenanceStatus.maintenanceMode;
   const registrationClosed =
     maintenanceActive || !portalSettings.allowApplicantRegistration;
 

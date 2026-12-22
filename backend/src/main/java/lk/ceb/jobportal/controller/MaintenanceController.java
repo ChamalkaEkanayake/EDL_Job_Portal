@@ -1,6 +1,7 @@
 package lk.ceb.jobportal.controller;
 
 import lk.ceb.jobportal.dto.MaintenanceDtos.ActivateMaintenanceRequest;
+import lk.ceb.jobportal.dto.MaintenanceDtos.MaintenanceBannerRequest;
 import lk.ceb.jobportal.dto.MaintenanceDtos.MaintenanceStatusResponse;
 import lk.ceb.jobportal.dto.MaintenanceDtos.ScheduleMaintenanceRequest;
 import lk.ceb.jobportal.entity.UserEntity;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -71,6 +73,22 @@ public class MaintenanceController {
         UserEntity admin = requireAdmin(authentication);
         return ResponseEntity.ok(
                 maintenanceService.endOrCancelMaintenance(admin.getName(), admin.getRole().name())
+        );
+    }
+
+    @PatchMapping("/api/admin/maintenance/banner")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<MaintenanceStatusResponse> updateBannerVisibility(
+            @RequestBody MaintenanceBannerRequest request,
+            Authentication authentication
+    ) {
+        UserEntity admin = requireAdmin(authentication);
+        return ResponseEntity.ok(
+                maintenanceService.updateBannerVisibility(
+                        request != null && request.showBanner(),
+                        admin.getName(),
+                        admin.getRole().name()
+                )
         );
     }
 
