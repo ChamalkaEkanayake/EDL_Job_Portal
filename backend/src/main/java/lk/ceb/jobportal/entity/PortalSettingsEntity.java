@@ -3,6 +3,8 @@ package lk.ceb.jobportal.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "portal_settings")
 @Getter
@@ -41,4 +43,19 @@ public class PortalSettingsEntity {
 
     @Column(name = "announcement_banner", columnDefinition = "TEXT")
     private String announcementBanner;
+
+    @Column(name = "maintenance_message", length = 400)
+    private String maintenanceMessage;
+
+    @Column(name = "maintenance_scheduled_start")
+    private LocalDateTime maintenanceScheduledStart;
+
+    @Column(name = "maintenance_scheduled_end")
+    private LocalDateTime maintenanceScheduledEnd;
+
+    @Column(name = "maintenance_updated_by", length = 150)
+    private String maintenanceUpdatedBy;
+
+    @Column(name = "maintenance_updated_at")
+    private LocalDateTime maintenanceUpdatedAt;
 }

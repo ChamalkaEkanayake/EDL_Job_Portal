@@ -19,11 +19,13 @@ import {
   KeyRound,
 } from 'lucide-react';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
+import { MaintenanceCountdownBanner } from '../../components/common/MaintenanceUI';
 import { SeasonalGreetingPill } from '../../components/common/SeasonalOrnaments';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { ThemeBanner } from '../../components/theme/ThemeBanner';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { formatMaintenanceCountdown, useMaintenance } from '../../contexts/useMaintenance';
 import { apiClient } from '../../utils/apiClient';
 import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
 
@@ -33,6 +35,7 @@ export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
   const { t } = useLanguage();
+  const { status: maintenanceStatus, remainingToEndMs } = useMaintenance();
 
   const [step, setStep] = useState<RegisterStep>('EMAIL_VERIFY');
   const [email, setEmail] = useState('');
@@ -67,8 +70,10 @@ export const RegisterPage: React.FC = () => {
     return () => window.clearTimeout(id);
   }, [resendCooldown]);
 
+  const maintenanceActive =
+    maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode;
   const registrationClosed =
-    portalSettings.maintenanceMode || !portalSettings.allowApplicantRegistration;
+    maintenanceActive || !portalSettings.allowApplicantRegistration;
 
   const extractApiError = (err: unknown, fallback: string) => {
     if (axios.isAxiosError(err)) {
@@ -264,6 +269,7 @@ export const RegisterPage: React.FC = () => {
         </div>
       </header>
 
+      <MaintenanceCountdownBanner />
       <ThemeBanner />
 
       {/* Main Register Body */}
@@ -373,15 +379,22 @@ export const RegisterPage: React.FC = () => {
             {registrationClosed ? (
               <div className="p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-3 text-xs text-amber-900">
                 <p className="font-bold text-sm text-amber-950">
-                  {portalSettings.maintenanceMode
+                  {maintenanceActive
                     ? t('register.closedMaintenanceTitle')
                     : t('register.closedRegTitle')}
                 </p>
                 <p className="leading-relaxed">
-                  {portalSettings.maintenanceMode
-                    ? t('register.closedMaintenanceDesc')
+                  {maintenanceActive
+                    ? maintenanceStatus.message || t('register.closedMaintenanceDesc')
                     : t('register.closedRegDesc')}
                 </p>
+                {maintenanceActive &&
+                  maintenanceStatus.scheduledEndAt &&
+                  remainingToEndMs !== null && (
+                    <p className="font-mono font-bold text-amber-800">
+                      Estimated recovery in {formatMaintenanceCountdown(remainingToEndMs)}
+                    </p>
+                  )}
                 <Link
                   to="/login"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition"

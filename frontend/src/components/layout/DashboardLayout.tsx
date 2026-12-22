@@ -22,9 +22,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useMaintenance } from '../../contexts/useMaintenance';
 import { useTheme } from '../../contexts/useTheme';
 import { translateBreadcrumbSegment } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../common/EdlJobPortalLogo';
+import { MaintenanceCountdownBanner, MaintenanceLockScreen } from '../common/MaintenanceUI';
 import { SeasonalGreetingPill } from '../common/SeasonalOrnaments';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { NotificationModal } from './NotificationModal';
@@ -60,9 +62,11 @@ interface NavItem {
 export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { currentUser, logout } = useAuth();
   const { t } = useLanguage();
+  const { status: maintenanceStatus } = useMaintenance();
   const { isEffectiveDark, togglePersonalDarkMode } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
+  const wasMaintenanceLockedRef = React.useRef(false);
 
   // Persist sidebar collapsed state in localStorage (expanded by default so categories are visible)
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
@@ -375,26 +379,32 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
     : undefined;
   const isSuspendedSession = matchedLiveUser?.status === 'Suspended';
   const isBlockedByMaintenance =
-    portalSettings.maintenanceMode && currentUser?.role !== 'ADMIN';
+    (maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode) &&
+    currentUser?.role !== 'ADMIN';
 
-  if (isSuspendedSession || isBlockedByMaintenance) {
+  useEffect(() => {
+    const previouslyBlocked = wasMaintenanceLockedRef.current;
+    wasMaintenanceLockedRef.current = isBlockedByMaintenance;
+    if (previouslyBlocked && !isBlockedByMaintenance && currentUser?.email) {
+      void hydratePortalFromBackend().catch(() => {});
+    }
+  }, [isBlockedByMaintenance, currentUser?.email]);
+
+  if (isSuspendedSession) {
     return (
       <div className="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center p-6">
         <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center space-y-4">
           <div className="mx-auto flex justify-center">
             <EdlJobPortalLogo size="md" />
           </div>
-          <div
-            className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center ${isSuspendedSession ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
-              }`}
-          >
+          <div className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center bg-rose-50 text-rose-600">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <h1 className="text-lg font-bold text-slate-900">
-            {isSuspendedSession ? t('nav.accountSuspended') : t('nav.scheduledMaintenance')}
+            {t('nav.accountSuspended')}
           </h1>
           <p className="text-xs text-slate-600 leading-relaxed">
-            {isSuspendedSession ? t('nav.suspendedMsg') : t('nav.maintenanceMsg')}
+            {t('nav.suspendedMsg')}
           </p>
           <button
             type="button"
@@ -407,6 +417,10 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
         </div>
       </div>
     );
+  }
+
+  if (isBlockedByMaintenance) {
+    return <MaintenanceLockScreen onLogout={handleLogout} />;
   }
 
   // Generate localized breadcrumb from path
@@ -516,6 +530,7 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
         </div>
       </header>
 
+      <MaintenanceCountdownBanner isAdmin={currentUser?.role === 'ADMIN'} />
       <ThemeBanner isAdmin={currentUser?.role === 'ADMIN'} />
 
       {/* Main Body with Static Sidebar + Scrollable Content */}

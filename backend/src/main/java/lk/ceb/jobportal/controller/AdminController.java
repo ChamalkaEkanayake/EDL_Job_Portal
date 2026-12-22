@@ -5,6 +5,7 @@ import lk.ceb.jobportal.dto.PortalDtos.*;
 import lk.ceb.jobportal.entity.*;
 import lk.ceb.jobportal.repository.*;
 import lk.ceb.jobportal.service.AuthService;
+import lk.ceb.jobportal.service.MaintenanceService;
 import lk.ceb.jobportal.service.PortalMapperService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -52,6 +53,7 @@ public class AdminController {
     private final PasswordEncoder passwordEncoder;
     private final PortalMapperService mapper;
     private final AuthService authService;
+    private final MaintenanceService maintenanceService;
 
     @GetMapping("/users")
     public ResponseEntity<List<SystemUserDto>> users() {
@@ -258,6 +260,7 @@ public class AdminController {
         entity.setAnnouncementBanner(req.announcementBanner());
 
         PortalSettingsEntity saved = portalSettingsRepository.save(entity);
+        maintenanceService.syncFromLegacySettingsToggle(saved, actor.getName());
         mapper.appendAudit(
                 actor.getName(),
                 actor.getRole().name(),

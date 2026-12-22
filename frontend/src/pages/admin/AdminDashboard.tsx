@@ -46,9 +46,11 @@ import {
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useMaintenance } from '../../contexts/useMaintenance';
 import { translateRoleLabel, translateSeverity } from '../../i18n/helpers';
 import { TablePagination } from '../../components/common/TablePagination';
 import { AuditApplicantLocationMap } from '../../components/admin/AuditApplicantLocationMap';
+import { MaintenanceControlPanel } from '../../components/admin/MaintenanceControlPanel';
 import type { UserRole } from '../../types';
 
 const ROLE_BADGE_CLASS: Record<UserRole, string> = {
@@ -74,6 +76,7 @@ const CATEGORY_KEY_MAP: Record<AuditCategory, string> = {
 export const AdminDashboard: React.FC = () => {
   const { currentUser } = useAuth();
   const { t } = useLanguage();
+  const { status: maintenanceStatus } = useMaintenance();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | AuditCategory>('ALL');
   const [currentPage, setCurrentPage] = useState(1);
@@ -481,14 +484,18 @@ export const AdminDashboard: React.FC = () => {
                 </span>
                 <span
                   className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
-                    portalSettings.maintenanceMode
+                    maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode
                       ? 'text-rose-700 bg-rose-50 border-rose-200'
-                      : 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                      : maintenanceStatus.state === 'SCHEDULED'
+                        ? 'text-amber-800 bg-amber-50 border-amber-200'
+                        : 'text-emerald-700 bg-emerald-50 border-emerald-200'
                   }`}
                 >
-                  {portalSettings.maintenanceMode
+                  {maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode
                     ? t('admin.dash.modeMaintenance')
-                    : t('admin.dash.modeOnline')}
+                    : maintenanceStatus.state === 'SCHEDULED'
+                      ? 'Scheduled'
+                      : t('admin.dash.modeOnline')}
                 </span>
               </div>
               <div className="interactive-tile-subtle p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
@@ -504,6 +511,9 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* 3B. Scheduled & Emergency Maintenance Mode Control Center */}
+      <MaintenanceControlPanel />
 
       {/* 4. System Audit Logs Table */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4">
