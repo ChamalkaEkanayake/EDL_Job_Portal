@@ -108,6 +108,11 @@ public class MaintenanceService {
         settings.setMaintenanceScheduledStart(start);
         settings.setMaintenanceScheduledEnd(end);
         settings.setMaintenanceMessage(cleanMessage);
+        if (req.showBanner() != null) {
+            settings.setMaintenanceShowBanner(Boolean.TRUE.equals(req.showBanner()));
+        } else if (settings.getMaintenanceShowBanner() == null) {
+            settings.setMaintenanceShowBanner(false);
+        }
         settings.setMaintenanceUpdatedBy(actor);
         settings.setMaintenanceUpdatedAt(now);
 
@@ -162,6 +167,11 @@ public class MaintenanceService {
         settings.setMaintenanceScheduledStart(null);
         settings.setMaintenanceScheduledEnd(end);
         settings.setMaintenanceMessage(cleanMessage);
+        if (req != null && req.showBanner() != null) {
+            settings.setMaintenanceShowBanner(Boolean.TRUE.equals(req.showBanner()));
+        } else if (settings.getMaintenanceShowBanner() == null) {
+            settings.setMaintenanceShowBanner(false);
+        }
         settings.setMaintenanceUpdatedBy(actor);
         settings.setMaintenanceUpdatedAt(now);
 
@@ -337,6 +347,38 @@ public class MaintenanceService {
         }
     }
 
+    @Transactional
+    public synchronized MaintenanceStatusResponse updateBannerVisibility(
+            boolean showBanner,
+            String adminName,
+            String adminRole
+    ) {
+        PortalSettingsEntity settings = loadOrInitSettings();
+        LocalDateTime now = LocalDateTime.now(clock);
+        String actor = cleanActor(adminName);
+
+        settings.setMaintenanceShowBanner(showBanner);
+        settings.setMaintenanceUpdatedBy(actor);
+        settings.setMaintenanceUpdatedAt(now);
+
+        PortalSettingsEntity saved = portalSettingsRepository.save(settings);
+        MaintenanceStatusResponse response = toStatusResponse(saved, now);
+        eventService.broadcast(response);
+
+        sideEffectPort.logAudit(
+                actor,
+                adminRole,
+                showBanner ? "Enabled Maintenance Warning Banner" : "Disabled Maintenance Warning Banner",
+                "Global Portal",
+                "INFO",
+                showBanner
+                        ? "Top maintenance notice banner turned ON for portal users."
+                        : "Top maintenance notice banner turned OFF (compact top-right countdown only)."
+        );
+
+        return response;
+    }
+
     public boolean isMaintenanceActiveNow() {
         PortalSettingsEntity settings = portalSettingsRepository.findById(SETTINGS_SINGLETON_ID).orElse(null);
         return settings != null && Boolean.TRUE.equals(settings.getMaintenanceMode());
@@ -367,6 +409,7 @@ public class MaintenanceService {
                 state.name(),
                 active,
                 scheduled,
+                Boolean.TRUE.equals(settings.getMaintenanceShowBanner()),
                 msg,
                 toIsoUtc(start),
                 toIsoUtc(end),
@@ -392,6 +435,7 @@ public class MaintenanceService {
                 .requireJpCertificationNotice(true)
                 .automatedCandidateAlerts(true)
                 .maintenanceMode(false)
+                .maintenanceShowBanner(false)
                 .announcementBanner("")
                 .build();
     }

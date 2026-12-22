@@ -11,6 +11,36 @@ import {
 import { Link } from 'react-router-dom';
 import { EdlJobPortalLogo } from './EdlJobPortalLogo';
 import { formatMaintenanceCountdown, useMaintenance } from '../../contexts/useMaintenance';
+import { useTheme } from '../../contexts/useTheme';
+
+function getLiquidGlassPillStyle(
+  isDark: boolean,
+  accent: 'amber' | 'rose'
+): React.CSSProperties {
+  const accentGlow =
+    accent === 'rose' ? 'rgba(244, 63, 94, 0.18)' : 'rgba(245, 158, 11, 0.18)';
+  const lightTint =
+    accent === 'rose' ? 'rgba(255, 241, 242, 0.48)' : 'rgba(255, 251, 235, 0.48)';
+
+  if (isDark) {
+    return {
+      background:
+        'linear-gradient(135deg, rgba(15, 23, 42, 0.68) 0%, rgba(30, 41, 59, 0.50) 58%, rgba(15, 23, 42, 0.64) 100%)',
+      backdropFilter: 'blur(18px) saturate(180%)',
+      WebkitBackdropFilter: 'blur(18px) saturate(180%)',
+      border: '1px solid rgba(255, 255, 255, 0.18)',
+      boxShadow: `0 10px 30px -6px rgba(2, 6, 23, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.24), inset 0 -1px 1px ${accentGlow}`,
+    };
+  }
+
+  return {
+    background: `linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.34) 55%, ${lightTint} 100%)`,
+    backdropFilter: 'blur(18px) saturate(185%)',
+    WebkitBackdropFilter: 'blur(18px) saturate(185%)',
+    border: '1px solid rgba(255, 255, 255, 0.72)',
+    boxShadow: `0 8px 28px -6px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 1px ${accentGlow}`,
+  };
+}
 
 function formatLocalDateTime(iso: string | null): string {
   if (!iso) return '';
@@ -33,6 +63,7 @@ export const MaintenanceCountdownBanner: React.FC<{ isAdmin?: boolean }> = ({
 }) => {
   const { status, remainingToStartMs, remainingToEndMs, endOrCancelMaintenance } =
     useMaintenance();
+  const { isEffectiveDark } = useTheme();
   const [ending, setEnding] = useState(false);
 
   if (status.state === 'ONLINE') {
@@ -54,74 +85,121 @@ export const MaintenanceCountdownBanner: React.FC<{ isAdmin?: boolean }> = ({
 
   if (status.state === 'MAINTENANCE' && isAdmin) {
     return (
-      <div className="bg-rose-700 text-white px-4 py-2 border-b border-rose-800 shrink-0 z-30">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-900/70 text-rose-100 font-bold text-[10px] uppercase tracking-wider shrink-0">
-              <ShieldAlert className="w-3 h-3" />
-              Maintenance Lock Active
-            </span>
-            <span className="font-medium truncate">
-              Non-admin users are currently locked out.
-              {status.scheduledEndAt && remainingToEndMs !== null
-                ? ` Auto-recovery in ${formatMaintenanceCountdown(remainingToEndMs)}.`
-                : ' No auto-recovery timer set.'}
-            </span>
+      <>
+        {status.showBanner && (
+          <div className="bg-rose-700 text-white px-4 py-1.5 border-b border-rose-800 shrink-0 z-30">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldAlert className="w-3.5 h-3.5 text-rose-200 shrink-0" />
+                <span className="font-medium truncate">
+                  {status.message ||
+                    'Maintenance Mode active — non-admin access is temporarily locked.'}
+                </span>
+              </div>
+              <Link
+                to="/admin/dashboard"
+                className="text-[11px] font-bold underline text-rose-100 hover:text-white shrink-0"
+              >
+                Manage Window
+              </Link>
+            </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to="/admin/dashboard"
-              className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold transition"
+        )}
+
+        {/* Compact Top-Right Admin Lock Indicator + Timer */}
+        <div
+          style={getLiquidGlassPillStyle(isEffectiveDark, 'rose')}
+          className={`fixed top-[66px] right-4 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] transition-colors ${
+            isEffectiveDark ? 'text-slate-100' : 'text-slate-900'
+          }`}
+        >
+          <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
+          <span className={`font-bold ${isEffectiveDark ? 'text-rose-200' : 'text-rose-900'}`}>
+            Maintenance Lock
+          </span>
+          {status.scheduledEndAt && remainingToEndMs !== null && (
+            <span
+              className={`font-mono font-bold px-1.5 py-0.5 rounded-full ${
+                isEffectiveDark
+                  ? 'bg-rose-500/20 text-rose-100 border border-rose-400/30'
+                  : 'bg-rose-500/15 text-rose-950 border border-rose-400/30'
+              }`}
             >
-              Manage Window
-            </Link>
-            <button
-              type="button"
-              onClick={() => void handleQuickEnd()}
-              disabled={ending}
-              className="px-2.5 py-1 rounded-lg bg-white text-rose-800 hover:bg-rose-50 font-bold transition cursor-pointer disabled:opacity-60"
-            >
-              {ending ? 'Ending...' : 'End Maintenance Now'}
-            </button>
-          </div>
+              {formatMaintenanceCountdown(remainingToEndMs)}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => void handleQuickEnd()}
+            disabled={ending}
+            className={`px-2 py-0.5 rounded-full font-bold transition cursor-pointer disabled:opacity-60 ${
+              isEffectiveDark
+                ? 'bg-rose-600 text-white hover:bg-rose-500'
+                : 'bg-rose-600 text-white hover:bg-rose-700'
+            }`}
+          >
+            {ending ? 'Ending...' : 'End'}
+          </button>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 text-white px-4 py-2 border-b border-amber-700/60 shrink-0 z-30 shadow-xs">
-      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center shrink-0 animate-pulse">
-            <AlertTriangle className="w-3.5 h-3.5 text-white" />
-          </div>
-          <div className="min-w-0">
-            <span className="font-bold">Scheduled System Maintenance Warning: </span>
-            <span className="text-amber-50">
-              {status.message ||
-                'Please save or submit any pending applications before maintenance begins.'}
-            </span>
+    <>
+      {status.showBanner && (
+        <div className="bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 text-white px-4 py-1.5 border-b border-amber-700/60 shrink-0 z-30 shadow-xs">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-3.5 h-3.5 text-white shrink-0 animate-pulse" />
+              <span className="font-bold shrink-0">Maintenance Notice:</span>
+              <span className="text-amber-50 truncate">
+                {status.message ||
+                  'Please save or submit any pending applications before maintenance begins.'}
+              </span>
+            </div>
+            {status.scheduledEndAt && (
+              <span className="text-[11px] text-amber-100 font-medium shrink-0">
+                Est. recovery {formatLocalDateTime(status.scheduledEndAt)}
+              </span>
+            )}
           </div>
         </div>
+      )}
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/30 border border-white/25 font-mono font-bold text-xs tracking-wide">
-            <Clock className="w-3.5 h-3.5 text-amber-200" />
-            <span>
-              {remainingToStartMs !== null && remainingToStartMs > 0
-                ? `Starts in ${formatMaintenanceCountdown(remainingToStartMs)}`
-                : 'Starting maintenance...'}
-            </span>
-          </span>
-          {status.scheduledEndAt && (
-            <span className="hidden md:inline-block text-[11px] text-amber-100 font-medium">
-              Est. recovery {formatLocalDateTime(status.scheduledEndAt)}
-            </span>
-          )}
-        </div>
+      {/* Compact Top-Right Floating Countdown Pill */}
+      <div
+        title={
+          status.message ||
+          'Scheduled system maintenance warning — please finish pending tasks before countdown reaches 00:00.'
+        }
+        style={getLiquidGlassPillStyle(isEffectiveDark, 'amber')}
+        className={`fixed top-[66px] right-4 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] transition-colors ${
+          isEffectiveDark ? 'text-slate-100' : 'text-slate-900'
+        }`}
+      >
+        <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+        <Clock
+          className={`w-3.5 h-3.5 shrink-0 ${
+            isEffectiveDark ? 'text-amber-300' : 'text-amber-700'
+          }`}
+        />
+        <span className={`font-semibold ${isEffectiveDark ? 'text-slate-100' : 'text-slate-900'}`}>
+          Maintenance in
+        </span>
+        <span
+          className={`font-mono font-bold tracking-wide px-1.5 py-0.5 rounded-full ${
+            isEffectiveDark
+              ? 'bg-amber-500/20 text-amber-200 border border-amber-400/30'
+              : 'bg-amber-500/15 text-amber-950 border border-amber-500/25'
+          }`}
+        >
+          {remainingToStartMs !== null && remainingToStartMs > 0
+            ? formatMaintenanceCountdown(remainingToStartMs)
+            : 'Starting...'}
+        </span>
       </div>
-    </div>
+    </>
   );
 };
 

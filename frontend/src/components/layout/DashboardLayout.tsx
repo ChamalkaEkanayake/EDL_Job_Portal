@@ -40,7 +40,6 @@ import {
   type ForegroundPushMessage,
 } from '../../utils/firebaseMessaging';
 import {
-  getPortalSettings,
   getSystemUsers,
   getNotificationsForUser,
   getNotificationPreferences,
@@ -373,14 +372,12 @@ export const DashboardLayout: React.FC<{ children?: React.ReactNode }> = ({ chil
   const navItems = getNavItems(currentUser?.role);
 
   // Live Cross-Portal Enforcement: Maintenance Mode & Suspended Account checks
-  const portalSettings = getPortalSettings();
   const matchedLiveUser = currentUser?.email
     ? getSystemUsers().find((u) => u.email.toLowerCase() === currentUser.email.toLowerCase())
     : undefined;
   const isSuspendedSession = matchedLiveUser?.status === 'Suspended';
   const isBlockedByMaintenance =
-    (maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode) &&
-    currentUser?.role !== 'ADMIN';
+    maintenanceStatus.maintenanceMode && currentUser?.role !== 'ADMIN';
 
   useEffect(() => {
     const previouslyBlocked = wasMaintenanceLockedRef.current;

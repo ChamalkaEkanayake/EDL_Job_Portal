@@ -113,6 +113,7 @@ class MaintenanceServiceTest {
                 .requireJpCertificationNotice(true)
                 .automatedCandidateAlerts(true)
                 .maintenanceMode(false)
+                .maintenanceShowBanner(false)
                 .announcementBanner("")
                 .build();
     }
@@ -145,7 +146,8 @@ class MaintenanceServiceTest {
                         "2026-12-22T10:15:00Z",
                         "2026-12-22T10:45:00Z",
                         "PostgreSQL index maintenance",
-                        true
+                        true,
+                        false
                 ),
                 "Chamath Admin",
                 "ADMIN"
@@ -153,7 +155,12 @@ class MaintenanceServiceTest {
 
         assertThat(scheduled.state()).isEqualTo("SCHEDULED");
         assertThat(scheduled.scheduled()).isTrue();
+        assertThat(scheduled.showBanner()).isFalse();
         assertThat(scheduled.maintenanceMode()).isFalse();
+
+        MaintenanceStatusResponse bannerOn = service.updateBannerVisibility(true, "Chamath Admin", "ADMIN");
+        assertThat(bannerOn.showBanner()).isTrue();
+        assertThat(sideEffects.auditActions).contains("Enabled Maintenance Warning Banner|INFO");
         assertThat(scheduled.message()).isEqualTo("PostgreSQL index maintenance");
         assertThat(sideEffects.auditActions).contains("Scheduled System Maintenance|WARNING");
         assertThat(sideEffects.notifications).isNotEmpty();
@@ -197,7 +204,7 @@ class MaintenanceServiceTest {
         );
 
         MaintenanceStatusResponse locked = service.activateEmergencyMaintenance(
-                new ActivateMaintenanceRequest(null, "Emergency security patch", true),
+                new ActivateMaintenanceRequest(null, "Emergency security patch", true, true),
                 "System Admin",
                 "ADMIN"
         );
@@ -226,7 +233,7 @@ class MaintenanceServiceTest {
         );
 
         assertThatThrownBy(() -> service.scheduleMaintenance(
-                new ScheduleMaintenanceRequest("2026-12-22T10:00:05Z", null, "Too soon", false),
+                new ScheduleMaintenanceRequest("2026-12-22T10:00:05Z", null, "Too soon", false, false),
                 "Admin",
                 "ADMIN"
         )).isInstanceOf(ResponseStatusException.class)
@@ -234,7 +241,7 @@ class MaintenanceServiceTest {
                         .isEqualTo(HttpStatus.BAD_REQUEST));
 
         assertThatThrownBy(() -> service.scheduleMaintenance(
-                new ScheduleMaintenanceRequest("2026-12-22T10:30:00Z", "2026-12-22T10:20:00Z", "Bad end", false),
+                new ScheduleMaintenanceRequest("2026-12-22T10:30:00Z", "2026-12-22T10:20:00Z", "Bad end", false, false),
                 "Admin",
                 "ADMIN"
         )).isInstanceOf(ResponseStatusException.class)
@@ -253,7 +260,7 @@ class MaintenanceServiceTest {
                 clock
         );
         service.activateEmergencyMaintenance(
-                new ActivateMaintenanceRequest(null, "Down for upgrade", false),
+                new ActivateMaintenanceRequest(null, "Down for upgrade", false, false),
                 "Admin",
                 "ADMIN"
         );

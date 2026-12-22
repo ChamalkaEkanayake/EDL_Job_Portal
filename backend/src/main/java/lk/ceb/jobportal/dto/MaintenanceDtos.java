@@ -15,6 +15,7 @@ public final class MaintenanceDtos {
             String state,
             boolean maintenanceMode,
             boolean scheduled,
+            boolean showBanner,
             String message,
             String scheduledStartAt,
             String scheduledEndAt,
@@ -28,14 +29,21 @@ public final class MaintenanceDtos {
             String scheduledStartAt,
             String scheduledEndAt,
             String message,
-            Boolean notifyUsers
+            Boolean notifyUsers,
+            Boolean showBanner
     ) {
     }
 
     public record ActivateMaintenanceRequest(
             String scheduledEndAt,
             String message,
-            Boolean notifyUsers
+            Boolean notifyUsers,
+            Boolean showBanner
+    ) {
+    }
+
+    public record MaintenanceBannerRequest(
+            boolean showBanner
     ) {
     }
 }

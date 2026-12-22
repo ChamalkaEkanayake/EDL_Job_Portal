@@ -21,7 +21,7 @@ import { SeasonalGreetingPill } from '../../components/common/SeasonalOrnaments'
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { ThemeBanner } from '../../components/theme/ThemeBanner';
 import { ForgotPasswordModal } from '../../components/auth/ForgotPasswordModal';
-import { fetchPublicPortalSettings, getPortalSettings } from '../../utils/portalStorage';
+import { fetchPublicPortalSettings } from '../../utils/portalStorage';
 import type { UserRole } from '../../types';
 
 const TEST_ROLE_LOGINS: Array<{ role: UserRole; label: string; email: string }> = [
@@ -46,7 +46,6 @@ export const LoginPage: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [resetSuccessMsg, setResetSuccessMsg] = useState('');
   const [isForgotOpen, setIsForgotOpen] = useState(false);
-  const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
 
   const handleQuickFill = (accEmail: string) => {
     setUsernameOrEmail(accEmail);
@@ -55,7 +54,7 @@ export const LoginPage: React.FC = () => {
   };
 
   useEffect(() => {
-    void fetchPublicPortalSettings().then((s) => setPortalSettings(s));
+    void fetchPublicPortalSettings();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -196,7 +195,7 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
-            {(maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode) && (
+            {maintenanceStatus.maintenanceMode && (
               <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-1">
                 <p className="font-bold">{t('auth.maintenanceAlert')}</p>
                 {maintenanceStatus.message && (

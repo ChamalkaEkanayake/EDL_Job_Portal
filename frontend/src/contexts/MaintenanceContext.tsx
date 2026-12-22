@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { API_BASE_URL, apiClient } from '../utils/apiClient';
+import { syncMaintenanceModeCache } from '../utils/portalStorage';
 
 export type MaintenanceLifecycleState = 'ONLINE' | 'SCHEDULED' | 'MAINTENANCE';
 
@@ -7,6 +8,7 @@ export interface MaintenanceStatusState {
   state: MaintenanceLifecycleState;
   maintenanceMode: boolean;
   scheduled: boolean;
+  showBanner: boolean;
   message: string;
   scheduledStartAt: string | null;
   scheduledEndAt: string | null;
@@ -20,12 +22,14 @@ export interface ScheduleMaintenancePayload {
   scheduledEndAt?: string | null;
   message?: string;
   notifyUsers?: boolean;
+  showBanner?: boolean;
 }
 
 export interface ActivateMaintenancePayload {
   scheduledEndAt?: string | null;
   message?: string;
   notifyUsers?: boolean;
+  showBanner?: boolean;
 }
 
 export interface MaintenanceContextValue {
@@ -40,6 +44,7 @@ export interface MaintenanceContextValue {
     payload?: ActivateMaintenancePayload
   ) => Promise<MaintenanceStatusState>;
   endOrCancelMaintenance: () => Promise<MaintenanceStatusState>;
+  setMaintenanceBannerEnabled: (showBanner: boolean) => Promise<MaintenanceStatusState>;
 }
 
 export const MAINTENANCE_503_EVENT = 'edl-maintenance-503';
@@ -50,6 +55,7 @@ const DEFAULT_STATUS: MaintenanceStatusState = {
   state: 'ONLINE',
   maintenanceMode: false,
   scheduled: false,
+  showBanner: false,
   message: '',
   scheduledStartAt: null,
   scheduledEndAt: null,
@@ -78,6 +84,7 @@ function normalizeStatus(incoming: Partial<MaintenanceStatusState>): Maintenance
     state,
     maintenanceMode,
     scheduled,
+    showBanner: Boolean(incoming.showBanner),
     message: incoming.message || '',
     scheduledStartAt: incoming.scheduledStartAt || null,
     scheduledEndAt: incoming.scheduledEndAt || null,
@@ -131,6 +138,7 @@ export const MaintenanceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setNowTickMs(Date.now());
     setStatus(next);
     writeCachedStatus(next);
+    syncMaintenanceModeCache(next.maintenanceMode);
   }, []);
 
   const refreshMaintenance = useCallback(async () => {
@@ -212,16 +220,23 @@ export const MaintenanceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const onFocus = () => {
       if (!closed) void refreshMaintenance();
     };
+    const onVisibilityChange = () => {
+      if (!closed && document.visibilityState === 'visible') {
+        void refreshMaintenance();
+      }
+    };
     const on503 = () => {
       if (!closed) void refreshMaintenance();
     };
 
     window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener(MAINTENANCE_503_EVENT, on503);
 
     return () => {
       closed = true;
       window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener(MAINTENANCE_503_EVENT, on503);
       if (retryTimer) window.clearTimeout(retryTimer);
       if (source) {
@@ -273,6 +288,17 @@ export const MaintenanceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return normalizeStatus(res.data);
   }, [acceptStatus]);
 
+  const setMaintenanceBannerEnabled = useCallback(
+    async (showBanner: boolean) => {
+      const res = await apiClient.patch<MaintenanceStatusState>('/api/admin/maintenance/banner', {
+        showBanner,
+      });
+      acceptStatus(res.data);
+      return normalizeStatus(res.data);
+    },
+    [acceptStatus]
+  );
+
   const effectiveServerNowMs = nowTickMs + clockOffsetMs;
   const startMs = parseMs(status.scheduledStartAt);
   const endMs = parseMs(status.scheduledEndAt);
@@ -298,6 +324,7 @@ export const MaintenanceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       scheduleMaintenance,
       activateEmergencyMaintenance,
       endOrCancelMaintenance,
+      setMaintenanceBannerEnabled,
     }),
     [
       status,
@@ -309,6 +336,7 @@ export const MaintenanceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       scheduleMaintenance,
       activateEmergencyMaintenance,
       endOrCancelMaintenance,
+      setMaintenanceBannerEnabled,
     ]
   );
 

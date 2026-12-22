@@ -615,6 +615,20 @@ export function getPortalSettings(): PortalSettings {
   return portalState.portalSettings;
 }
 
+export function syncMaintenanceModeCache(maintenanceMode: boolean): void {
+  if (portalState.portalSettings.maintenanceMode === maintenanceMode) {
+    return;
+  }
+  portalState = {
+    ...portalState,
+    portalSettings: {
+      ...portalState.portalSettings,
+      maintenanceMode,
+    },
+  };
+  emit(PORTAL_DATA_SYNCED_EVENT);
+}
+
 export function savePortalSettings(settings: PortalSettings): void {
   portalState = { ...portalState, portalSettings: settings };
   emit(PORTAL_DATA_SYNCED_EVENT);
