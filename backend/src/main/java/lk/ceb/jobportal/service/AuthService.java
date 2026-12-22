@@ -306,6 +306,19 @@ public class AuthService {
                         "No EDL Job Portal account was found for that email address."
                 ));
 
+        return dispatchPasswordResetOtpForUser(user);
+    }
+
+    @Transactional
+    public SendPasswordResetOtpResponse dispatchAdminPasswordResetOtp(UserEntity targetUser) {
+        if (targetUser == null || targetUser.getEmail() == null || targetUser.getEmail().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Target user does not have a valid email address.");
+        }
+        return dispatchPasswordResetOtpForUser(targetUser);
+    }
+
+    private SendPasswordResetOtpResponse dispatchPasswordResetOtpForUser(UserEntity user) {
+        String cleanEmail = user.getEmail().trim().toLowerCase();
         if ("Suspended".equalsIgnoreCase(user.getStatus())) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,

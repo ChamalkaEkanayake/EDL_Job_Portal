@@ -197,5 +197,19 @@ class AuthServicePasswordResetTest {
         assertThat(otpStore.get()).isNull();
         assertThat(audits).hasSize(1);
         assertThat(audits.get(0).getAction()).isEqualTo("Reset Password via Email OTP");
+
+        SendPasswordResetOtpResponse adminRes = authService.dispatchAdminPasswordResetOtp(storedUser.get());
+        assertThat(adminRes.email()).isEqualTo("kasun@example.com");
+        assertThat(mailSender.sent).hasSize(2);
+
+        UserEntity suspended = UserEntity.builder()
+                .id(11L)
+                .name("Suspended User")
+                .email("suspended@example.com")
+                .status("Suspended")
+                .build();
+        assertThatThrownBy(() -> authService.dispatchAdminPasswordResetOtp(suspended))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
     }
 }

@@ -1632,6 +1632,21 @@ function buildApplicationDocumentUrl(
   throw new Error('Document reference missing.');
 }
 
+export async function sendAdminUserPasswordReset(userId: string): Promise<{
+  email: string;
+  expiresInSeconds: number;
+  resendCooldownSeconds: number;
+  message: string;
+}> {
+  const res = await apiClient.post<{
+    email: string;
+    expiresInSeconds: number;
+    resendCooldownSeconds: number;
+    message: string;
+  }>(`/api/admin/users/${encodeURIComponent(userId)}/send-password-reset`);
+  return res.data;
+}
+
 export async function fetchApplicationDocumentBlob(
   appId: string,
   options: { docId?: string; fileName?: string }

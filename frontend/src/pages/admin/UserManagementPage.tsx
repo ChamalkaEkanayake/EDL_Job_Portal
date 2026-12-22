@@ -15,6 +15,7 @@ import {
   Ban,
   Check,
   Lock,
+  Loader2,
 } from 'lucide-react';
 import { type SystemUser } from '../../data/mockRecruitmentData';
 import {
@@ -22,6 +23,7 @@ import {
   saveSystemUsers,
   getDepartments,
   appendAuditLog,
+  sendAdminUserPasswordReset,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -103,6 +105,7 @@ export const UserManagementPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('ALL');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
+  const [sendingResetUserId, setSendingResetUserId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Add Staff / Board Modal
@@ -182,6 +185,27 @@ export const UserManagementPage: React.FC = () => {
       return matchesSearch && matchesRole && matchesStatus;
     });
   }, [users, searchQuery, roleFilter, statusFilter]);
+
+  const handleSendPasswordReset = async (targetUser: SystemUser) => {
+    if (sendingResetUserId) return;
+    if (targetUser.status === 'Suspended') {
+      showToast('Cannot send password reset to a suspended account.', 'error');
+      return;
+    }
+
+    setSendingResetUserId(targetUser.id);
+    try {
+      const res = await sendAdminUserPasswordReset(targetUser.id);
+      showToast(res.message || t('admin.users.resetSentToast', { email: targetUser.email }));
+    } catch (err: unknown) {
+      const errMsg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to dispatch password reset email. Check Gmail SMTP configuration.';
+      showToast(errMsg, 'error');
+    } finally {
+      setSendingResetUserId(null);
+    }
+  };
 
   const handleOpenAdd = () => {
     setAddForm({
@@ -617,15 +641,16 @@ export const UserManagementPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() =>
-                              showToast(
-                                t('admin.users.resetSentToast', { email: user.email })
-                              )
-                            }
-                            className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-indigo-700 hover:border-indigo-200 transition cursor-pointer"
+                            disabled={sendingResetUserId === user.id}
+                            onClick={() => void handleSendPasswordReset(user)}
+                            className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-indigo-700 hover:border-indigo-200 transition cursor-pointer disabled:opacity-50"
                             title={t('admin.users.tipReset')}
                           >
-                            <KeyRound className="w-3.5 h-3.5" />
+                            {sendingResetUserId === user.id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                            ) : (
+                              <KeyRound className="w-3.5 h-3.5" />
+                            )}
                           </button>
                           <button
                             type="button"
