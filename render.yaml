@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: edl-job-portal-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: APP_CORS_ALLOWED_ORIGINS
+        value: http://localhost:5173,https://*.vercel.app
+      - key: B2_ENABLED
+        value: "true"
+      - key: B2_ENDPOINT
+        value: https://s3.eu-central-003.backblazeb2.com
+      - key: B2_REGION
+        value: eu-central-003
+      - key: B2_BUCKET
+        value: edl-job-portal-docs-2026
+      - key: B2_KEY_ID
+        sync: false
+      - key: B2_APPLICATION_KEY
+        sync: false
+      - key: MAIL_ENABLED
+        value: "true"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: MAIL_SENDER_NAME
+        value: EDL Job Portal
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: FIREBASE_ENABLED
+        value: "true"
+      - key: FIREBASE_CREDENTIALS_JSON
+        sync: false
