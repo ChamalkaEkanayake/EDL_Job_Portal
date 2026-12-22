@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Users,
@@ -15,6 +15,8 @@ import {
   FileText,
   X,
   Server,
+  Info,
+  Loader2,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -39,10 +41,14 @@ import {
   getHrVacancies,
   getHrApplications,
   appendAuditLog,
+  fetchAuditApplicantLocation,
+  type AuditApplicantLocationDto,
 } from '../../utils/portalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translateRoleLabel, translateSeverity } from '../../i18n/helpers';
+import { TablePagination } from '../../components/common/TablePagination';
+import { AuditApplicantLocationMap } from '../../components/admin/AuditApplicantLocationMap';
 import type { UserRole } from '../../types';
 
 const ROLE_BADGE_CLASS: Record<UserRole, string> = {
@@ -70,8 +76,42 @@ export const AdminDashboard: React.FC = () => {
   const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | AuditCategory>('ALL');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
+  const [applicantLocation, setApplicantLocation] = useState<AuditApplicantLocationDto | null>(null);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
+  const activeInspectLogIdRef = useRef<string | null>(null);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
+
+  const handleInspectLog = async (log: AuditLogEntry) => {
+    activeInspectLogIdRef.current = log.id;
+    setSelectedLog(log);
+    setApplicantLocation(null);
+    setIsLoadingLocation(true);
+
+    try {
+      const loc = await fetchAuditApplicantLocation(log.id);
+      if (activeInspectLogIdRef.current === log.id) {
+        setApplicantLocation(loc.hasLocation ? loc : null);
+      }
+    } catch {
+      if (activeInspectLogIdRef.current === log.id) {
+        setApplicantLocation(null);
+      }
+    } finally {
+      if (activeInspectLogIdRef.current === log.id) {
+        setIsLoadingLocation(false);
+      }
+    }
+  };
+
+  const handleCloseInspect = () => {
+    activeInspectLogIdRef.current = null;
+    setSelectedLog(null);
+    setApplicantLocation(null);
+    setIsLoadingLocation(false);
+  };
 
   const systemUsers = useMemo(() => getSystemUsers(), []);
   const departments = useMemo(() => getDepartments(), []);
@@ -159,6 +199,13 @@ export const AdminDashboard: React.FC = () => {
       return matchesSearch && matchesCat;
     });
   }, [auditLogs, searchQuery, selectedCategory]);
+
+  const totalAuditPages = Math.max(1, Math.ceil(filteredLogs.length / rowsPerPage));
+  const safeAuditPage = Math.min(currentPage, totalAuditPages);
+  const paginatedLogs = useMemo(() => {
+    const startIdx = (safeAuditPage - 1) * rowsPerPage;
+    return filteredLogs.slice(startIdx, startIdx + rowsPerPage);
+  }, [filteredLogs, safeAuditPage, rowsPerPage]);
 
   const handleExportCsv = () => {
     const headers = ['ID', 'Timestamp', 'Actor', 'Role', 'Category', 'Severity', 'Action', 'Target', 'IP'];
@@ -485,7 +532,10 @@ export const AdminDashboard: React.FC = () => {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder={t('admin.dash.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white text-slate-800"
             />
@@ -498,7 +548,10 @@ export const AdminDashboard: React.FC = () => {
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setSelectedCategory(cat)}
+                  onClick={() => {
+                    setSelectedCategory(cat);
+                    setCurrentPage(1);
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                     isActive
                       ? 'bg-slate-900 text-white shadow-2xs'
@@ -523,22 +576,23 @@ export const AdminDashboard: React.FC = () => {
                 <th className="py-3 px-4 font-bold">{t('admin.dash.colCategory')}</th>
                 <th className="py-3 px-4 font-bold">{t('admin.dash.colSeverity')}</th>
                 <th className="py-3 px-4 font-bold text-right">{t('admin.dash.colIp')}</th>
+                <th className="py-3 px-4 font-bold text-right">Info</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredLogs.length === 0 ? (
+              {paginatedLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
+                  <td colSpan={7} className="py-8 text-center text-slate-500">
                     {t('admin.dash.emptyAudit')}
                   </td>
                 </tr>
               ) : (
-                filteredLogs.map((log) => {
+                paginatedLogs.map((log) => {
                   const sev = SEVERITY_BADGE[log.severity];
                   return (
                     <tr
                       key={log.id}
-                      onClick={() => setSelectedLog(log)}
+                      onClick={() => void handleInspectLog(log)}
                       className="hover:bg-sky-50/40 transition cursor-pointer"
                     >
                       <td className="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
@@ -576,6 +630,20 @@ export const AdminDashboard: React.FC = () => {
                       <td className="py-3 px-4 text-right font-mono text-[11px] text-slate-500 whitespace-nowrap">
                         {log.ipAddress}
                       </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleInspectLog(log);
+                          }}
+                          title="Inspect audit details & applicant location"
+                          aria-label={`Inspect audit entry ${log.id}`}
+                          className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-sky-700 hover:border-sky-300 hover:bg-sky-50 transition cursor-pointer"
+                        >
+                          <Info className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
                     </tr>
                   );
                 })
@@ -583,12 +651,23 @@ export const AdminDashboard: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <TablePagination
+          totalItems={filteredLogs.length}
+          currentPage={safeAuditPage}
+          rowsPerPage={rowsPerPage}
+          onPageChange={setCurrentPage}
+          onRowsPerPageChange={(nextRows) => {
+            setRowsPerPage(nextRows);
+            setCurrentPage(1);
+          }}
+        />
       </div>
 
       {/* Audit Event Inspector Modal */}
       {selectedLog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
             <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
               <div>
                 <div className="flex items-center gap-2">
@@ -610,7 +689,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedLog(null)}
+                onClick={handleCloseInspect}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -643,10 +722,21 @@ export const AdminDashboard: React.FC = () => {
               {selectedLog.details}
             </div>
 
+            {isLoadingLocation && (
+              <div className="flex items-center gap-2 text-[11px] text-slate-500 px-1">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600" />
+                <span>Checking applicant map location...</span>
+              </div>
+            )}
+
+            {!isLoadingLocation && applicantLocation?.hasLocation && (
+              <AuditApplicantLocationMap location={applicantLocation} />
+            )}
+
             <div className="pt-2 flex justify-end">
               <button
                 type="button"
-                onClick={() => setSelectedLog(null)}
+                onClick={handleCloseInspect}
                 className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
               >
                 {t('common.close')}

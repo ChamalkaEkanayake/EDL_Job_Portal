@@ -18,17 +18,37 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
 public class AdminController {
 
+    private static final Pattern APP_REF_PATTERN = Pattern.compile("(EDL-\\d{4}-\\d+)");
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
+
+    public record ApplicantLocationResponse(
+            boolean hasLocation,
+            String applicantName,
+            String applicantEmail,
+            Double latitude,
+            Double longitude,
+            String address,
+            String district,
+            String province
+    ) {
+    }
+
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final PortalSettingsRepository portalSettingsRepository;
     private final NotificationTemplateRepository templateRepository;
     private final AuditLogRepository auditLogRepository;
+    private final CandidateProfileRepository candidateProfileRepository;
+    private final ApplicationRepository applicationRepository;
     private final PasswordEncoder passwordEncoder;
     private final PortalMapperService mapper;
     private final AuthService authService;
@@ -298,6 +318,90 @@ public class AdminController {
                 .details(req.details())
                 .build());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toAuditLogDto(saved));
+    }
+
+    @GetMapping("/audit-logs/{id}/applicant-location")
+    @Transactional(readOnly = true)
+    public ResponseEntity<ApplicantLocationResponse> getAuditApplicantLocation(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        requireAdmin(authentication);
+        AuditLogEntity auditLog = auditLogRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Audit log entry not found"));
+
+        Optional<UserEntity> applicantOpt = resolveApplicantForAuditLog(auditLog);
+        if (applicantOpt.isEmpty() || applicantOpt.get().getRole() != UserRole.APPLICANT) {
+            return ResponseEntity.ok(new ApplicantLocationResponse(false, null, null, null, null, null, null, null));
+        }
+
+        UserEntity applicant = applicantOpt.get();
+        Optional<CandidateProfileEntity> profileOpt = candidateProfileRepository.findByUserId(applicant.getId());
+        if (profileOpt.isEmpty()) {
+            return ResponseEntity.ok(new ApplicantLocationResponse(false, null, null, null, null, null, null, null));
+        }
+
+        CandidateProfileEntity profile = profileOpt.get();
+        if (profile.getLatitude() == null || profile.getLongitude() == null) {
+            return ResponseEntity.ok(new ApplicantLocationResponse(false, null, null, null, null, null, null, null));
+        }
+
+        return ResponseEntity.ok(new ApplicantLocationResponse(
+                true,
+                applicant.getName(),
+                applicant.getEmail(),
+                profile.getLatitude(),
+                profile.getLongitude(),
+                profile.getAddress(),
+                profile.getDistrict(),
+                profile.getProvince()
+        ));
+    }
+
+    private Optional<UserEntity> resolveApplicantForAuditLog(AuditLogEntity log) {
+        if (log.getTarget() != null) {
+            Matcher refMatcher = APP_REF_PATTERN.matcher(log.getTarget());
+            if (refMatcher.find()) {
+                Optional<ApplicationEntity> appOpt =
+                        applicationRepository.findFirstByReferenceNoIgnoreCase(refMatcher.group(1));
+                if (appOpt.isPresent()) {
+                    ApplicationEntity app = appOpt.get();
+                    if (app.getApplicantUser() != null) {
+                        return Optional.of(app.getApplicantUser());
+                    }
+                    if (app.getCandidateEmail() != null) {
+                        return userRepository.findByEmailIgnoreCase(app.getCandidateEmail());
+                    }
+                }
+            }
+
+            Matcher targetEmailMatcher = EMAIL_PATTERN.matcher(log.getTarget());
+            if (targetEmailMatcher.find()) {
+                Optional<UserEntity> byTargetEmail =
+                        userRepository.findByEmailIgnoreCase(targetEmailMatcher.group());
+                if (byTargetEmail.isPresent()) {
+                    return byTargetEmail;
+                }
+            }
+        }
+
+        if ("APPLICANT".equalsIgnoreCase(log.getActorRole())) {
+            if (log.getDetails() != null) {
+                Matcher detailsEmailMatcher = EMAIL_PATTERN.matcher(log.getDetails());
+                if (detailsEmailMatcher.find()) {
+                    Optional<UserEntity> byDetailsEmail =
+                            userRepository.findByEmailIgnoreCase(detailsEmailMatcher.group());
+                    if (byDetailsEmail.isPresent()) {
+                        return byDetailsEmail;
+                    }
+                }
+            }
+            if (log.getActorName() != null && !log.getActorName().isBlank()) {
+                return userRepository.findFirstByNameIgnoreCase(log.getActorName().trim());
+            }
+        }
+
+        return Optional.empty();
     }
 
     private UserEntity requireAdmin(Authentication auth) {
