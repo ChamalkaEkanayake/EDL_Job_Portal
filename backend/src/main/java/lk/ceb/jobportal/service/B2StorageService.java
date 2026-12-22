@@ -232,6 +232,46 @@ public class B2StorageService {
         return "application/octet-stream";
     }
 
+    public static String userFolderName(Long userId, String fullName) {
+        String safeName = (fullName == null ? "" : fullName.trim())
+                .replaceAll("\\s+", "_")
+                .replaceAll("[^A-Za-z0-9_-]", "_")
+                .replaceAll("_+", "_")
+                .replaceAll("^_+|_+$", "");
+        if (safeName.isBlank()) {
+            safeName = "Applicant";
+        }
+        if (safeName.length() > 50) {
+            safeName = safeName.substring(0, 50).replaceAll("_+$", "");
+        }
+        return safeName + "_ID-" + userId;
+    }
+
+    public static String vaultFolder(Long userId, String fullName, String slotKey) {
+        String cleanSlot = slotKey == null || slotKey.isBlank() ? "doc" : slotKey.trim().toLowerCase(Locale.ROOT);
+        return "vault/" + userFolderName(userId, fullName) + "/" + cleanSlot;
+    }
+
+    public static String applicationFolder(Long userId, String fullName) {
+        return "applications/" + userFolderName(userId, fullName);
+    }
+
+    public static String applicationFolder(Long userId, String fullName, Long appId) {
+        return applicationFolder(userId, fullName) + "/app-" + appId;
+    }
+
+    public static boolean isOwnedByUser(String objectKey, Long userId) {
+        if (objectKey == null || userId == null) return false;
+        String trimmed = objectKey.trim();
+        return trimmed.matches("^(applications|vault)/([A-Za-z0-9_-]+_ID-" + userId + "|user-" + userId + ")/.*");
+    }
+
+    public static boolean isApplicationExclusivePathForUser(String objectKey, Long userId) {
+        if (objectKey == null || userId == null) return false;
+        String trimmed = objectKey.trim();
+        return trimmed.matches("^applications/([A-Za-z0-9_-]+_ID-" + userId + "|user-" + userId + ")/.*");
+    }
+
     public static ResponseEntity<byte[]> buildHttpResponse(
             DownloadedObject obj,
             String filename,

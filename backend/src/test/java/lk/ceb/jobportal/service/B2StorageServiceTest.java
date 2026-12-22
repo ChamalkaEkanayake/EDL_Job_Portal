@@ -80,4 +80,18 @@ class B2StorageServiceTest {
         assertThat(B2StorageService.formatFileSize(1536)).isEqualTo("2 KB");
         assertThat(B2StorageService.formatFileSize(2 * 1024 * 1024)).isEqualTo("2.0 MB");
     }
+
+    @Test
+    void buildsUniqueNamedUserFoldersAndValidatesOwnership() {
+        assertThat(B2StorageService.vaultFolder(10L, "Chamalka Ekanayake", "CV"))
+                .isEqualTo("vault/Chamalka_Ekanayake_ID-10/cv");
+        assertThat(B2StorageService.applicationFolder(10L, "Chamalka Ekanayake", 25L))
+                .isEqualTo("applications/Chamalka_Ekanayake_ID-10/app-25");
+
+        assertThat(B2StorageService.isOwnedByUser("vault/Chamalka_Ekanayake_ID-10/cv/a.pdf", 10L)).isTrue();
+        assertThat(B2StorageService.isOwnedByUser("vault/user-10/cv/a.pdf", 10L)).isTrue();
+        assertThat(B2StorageService.isOwnedByUser("vault/Chamalka_Ekanayake_ID-10/cv/a.pdf", 1L)).isFalse();
+        assertThat(B2StorageService.isApplicationExclusivePathForUser("applications/Chamalka_Ekanayake_ID-10/app-25/f.pdf", 10L)).isTrue();
+        assertThat(B2StorageService.isApplicationExclusivePathForUser("vault/Chamalka_Ekanayake_ID-10/cv/f.pdf", 10L)).isFalse();
+    }
 }

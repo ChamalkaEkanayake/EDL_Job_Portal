@@ -205,7 +205,7 @@ public class ApplicationController {
             Authentication authentication
     ) {
         UserEntity user = requireUser(authentication);
-        String folder = "applications/user-" + user.getId();
+        String folder = B2StorageService.applicationFolder(user.getId(), user.getName());
         B2StorageService.StoredObjectInfo stored = b2StorageService.uploadFile(folder, file);
         return ResponseEntity.ok(new UploadedFileResponse(
                 stored.originalFilename(),
@@ -231,7 +231,7 @@ public class ApplicationController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not your application");
         }
 
-        String folder = "applications/user-" + user.getId() + "/app-" + app.getId();
+        String folder = B2StorageService.applicationFolder(user.getId(), user.getName(), app.getId());
         B2StorageService.StoredObjectInfo stored = b2StorageService.uploadFile(folder, file);
 
         return applyResubmission(
@@ -393,10 +393,9 @@ public class ApplicationController {
 
         String ref = app.getReferenceNo();
         String title = app.getVacancy().getTitle();
-        String appFolderPrefix = "applications/user-" + user.getId() + "/";
         List<String> keysToDelete = app.getDocuments().stream()
                 .map(ApplicationDocumentEntity::getStoredPath)
-                .filter(p -> p != null && p.startsWith(appFolderPrefix))
+                .filter(p -> B2StorageService.isApplicationExclusivePathForUser(p, user.getId()))
                 .toList();
 
         applicationRepository.delete(app);
@@ -679,8 +678,7 @@ public class ApplicationController {
     ) {
         if (requestedPath != null && !requestedPath.isBlank()) {
             String trimmed = requestedPath.trim();
-            if (trimmed.startsWith("applications/user-" + userId + "/")
-                    || trimmed.startsWith("vault/user-" + userId + "/")) {
+            if (B2StorageService.isOwnedByUser(trimmed, userId)) {
                 return trimmed;
             }
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid document storage reference.");
