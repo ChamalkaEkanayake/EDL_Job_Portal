@@ -142,7 +142,7 @@ function formatReadableAddress(addr?: NominatimAddress, displayName?: string): s
   return displayName ? displayName.split(',').slice(0, 3).join(', ').trim() : '';
 }
 
-function createPinIcon(): L.DivIcon {
+export function createPinIcon(): L.DivIcon {
   return L.divIcon({
     className: 'edl-map-pin-icon',
     html: `

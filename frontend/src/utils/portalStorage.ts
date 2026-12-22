@@ -1647,6 +1647,29 @@ export async function sendAdminUserPasswordReset(userId: string): Promise<{
   return res.data;
 }
 
+export interface AuditApplicantLocationDto {
+  hasLocation: boolean;
+  applicantName?: string | null;
+  applicantEmail?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  address?: string | null;
+  district?: string | null;
+  province?: string | null;
+}
+
+export async function fetchAuditApplicantLocation(
+  auditLogId: string
+): Promise<AuditApplicantLocationDto> {
+  if (!/^\d+$/.test(auditLogId)) {
+    return { hasLocation: false };
+  }
+  const res = await apiClient.get<AuditApplicantLocationDto>(
+    `/api/admin/audit-logs/${encodeURIComponent(auditLogId)}/applicant-location`
+  );
+  return res.data;
+}
+
 export async function fetchApplicationDocumentBlob(
   appId: string,
   options: { docId?: string; fileName?: string }
