@@ -1,8 +1,10 @@
 package lk.ceb.jobportal.controller;
 
+import lk.ceb.jobportal.dto.AuthDtos.SendPasswordResetOtpResponse;
 import lk.ceb.jobportal.dto.PortalDtos.*;
 import lk.ceb.jobportal.entity.*;
 import lk.ceb.jobportal.repository.*;
+import lk.ceb.jobportal.service.AuthService;
 import lk.ceb.jobportal.service.PortalMapperService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -29,6 +31,7 @@ public class AdminController {
     private final AuditLogRepository auditLogRepository;
     private final PasswordEncoder passwordEncoder;
     private final PortalMapperService mapper;
+    private final AuthService authService;
 
     @GetMapping("/users")
     public ResponseEntity<List<SystemUserDto>> users() {
@@ -104,6 +107,31 @@ public class AdminController {
         );
 
         return ResponseEntity.ok(mapper.toSystemUserDto(saved));
+    }
+
+    @PostMapping("/users/{id}/send-password-reset")
+    @Transactional
+    public ResponseEntity<SendPasswordResetOtpResponse> sendUserPasswordReset(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        UserEntity actor = requireAdmin(authentication);
+        UserEntity target = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        SendPasswordResetOtpResponse response = authService.dispatchAdminPasswordResetOtp(target);
+
+        mapper.appendAudit(
+                actor.getName(),
+                actor.getRole().name(),
+                "Sent Password Reset Code",
+                target.getEmail(),
+                "SECURITY",
+                "INFO",
+                "Administrator dispatched a 6-digit password reset OTP via email."
+        );
+
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/departments")
