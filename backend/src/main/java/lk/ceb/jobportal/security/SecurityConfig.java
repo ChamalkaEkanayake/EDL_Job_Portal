@@ -3,6 +3,7 @@ package lk.ceb.jobportal.security;
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -30,6 +31,7 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
+    private final MaintenanceModeFilter maintenanceModeFilter;
 
     @Value("${app.cors.allowed-origins}")
     private String allowedOrigins;
@@ -53,13 +55,23 @@ public class SecurityConfig {
                                 "/api/push/**",
                                 "/error"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/vacancies", "/api/vacancies/published", "/api/portal/settings", "/api/public/**", "/api/theme", "/api/theme/events", "/api/branding", "/api/branding/events").permitAll()
-                        .requestMatchers("/api/admin/theme", "/api/admin/theme/**", "/api/admin/branding", "/api/admin/branding/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/vacancies", "/api/vacancies/published", "/api/portal/settings", "/api/public/**", "/api/theme", "/api/theme/events", "/api/branding", "/api/branding/events", "/api/maintenance", "/api/maintenance/events").permitAll()
+                        .requestMatchers("/api/admin/theme", "/api/admin/theme/**", "/api/admin/branding", "/api/admin/branding/**", "/api/admin/maintenance/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(maintenanceModeFilter, JwtAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    @Bean
+    public FilterRegistrationBean<MaintenanceModeFilter> maintenanceFilterRegistration(
+            MaintenanceModeFilter filter
+    ) {
+        FilterRegistrationBean<MaintenanceModeFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean

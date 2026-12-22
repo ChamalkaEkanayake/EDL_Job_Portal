@@ -24,3 +24,18 @@ apiClient.interceptors.request.use((config) => {
   }
   return config;
 });
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 503 &&
+      (error.response.data as { code?: string } | undefined)?.code === 'MAINTENANCE_MODE' &&
+      typeof window !== 'undefined'
+    ) {
+      window.dispatchEvent(new CustomEvent('edl-maintenance-503'));
+    }
+    return Promise.reject(error);
+  }
+);

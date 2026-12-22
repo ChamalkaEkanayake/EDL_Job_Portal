@@ -4,6 +4,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { SeasonalBrandingProvider } from './contexts/SeasonalBrandingContext';
+import { MaintenanceProvider } from './contexts/MaintenanceContext';
 import { ThemeEffectsOverlay } from './components/theme/ThemeEffectsOverlay';
 import { LoginPage } from './pages/public/LoginPage';
 import { RegisterPage } from './pages/public/RegisterPage';
@@ -37,8 +38,9 @@ function App() {
   return (
     <ThemeProvider>
       <SeasonalBrandingProvider>
-        <LanguageProvider>
-        <AuthProvider>
+        <MaintenanceProvider>
+          <LanguageProvider>
+            <AuthProvider>
           <ThemeEffectsOverlay />
           <Router>
           <Routes>
@@ -103,8 +105,9 @@ function App() {
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
         </Router>
-      </AuthProvider>
-    </LanguageProvider>
+            </AuthProvider>
+          </LanguageProvider>
+        </MaintenanceProvider>
       </SeasonalBrandingProvider>
     </ThemeProvider>
   );

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Building2,
   Plus,
@@ -24,6 +25,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { SeasonalBrandingPanel } from '../../components/admin/SeasonalBrandingPanel';
+import { useMaintenance } from '../../contexts/useMaintenance';
 import {
   DEFAULT_NOTIFICATION_TEMPLATES,
   type DepartmentItem,
@@ -75,6 +77,7 @@ function renderPreviewText(text: string): string {
 export const DepartmentSettingsPage: React.FC = () => {
   const { currentUser } = useAuth();
   const { t } = useLanguage();
+  const { status: maintenanceStatus, refreshMaintenance } = useMaintenance();
   const [departments, setDepartments] = useState<DepartmentItem[]>(() => getDepartments());
   const [portalSettings, setPortalSettings] = useState<PortalSettings>(() => getPortalSettings());
   const [templates, setTemplates] = useState<NotificationTemplate[]>(() =>
@@ -293,6 +296,9 @@ export const DepartmentSettingsPage: React.FC = () => {
   const handleSavePortalSettings = (e: React.FormEvent) => {
     e.preventDefault();
     savePortalSettings(portalSettings);
+    window.setTimeout(() => {
+      void refreshMaintenance();
+    }, 350);
     appendAuditLog({
       actorName: currentUser?.name || 'System Admin',
       actorRole: currentUser?.role || 'ADMIN',
@@ -714,12 +720,29 @@ export const DepartmentSettingsPage: React.FC = () => {
               {t('admin.settings.configSubtitle')}
             </p>
           </div>
-          {portalSettings.maintenanceMode && (
+          {(maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode) ? (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 self-start sm:self-auto">
               <AlertTriangle className="w-3.5 h-3.5" />
               {t('admin.settings.maintenanceBadge')}
             </span>
-          )}
+          ) : maintenanceStatus.state === 'SCHEDULED' ? (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              Scheduled Maintenance Pending
+            </span>
+          ) : null}
+        </div>
+
+        <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-sky-900">
+          <span>
+            Need scheduled downtime with a live portal countdown warning and automatic recovery?
+          </span>
+          <Link
+            to="/admin/dashboard"
+            className="font-bold text-sky-700 hover:text-sky-800 underline shrink-0"
+          >
+            Open Maintenance Scheduler &rarr;
+          </Link>
         </div>
 
         {/* Core Policy Fields */}

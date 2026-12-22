@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { formatMaintenanceCountdown, useMaintenance } from '../../contexts/useMaintenance';
 import { translateRoleLabel } from '../../i18n/helpers';
 import { EdlJobPortalLogo } from '../../components/common/EdlJobPortalLogo';
+import { MaintenanceCountdownBanner } from '../../components/common/MaintenanceUI';
 import { SeasonalGreetingPill } from '../../components/common/SeasonalOrnaments';
 import { LanguageSelector } from '../../components/common/LanguageSelector';
 import { ThemeBanner } from '../../components/theme/ThemeBanner';
@@ -34,6 +36,7 @@ export const LoginPage: React.FC = () => {
   const location = useLocation();
   const { login } = useAuth();
   const { t } = useLanguage();
+  const { status: maintenanceStatus, remainingToEndMs } = useMaintenance();
   const accountDeleted = Boolean((location.state as { accountDeleted?: boolean } | null)?.accountDeleted);
 
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
@@ -122,6 +125,7 @@ export const LoginPage: React.FC = () => {
         </div>
       </header>
 
+      <MaintenanceCountdownBanner />
       <ThemeBanner />
 
       {/* Main Login Body: 2-Column Presentation + Form Layout */}
@@ -192,9 +196,17 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
-            {portalSettings.maintenanceMode && (
-              <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
-                <strong>{t('auth.maintenanceAlert')}</strong>
+            {(maintenanceStatus.maintenanceMode || portalSettings.maintenanceMode) && (
+              <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs space-y-1">
+                <p className="font-bold">{t('auth.maintenanceAlert')}</p>
+                {maintenanceStatus.message && (
+                  <p className="text-amber-900 leading-relaxed">{maintenanceStatus.message}</p>
+                )}
+                {maintenanceStatus.scheduledEndAt && remainingToEndMs !== null && (
+                  <p className="font-mono font-semibold text-amber-800">
+                    Estimated recovery in {formatMaintenanceCountdown(remainingToEndMs)}
+                  </p>
+                )}
               </div>
             )}
 
