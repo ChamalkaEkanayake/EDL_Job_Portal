@@ -234,7 +234,7 @@ public class ProfileController {
         CandidateVaultDocumentEntity targetDoc = findVaultDoc(profile, docId);
 
         String previousPath = targetDoc.getStoredPath();
-        String folder = "vault/user-" + user.getId() + "/" + targetDoc.getSlotKey().toLowerCase();
+        String folder = B2StorageService.vaultFolder(user.getId(), user.getName(), targetDoc.getSlotKey());
         B2StorageService.StoredObjectInfo stored = b2StorageService.uploadFile(folder, file);
 
         targetDoc.setFileName(stored.originalFilename());
