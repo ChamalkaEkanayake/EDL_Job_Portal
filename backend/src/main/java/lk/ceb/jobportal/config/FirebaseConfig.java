@@ -8,8 +8,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,6 +26,9 @@ public class FirebaseConfig {
     @Value("${app.firebase.credentials-path:./firebase-service-account.json}")
     private String credentialsPath;
 
+    @Value("${app.firebase.credentials-json:}")
+    private String credentialsJson;
+
     @PostConstruct
     public void initFirebase() {
         if (!firebaseEnabled) {
@@ -33,6 +38,22 @@ public class FirebaseConfig {
 
         if (!FirebaseApp.getApps().isEmpty()) {
             return;
+        }
+
+        if (credentialsJson != null && !credentialsJson.isBlank()) {
+            try (InputStream serviceAccount = new ByteArrayInputStream(
+                    credentialsJson.trim().getBytes(StandardCharsets.UTF_8)
+            )) {
+                FirebaseOptions options = FirebaseOptions.builder()
+                        .setCredentials(GoogleCredentials.fromStream(serviceAccount))
+                        .build();
+                FirebaseApp.initializeApp(options);
+                log.info("Firebase Admin SDK initialized successfully from FIREBASE_CREDENTIALS_JSON.");
+                return;
+            } catch (IOException ex) {
+                log.error("Failed to initialize Firebase Admin SDK from FIREBASE_CREDENTIALS_JSON: {}", ex.getMessage());
+                return;
+            }
         }
 
         Path resolvedPath = resolveCredentialsPath();
