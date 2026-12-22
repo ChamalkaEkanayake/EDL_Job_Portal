@@ -7,8 +7,8 @@ A modern, full-stack web-based recruitment and job management platform for **Ele
 ## Key Features & Role Portals
 
 ### 1. Public Authentication & Route Guard (`/login`, `/register`)
-- **Live JWT Portal Login (`LoginPage.tsx`):** Authenticates directly against PostgreSQL (`/api/auth/login`) with BCrypt verification, role-based landing page redirection, suspended-account blocking, and live Maintenance Mode checks (`/api/portal/settings`).
-- **Applicant Self-Registration with 6-Digit Email OTP Verification (`RegisterPage.tsx`):** Two-step registration flow that sends a BCrypt-hashed **6-digit OTP code** via Gmail SMTP (`/api/auth/send-registration-otp` → `/api/auth/verify-registration-otp` with 10-minute expiry, 30-second resend cooldown, and 5-attempt limit) before unlocking profile details (`/api/auth/register`), initializes `candidate_profiles` & Document Vault slots in PostgreSQL, and enforces Admin registration toggles.
+- **Live JWT Portal Login (`LoginPage.tsx`):** Authenticates directly against PostgreSQL (`/api/auth/login`) with BCrypt verification, role-based landing page redirection, suspended-account blocking, **Forgot Password 6-Digit Email OTP Recovery (`ForgotPasswordModal.tsx` → `/api/auth/forgot-password/**`)**, and live real-time Maintenance Mode status & recovery countdown (`/api/maintenance`, `/api/maintenance/events`).
+- **Applicant Self-Registration with 6-Digit Email OTP Verification (`RegisterPage.tsx`):** Two-step registration flow that sends a BCrypt-hashed **6-digit OTP code** via Gmail SMTP (`/api/auth/send-registration-otp` → `/api/auth/verify-registration-otp` with 10-minute expiry, 30-second resend cooldown, and 5-attempt limit) before unlocking profile details (`/api/auth/register`), initializes `candidate_profiles` & Document Vault slots in PostgreSQL, and enforces Admin registration & maintenance toggles.
 - **Role-Based Route Protection (`ProtectedRoute.tsx`):** Guards `/applicant/*`, `/hr/*`, `/director/*`, and `/admin/*` routes using authenticated JWT roles.
 
 ### 2. Applicant Portal (`/applicant/*`)
@@ -22,22 +22,27 @@ A modern, full-stack web-based recruitment and job management platform for **Ele
 
 ### 3. HR & Recruitment Portal (`/hr/*`)
 - **HR Dashboard (`/hr/dashboard`):** Live recruitment KPIs, pipeline & division charts (`Recharts`), and recent candidate activity.
-- **Vacancy Management (`/hr/vacancies`):** Create, edit, publish (`DRAFT` → `PUBLISHED`), and close (`CLOSED`) EDL vacancies in PostgreSQL with audit logs and applicant notifications.
+- **Vacancy Management (`/hr/vacancies`):** Create, edit, configure vacancy selection cutoffs/rules, publish (`DRAFT` → `PUBLISHED`), and close (`CLOSED`) EDL vacancies in PostgreSQL with audit logs and applicant notifications.
 - **Review Applications (`/hr/applications`):** Preliminary Scheme of Recruitment (SOR) scrutiny, document verification, and status updates (`Eligible`, `Ineligible` with reason, `Requires Further Information`).
 - **Shortlisting & Board Forwarding (`/hr/shortlist`):** Written exam & interview score entry, merit ranking, call letter dispatch, and forwarding recommendation dockets to the Director Board.
 - **HR Support Inbox (`/hr/support` — `StaffSupportInboxPage.tsx`):** Respond to and resolve candidate vacancy, document, and application inquiries routed to `HR`.
 
 ### 4. Director Board Portal (`/director/*`)
 - **Board Dashboard (`/director/dashboard`):** Live board-stage KPIs, division selection chart (`Recharts`), and merit-ranked priority dockets awaiting decision.
-- **Shortlisted Applications (`/director/shortlisted`):** Searchable merit table and `DirectorEvaluationModal` displaying candidate dossiers, score breakdowns (`/200`), supporting documents, HR panel memos, and **Approve Appointment / Reject Candidate / Return to HR** actions persisted to PostgreSQL (with **asynchronous Gmail SMTP approval emails** dispatched using the Admin `BOARD_APPROVED` template).
+- **Shortlisted Applications (`/director/shortlisted`):** Searchable merit table and `DirectorEvaluationModal` displaying candidate dossiers, score breakdowns (`/200`), **inline document preview & download** from PostgreSQL / Backblaze B2 (`ApplicationDocumentPreviewModal`), HR panel memos, and **Approve Appointment / Reject Candidate / Return to HR** actions persisted to PostgreSQL (with **asynchronous Gmail SMTP approval emails** dispatched using the Admin `BOARD_APPROVED` template).
 - **Approvals & Remarks (`/director/approvals`):** Final Board decision ledger, CSV export, and printable Official Board Recruitment Resolution records (`printBoardResolution.ts`).
 
 ### 5. System Admin Portal (`/admin/*`)
-- **Admin Console (`/admin/dashboard`):** Live system KPIs, 7-day recruitment & review activity chart computed from PostgreSQL records (`Recharts`), role distribution breakdown, portal policy indicators, and searchable System Audit Trail with CSV export and event inspector modal.
-- **User & Role Management (`/admin/users`):** Provision `HR`, `DIRECTOR`, `ADMIN`, and `APPLICANT` accounts in PostgreSQL, edit roles & division assignments, suspend/reactivate accounts, and view the RBAC Role Permissions Matrix.
-- **Department & Portal Settings (`/admin/departments`):**
+- **Admin Console (`/admin/dashboard`):** Live system KPIs, 7-day recruitment & review activity chart computed from PostgreSQL records (`Recharts`), role distribution breakdown, portal policy indicators, **Scheduled & Emergency Maintenance Control Center (`MaintenanceControlPanel.tsx`)**, and a paginated, filterable System Audit Trail (`TablePagination.tsx`) with CSV export and event inspector modal featuring an embedded **Applicant GPS Location Map (`AuditApplicantLocationMap.tsx`)** when candidate coordinates are available.
+- **Scheduled & Emergency Maintenance Mode (`MaintenanceControlPanel`, `MaintenanceController`, `MaintenanceModeFilter`):**
+  - Schedule future maintenance windows with custom notice messages, optional recovery timestamps, cross-role notifications, and automatic `@Scheduled` activation & recovery.
+  - Trigger immediate **Emergency Maintenance Lock** (with 2-step confirmation) or **End Maintenance Early** in real time without page reloads via `/api/maintenance/events` SSE (`MaintenanceContext.tsx`).
+  - Displays a compact **Liquid Glass** top-right countdown pill (`MaintenanceUI.tsx`) adapting automatically to Light and Dark themes, plus an **optional full-width warning banner** toggle (`PATCH /api/admin/maintenance/banner`), and enforces HTTP `503 MAINTENANCE_MODE` on non-`ADMIN` API calls while automatically unlocking users when maintenance completes.
+- **User & Role Management (`/admin/users`):** Provision `HR`, `DIRECTOR`, `ADMIN`, and `APPLICANT` accounts in PostgreSQL, edit roles & division assignments, suspend/reactivate accounts, trigger **"Send Password Reset"** OTP emails (`/api/admin/users/{id}/send-password-reset`), and view the RBAC Role Permissions Matrix.
+- **Department, Branding & Portal Settings (`/admin/departments`):**
   - **EDL Divisions Directory:** Add, edit, activate/deactivate divisions, and assign HR coordinators.
   - **Portal Configuration:** Configure active recruitment cycle, max upload size (`2/5/10 MB`), allowed file formats, session idle timeout, registration/alert/maintenance toggles, and global portal announcement notice.
+  - **Enterprise Seasonal Branding (`SeasonalBrandingPanel.tsx`):** Configure subtle seasonal accents (e.g., EDL logo crests, chatbot accessories, top-bar greeting pill) synchronized in real time via `/api/branding/events`.
   - **Notification & Email Templates:** Customize Email/SMS/Portal notification templates with live rendered preview.
 - **System Admin Support Inbox (`/admin/support` — `StaffSupportInboxPage.tsx`):** Handle `NIC_CORRECTION` and `TECHNICAL_ISSUE` tickets routed to `ADMIN`.
 
@@ -91,23 +96,25 @@ Under HR Review
 ### Backend & Database (`backend/`)
 - **Framework:** Spring Boot `3.4.11` (Java 17, Maven)
 - **Security:** Spring Security + stateless JWT (`jjwt 0.12.6`) + BCrypt password hashing
-- **Document, Email & AI Integrations:** Apache PDFBox `3.0.3` (PDF CV text extraction), Spring Boot Mail (`spring-boot-starter-mail` over Gmail SMTP + `@Async` HTML/text email dispatch via `EmailService`), and Google Gemini API (`ApplicantAiService`)
-- **Real-Time & Push Delivery:** Server-Sent Events + PostgreSQL `LISTEN/NOTIFY` (`RealtimeEventHub`, `PortalEventBroadcaster`) & Firebase Admin SDK (`com.google.firebase:firebase-admin 9.4.3`)
+- **Document, Email & AI Integrations:** Apache PDFBox `3.0.3` (PDF CV text extraction), **Backblaze B2 Private Object Storage** (`software.amazon.awssdk:s3 2.29.45` via `B2StorageService` with named user folders), Spring Boot Mail (`spring-boot-starter-mail` over Gmail SMTP + `@Async` HTML/text email dispatch via `EmailService`), and Google Gemini API (`ApplicantAiService`)
+- **Real-Time & Push Delivery:** Server-Sent Events + PostgreSQL `LISTEN/NOTIFY` (`RealtimeEventHub`, `PortalEventBroadcaster`, `MaintenanceEventService`, `SeasonalBrandingEventService`) & Firebase Admin SDK (`com.google.firebase:firebase-admin 9.4.3`)
 - **Database:** PostgreSQL (`ceb_job_portal` / shared cloud PostgreSQL such as Neon) + Spring Data JPA (`ddl-auto: validate`)
-- **Migrations:** Flyway (`V1__init_schema.sql` .. `V6__email_verification_otps.sql`)
+- **Migrations:** Flyway (`V1__init_schema.sql` .. `V12__maintenance_banner_toggle.sql`)
 - **Implemented API Controllers:**
   - `HealthController` (`/api/health` including `mailConfigured` status)
-  - `AuthController` (`/api/auth/login`, `/api/auth/send-registration-otp`, `/api/auth/verify-registration-otp`, `/api/auth/register`, `/api/auth/me`)
+  - `AuthController` (`/api/auth/login`, `/api/auth/send-registration-otp`, `/api/auth/verify-registration-otp`, `/api/auth/forgot-password/**`, `/api/auth/register`, `/api/auth/me`)
   - `PortalBootstrapController` (`/api/portal/settings`, `/api/portal/bootstrap`)
+  - `MaintenanceController` (`/api/maintenance`, `/api/maintenance/events`, `/api/admin/maintenance/**`)
+  - `SeasonalBrandingController` (`/api/branding`, `/api/branding/events`, `/api/admin/branding/**`)
   - `VacancyController` (`/api/vacancies/**`, `/api/vacancies/{id}/toggle-save`)
-  - `ApplicationController` (`/api/applications/**`, `/resubmit`, `/withdraw`, `/board-decision`)
+  - `ApplicationController` (`/api/applications/**`, `/documents/**`, `/resubmit`, `/withdraw`, `/board-decision`)
   - `ProfileController` (`/api/profile`, `/api/profile/change-password`, `/api/profile/parse-cv`, `/api/profile/avatar`, `/api/profile/account`)
   - `RealtimeController` (`/api/realtime/stream`)
   - `AiAssistantController` (`/api/ai/applicant/status`, `/api/ai/applicant/chat`)
   - `SupportTicketController` (`/api/support`, `/api/support/{id}/respond`)
   - `NotificationController` (`/api/notifications/**`)
   - `PushNotificationController` (`/api/push/status`, `/register`, `/unregister`, `/send`, `/test`)
-  - `AdminController` (`/api/admin/users/**`, `/departments/**`, `/settings`, `/templates/**`, `/audit-logs`)
+  - `AdminController` (`/api/admin/users/**`, `/departments/**`, `/settings`, `/templates/**`, `/audit-logs`, `/audit-logs/{id}/applicant-location`)
 
 ---
 
@@ -123,17 +130,17 @@ EDL_Job_Portal/
 │       ├── java/lk/ceb/jobportal/
 │       │   ├── CebJobPortalApplication.java
 │       │   ├── config/          # DataInitializer, FirebaseConfig
-│       │   ├── controller/      # Auth, PortalBootstrap, Vacancy, Application, Profile, Realtime, AiAssistant, Support, Notification, Push, Admin, Health
-│       │   ├── dto/             # AuthDtos, PortalDtos, PushDtos, AiDtos
-│       │   ├── entity/          # JPA entities matching PostgreSQL schema (incl. EmailVerificationOtpEntity)
+│       │   ├── controller/      # Auth, PortalBootstrap, Maintenance, SeasonalBranding, Vacancy, Application, Profile, Realtime, AiAssistant, Support, Notification, Push, Admin, Health
+│       │   ├── dto/             # AuthDtos, MaintenanceDtos, SeasonalBrandingDtos, PortalDtos, PushDtos, AiDtos
+│       │   ├── entity/          # JPA entities matching PostgreSQL schema (incl. EmailVerificationOtp, PasswordResetOtp, SeasonalBrandingConfig)
 │       │   ├── exception/       # GlobalExceptionHandler
 │       │   ├── repository/      # Spring Data JPA repositories
-│       │   ├── security/        # JwtService, JwtAuthenticationFilter, SecurityConfig, CustomUserDetailsService
-│       │   └── service/         # AuthService, EmailService, FcmPushService, PortalMapperService, PortalEventBroadcaster, RealtimeEventHub, CvParserService, ApplicantAiService
+│       │   ├── security/        # JwtService, JwtAuthenticationFilter, MaintenanceModeFilter, SecurityConfig, CustomUserDetailsService
+│       │   └── service/         # AuthService, B2StorageService, EmailService, MaintenanceService, MaintenanceEventService, SeasonalBrandingService, FcmPushService, PortalMapperService, PortalEventBroadcaster, RealtimeEventHub, CvParserService, ApplicantAiService
 │       └── resources/
 │           ├── application.yml
-│           ├── application-local.yml   # (git-ignored) local / shared Neon DB, Gmail SMTP & Gemini credentials
-│           └── db/migration/    # V1__init_schema.sql .. V6__email_verification_otps.sql
+│           ├── application-local.yml   # (git-ignored) local / shared Neon DB, Backblaze B2, Gmail SMTP & Gemini credentials
+│           └── db/migration/    # V1__init_schema.sql .. V12__maintenance_banner_toggle.sql
 └── frontend/
     ├── .env.local               # (git-ignored) VITE_API_BASE_URL & Firebase Web/VAPID config
     ├── package.json
@@ -143,8 +150,8 @@ EDL_Job_Portal/
     │   ├── push-icon.png / push-badge.png  # Branded EDL notification icons
     └── src/
         ├── App.tsx              # Protected routes & persistent layouts
-        ├── components/          # Shared & role UI (EdlJobPortalLogo, LanguageSelector, MapLocationPickerModal, ProfileMenu, NotificationModal, GlobalQuickSearch, DirectorEvaluationModal, CvImportModal, DeleteAccountModal, ApplicantAiAssistant)
-        ├── contexts/            # AuthContext, LanguageContext
+        ├── components/          # Shared & role UI (EdlJobPortalLogo, MaintenanceUI, MaintenanceControlPanel, AuditApplicantLocationMap, SeasonalBrandingPanel, SeasonalOrnaments, LanguageSelector, MapLocationPickerModal, ProfileMenu, NotificationModal, GlobalQuickSearch, DirectorEvaluationModal, CvImportModal, DeleteAccountModal, ApplicantAiAssistant)
+        ├── contexts/            # AuthContext, LanguageContext, MaintenanceContext, SeasonalBrandingContext
         ├── data/                # TypeScript domain interfaces & policy defaults
         ├── i18n/                # Trilingual translations (en, si, ta)
         ├── pages/               # public, applicant, hr, director, admin, common (Calendar, StaffSupportInbox)
@@ -174,7 +181,7 @@ EDL_Job_Portal/
          username: postgres
          password: your_postgres_password
      ```
-*(Tables, seed data, and schema upgrades `V1`–`V6` are applied automatically on startup by Flyway.)*
+*(Tables, seed data, and schema upgrades `V1`–`V12` are applied automatically on startup by Flyway.)*
 
 #### Shared Cloud Database with Neon (Recommended for Team Development)
 The team can share **one Neon serverless PostgreSQL database**, so accounts, vacancies, applications, and profile pictures created by one developer are instantly visible to everyone.
@@ -188,14 +195,14 @@ The team can share **one Neon serverless PostgreSQL database**, so accounts, vac
        username: <neon-user>
        password: <neon-password>
    ```
-3. Run `mvn spring-boot:run` — Flyway creates all tables (`V1`–`V6`) and seeds the demo accounts on first startup.
+3. Run `mvn spring-boot:run` — Flyway creates all tables (`V1`–`V12`) and seeds the demo accounts on first startup.
 4. Share the credentials with teammates **privately** (never commit them); each developer pastes them into their own git-ignored `application-local.yml`.
 
 > **Note:** Neon is PostgreSQL, so no code changes are needed to switch between local and cloud databases. Never commit real database credentials to GitHub.
 
-### 2. Optional: Gmail SMTP (OTP & Approval Emails), Firebase Push & Gemini AI
+### 2. Optional Integrations: Gmail SMTP, Backblaze B2 Storage, Firebase Push & Gemini AI
 1. **Gmail SMTP (`EmailService.java`):**
-   - Required for sending **6-digit registration OTP codes** and **Director Board appointment approval emails**.
+   - Required for sending **6-digit registration & password-reset OTP codes** and **Director Board appointment approval emails**.
    - Enable **2-Step Verification** on your Google Account and create a 16-character **App Password**.
    - Add under the single `spring:` key in `backend/src/main/resources/application-local.yml` (or set `MAIL_USERNAME` / `MAIL_PASSWORD` env vars):
      ```yaml
@@ -205,7 +212,10 @@ The team can share **one Neon serverless PostgreSQL database**, so accounts, vac
          password: your_16_char_app_password
      ```
    - Verify `"mailConfigured": true` at `http://localhost:8080/api/health`.
-2. **Firebase Push Notifications:**
+2. **Backblaze B2 Private Document Storage (`B2StorageService.java`):**
+   - Stores uploaded CVs and certificates in a private S3-compatible Backblaze B2 bucket organized by applicant name & ID (falling back cleanly to PostgreSQL/local storage when disabled).
+   - Set environment variables (`B2_ENABLED`, `B2_ENDPOINT`, `B2_REGION`, `B2_BUCKET`, `B2_KEY_ID`, `B2_APPLICATION_KEY`) or add under `app.storage.b2:` in `application-local.yml`.
+3. **Firebase Push Notifications:**
    - **Backend:** Place your Firebase Admin SDK JSON file at `backend/firebase-service-account.json` (git-ignored; backend starts normally without it with FCM delivery inactive).
    - **Frontend:** Create `frontend/.env.local` (git-ignored) with your Firebase Web config & VAPID key:
      ```env
@@ -218,7 +228,7 @@ The team can share **one Neon serverless PostgreSQL database**, so accounts, vac
      VITE_FIREBASE_APP_ID=...
      VITE_FIREBASE_VAPID_KEY=...
      ```
-3. **Applicant AI Assistant (Google Gemini):**
+4. **Applicant AI Assistant (Google Gemini):**
    - Set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`, defaulting to `gemini-3.5-flash-lite`) via environment variable or under `app.ai.gemini.api-key` in `application-local.yml`. (Without a key, the assistant status reports unconfigured while the rest of the portal runs normally.)
 
 ### 3. Run Backend (`http://localhost:8080`)
