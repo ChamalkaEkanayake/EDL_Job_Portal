@@ -75,3 +75,7 @@ app:
     enabled: ${MAIL_ENABLED:true}
     from: ${MAIL_FROM:}
     sender-name: ${MAIL_SENDER_NAME:EDL Job Portal}
+    public-logo-url: ${MAIL_PUBLIC_LOGO_URL:https://edl-job-portal-tawny.vercel.app/push-icon.png}
+    brevo:
+      api-key: ${BREVO_API_KEY:}
+      endpoint: ${BREVO_API_URL:https://api.brevo.com/v3/smtp/email}

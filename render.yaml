@@ -43,6 +43,10 @@ services:
         sync: false
       - key: MAIL_SENDER_NAME
         value: EDL Job Portal
+      - key: MAIL_PUBLIC_LOGO_URL
+        value: https://edl-job-portal-tawny.vercel.app/push-icon.png
+      - key: BREVO_API_KEY
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL
