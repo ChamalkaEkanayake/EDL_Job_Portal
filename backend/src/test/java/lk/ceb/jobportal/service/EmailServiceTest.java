@@ -129,4 +129,57 @@ class EmailServiceTest {
         assertThat(rawMime).contains("Kasun Perera");
         assertThat(mime.getContent()).isInstanceOf(Multipart.class);
     }
+
+    @Test
+    void brevoHttpsFallbackSendsJsonOverHttpsWithPublicLogo() throws Exception {
+        CapturingMailSender mailSender = new CapturingMailSender();
+        ObjectProvider<JavaMailSender> provider = new ObjectProvider<>() {
+            @Override
+            public JavaMailSender getObject() {
+                return mailSender;
+            }
+
+            @Override
+            public JavaMailSender getObject(Object... args) {
+                return mailSender;
+            }
+
+            @Override
+            public JavaMailSender getIfAvailable() {
+                return mailSender;
+            }
+
+            @Override
+            public JavaMailSender getIfUnique() {
+                return mailSender;
+            }
+        };
+        NotificationTemplateRepository repo = (NotificationTemplateRepository) Proxy.newProxyInstance(
+                NotificationTemplateRepository.class.getClassLoader(),
+                new Class<?>[]{NotificationTemplateRepository.class},
+                (proxy, method, args) -> Optional.empty()
+        );
+
+        List<String> captured = new ArrayList<>();
+        EmailService service = new EmailService(provider, repo, (endpoint, apiKey, jsonBody) -> {
+            captured.add(endpoint + "|" + apiKey + "|" + jsonBody);
+            return new EmailService.HttpResponseData(201, "{\"messageId\":\"<test>\"}");
+        });
+        ReflectionTestUtils.setField(service, "mailEnabled", true);
+        ReflectionTestUtils.setField(service, "customFromAddress", "charunidik428@gmail.com");
+        ReflectionTestUtils.setField(service, "senderName", "EDL Job Portal");
+        ReflectionTestUtils.setField(service, "publicLogoUrl", "https://edl-job-portal-tawny.vercel.app/push-icon.png");
+        ReflectionTestUtils.setField(service, "brevoApiKey", "xkeysib-test-123");
+        ReflectionTestUtils.setField(service, "brevoEndpoint", "https://api.brevo.com/v3/smtp/email");
+
+        service.sendRegistrationOtpEmail("applicant@example.com", "931204", 10);
+
+        assertThat(mailSender.sent).isEmpty();
+        assertThat(captured).hasSize(1);
+        assertThat(captured.get(0)).contains("https://api.brevo.com/v3/smtp/email");
+        assertThat(captured.get(0)).contains("xkeysib-test-123");
+        assertThat(captured.get(0)).contains("applicant@example.com");
+        assertThat(captured.get(0)).contains("931204");
+        assertThat(captured.get(0)).contains("https://edl-job-portal-tawny.vercel.app/push-icon.png");
+    }
 }

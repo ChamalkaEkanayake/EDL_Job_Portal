@@ -1,5 +1,6 @@
 package lk.ceb.jobportal.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -7,6 +8,7 @@ import lk.ceb.jobportal.entity.NotificationTemplateEntity;
 import lk.ceb.jobportal.repository.NotificationTemplateRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
@@ -17,8 +19,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.HtmlUtils;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -43,8 +52,18 @@ public class EmailService {
     ) {
     }
 
+    @FunctionalInterface
+    interface BrevoHttpTransport {
+        HttpResponseData postJson(String endpoint, String apiKey, String jsonBody) throws Exception;
+    }
+
+    record HttpResponseData(int statusCode, String body) {
+    }
+
     private final ObjectProvider<JavaMailSender> mailSenderProvider;
     private final NotificationTemplateRepository templateRepository;
+    private final ObjectMapper objectMapper;
+    private final BrevoHttpTransport brevoTransport;
 
     @Value("${app.mail.enabled:true}")
     private boolean mailEnabled;
@@ -61,26 +80,74 @@ public class EmailService {
     @Value("${app.mail.sender-name:EDL Job Portal}")
     private String senderName;
 
+    @Value("${app.mail.public-logo-url:https://edl-job-portal-tawny.vercel.app/push-icon.png}")
+    private String publicLogoUrl;
+
+    @Value("${app.mail.brevo.api-key:}")
+    private String brevoApiKey;
+
+    @Value("${app.mail.brevo.endpoint:https://api.brevo.com/v3/smtp/email}")
+    private String brevoEndpoint;
+
+    @Autowired
     public EmailService(
             ObjectProvider<JavaMailSender> mailSenderProvider,
             NotificationTemplateRepository templateRepository
     ) {
+        this(mailSenderProvider, templateRepository, defaultBrevoTransport());
+    }
+
+    EmailService(
+            ObjectProvider<JavaMailSender> mailSenderProvider,
+            NotificationTemplateRepository templateRepository,
+            BrevoHttpTransport brevoTransport
+    ) {
         this.mailSenderProvider = mailSenderProvider;
         this.templateRepository = templateRepository;
+        this.objectMapper = new ObjectMapper();
+        this.brevoTransport = brevoTransport;
+    }
+
+    private static BrevoHttpTransport defaultBrevoTransport() {
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+        return (endpoint, apiKey, jsonBody) -> {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(endpoint))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("accept", "application/json")
+                    .header("content-type", "application/json")
+                    .header("api-key", apiKey)
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
+                    .build();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            return new HttpResponseData(response.statusCode(), response.body());
+        };
     }
 
     @PostConstruct
     void logMailStatus() {
-        if (isConfigured()) {
+        if (isBrevoConfigured()) {
+            log.info("Brevo HTTPS email delivery ready (sender: {}).", resolveFromAddress());
+        } else if (isSmtpConfigured()) {
             log.info("Gmail SMTP email delivery ready (sender: {}).", resolveFromAddress());
         } else {
-            log.info("Gmail SMTP credentials not configured yet; approval emails will be skipped until MAIL_USERNAME and MAIL_PASSWORD are set.");
+            log.info("Email delivery not configured yet; configure BREVO_API_KEY or MAIL_USERNAME/MAIL_PASSWORD.");
         }
     }
 
     public boolean isConfigured() {
-        return mailEnabled
-                && mailSenderProvider.getIfAvailable() != null
+        return mailEnabled && (isBrevoConfigured() || isSmtpConfigured());
+    }
+
+    private boolean isBrevoConfigured() {
+        return brevoApiKey != null && !brevoApiKey.isBlank()
+                && !resolveFromAddress().isBlank();
+    }
+
+    private boolean isSmtpConfigured() {
+        return mailSenderProvider.getIfAvailable() != null
                 && smtpUsername != null && !smtpUsername.isBlank()
                 && smtpPassword != null && !smtpPassword.isBlank();
     }
@@ -91,13 +158,8 @@ public class EmailService {
             return;
         }
         if (!isConfigured()) {
-            log.info("Skipping Board Approval email for {} ({}): Gmail SMTP is not configured.",
+            log.info("Skipping Board Approval email for {} ({}): email delivery is not configured.",
                     payload.candidateEmail(), payload.referenceNo());
-            return;
-        }
-
-        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
-        if (mailSender == null) {
             return;
         }
 
@@ -138,7 +200,7 @@ public class EmailService {
         String html = buildApprovalHtml(vars, body, footer);
 
         try {
-            sendHtmlEmail(mailSender, payload.candidateEmail().trim(), subject, plainText, html);
+            deliverEmail(payload.candidateEmail().trim(), subject, plainText, html);
             log.info("Board Approval email sent to {} (Ref: {}).", payload.candidateEmail(), payload.referenceNo());
         } catch (Exception ex) {
             log.error("Failed to send Board Approval email to {} (Ref: {}): {}",
@@ -203,16 +265,8 @@ public class EmailService {
             );
         }
 
-        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
-        if (mailSender == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Email sender service is currently unavailable."
-            );
-        }
-
         try {
-            sendHtmlEmail(mailSender, recipientEmail.trim(), subject, plainText, html);
+            deliverEmail(recipientEmail.trim(), subject, plainText, html);
             log.info("Sent {} email to {}.", emailKind, recipientEmail);
         } catch (Exception ex) {
             log.error("Failed to send {} email to {}: {}", emailKind, recipientEmail, ex.getMessage());
@@ -220,6 +274,55 @@ public class EmailService {
                     HttpStatus.BAD_GATEWAY,
                     "Failed to deliver verification code via email. Please double-check the email address and try again."
             );
+        }
+    }
+
+    private void deliverEmail(
+            String recipientEmail,
+            String subject,
+            String plainText,
+            String html
+    ) throws Exception {
+        if (isBrevoConfigured()) {
+            sendViaBrevoApi(recipientEmail, subject, plainText, html);
+            return;
+        }
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (mailSender == null) {
+            throw new IllegalStateException("JavaMailSender is unavailable");
+        }
+        sendHtmlEmail(mailSender, recipientEmail, subject, plainText, html);
+    }
+
+    private void sendViaBrevoApi(
+            String recipientEmail,
+            String subject,
+            String plainText,
+            String html
+    ) throws Exception {
+        String resolvedLogo = (publicLogoUrl != null && !publicLogoUrl.isBlank())
+                ? publicLogoUrl.trim()
+                : "https://edl-job-portal-tawny.vercel.app/push-icon.png";
+        String renderedHtml = html.replace("cid:" + INLINE_LOGO_CID, HtmlUtils.htmlEscape(resolvedLogo));
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("sender", Map.of(
+                "name", safe(senderName, "EDL Job Portal"),
+                "email", resolveFromAddress()
+        ));
+        body.put("to", List.of(Map.of("email", recipientEmail)));
+        body.put("subject", subject);
+        body.put("htmlContent", renderedHtml);
+        body.put("textContent", plainText);
+
+        String json = objectMapper.writeValueAsString(body);
+        HttpResponseData response = brevoTransport.postJson(
+                safe(brevoEndpoint, "https://api.brevo.com/v3/smtp/email"),
+                brevoApiKey.trim(),
+                json
+        );
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IllegalStateException("Brevo API returned HTTP " + response.statusCode() + ": " + response.body());
         }
     }
 
@@ -247,9 +350,10 @@ public class EmailService {
     }
 
     private String resolveFromAddress() {
-        return (customFromAddress != null && !customFromAddress.isBlank())
-                ? customFromAddress.trim()
-                : smtpUsername.trim();
+        if (customFromAddress != null && !customFromAddress.isBlank()) {
+            return customFromAddress.trim();
+        }
+        return smtpUsername != null ? smtpUsername.trim() : "";
     }
 
     private static String applyVariables(String template, Map<String, String> vars) {
